@@ -1,0 +1,100 @@
+name: Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      persistent:
+        description: Also sign with the private Android environment key (master only)
+        type: boolean
+        default: false
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      short: ${{ steps.commit.outputs.short }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: commit
+        run: echo "short=$(git rev-parse --short=8 HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install SDK packages
+        run: |
+          manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | "$manager" --sdk_root="$ANDROID_HOME" platform-tools 'platforms;android-30' 'build-tools;30.0.3' 'ndk;21.4.7075529' 'cmake;3.22.1'
+          echo "$ANDROID_HOME/build-tools/30.0.3" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: gradle
+      - name: Build, test and verify
+        run: |
+          ./gradlew --no-daemon :app:assembleDebug --stacktrace
+          ./gradlew --no-daemon :app:testDebugUnitTest --stacktrace
+          scripts/verify-apk.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TimeLapse-debug-${{ steps.commit.outputs.short }}
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnostics-${{ steps.commit.outputs.short }}
+          path: |
+            app/build/reports/
+            app/build/test-results/
+            app/build/intermediates/cxx/**/logs/
+            opencv/build/reports/
+          retention-days: 30
+
+  private-sign:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.persistent
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: android-private
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: TimeLapse-debug-${{ needs.build.outputs.short }}
+      - name: Sign isolated APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" sign --ks "$key" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --out TimeLapse-private.apk app-debug.apk
+          "$signer" verify --verbose TimeLapse-private.apk
+          sha256sum TimeLapse-private.apk > TimeLapse-private.apk.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TimeLapse-private-${{ needs.build.outputs.short }}
+          path: |
+            TimeLapse-private.apk
+            TimeLapse-private.apk.sha256
+          retention-days: 30
+          if-no-files-found: error

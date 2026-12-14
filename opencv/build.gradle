@@ -2,6 +2,8 @@ apply plugin: 'com.android.library'
 
 android {
     compileSdkVersion 30
+    // The app supplies the shared runtime from its pinned NDK.
+    packagingOptions { jniLibs.excludes += ["**/libc++_shared.so"] }
 
     defaultConfig {
         minSdkVersion 29
