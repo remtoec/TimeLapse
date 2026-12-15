@@ -40,7 +40,8 @@ Java_com_dan_timelapse_Astro_measure(JNIEnv* e,jobject,jobject input,jobject ref
             if(!m.H.empty()){
                 out.insert(out.end(),{double(m.inliers),m.fraction,m.error,m.overlap});
                 out.insert(out.end(),m.H.ptr<double>(),m.H.ptr<double>()+9);
-                for(auto l:detect(g,r,m.H,horizon,threshold))
+                g.release();r.release();
+                for(auto l:detect(streakLight(src.mat),streakLight(base.mat),m.H,horizon,threshold))
                     out.insert(out.end(),{l.a.x,l.a.y,l.b.x,l.b.y,l.score});
             }
         }

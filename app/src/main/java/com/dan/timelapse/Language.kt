@@ -3,6 +3,8 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Fixed-position repeat" to "固定位置重複光跡","Show repeats" to "顯示重複光跡","Hide repeats" to "隱藏重複光跡",
+    "Check Show repeats" to "請按「顯示重複光跡」檢查",
     "Group by framing" to "按構圖分組","Choose framing" to "選擇構圖","Show all" to "顯示全部",
     "group" to "組相片","single" to "張獨立相片","photos" to "張相片",
     "Group" to "組別","Single photo" to "單張相片","groups" to "組相片","singles" to "張獨立相片",

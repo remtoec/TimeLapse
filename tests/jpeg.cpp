@@ -44,7 +44,7 @@ int main(){
         cout<<endl;
     }
     cout<<"Frames matching the shallow ridge "<<grouped<<"/12"<<endl;
-    assert(index==11 && hits==2);
+    assert(index==11 && hits==2 && total<=6);
     sort(residuals.begin(),residuals.end());
     cout<<"Median of frame medians "<<residuals[5]<<", meteor recall "<<hits<<"/2, raw precision "<<hits<<"/"<<total<<endl;
 }

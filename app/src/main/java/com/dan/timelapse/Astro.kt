@@ -94,6 +94,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
                 }
             }
         }finally{base.recycle()}
+        flagTripodRepeats(candidates,width)
     }
     fun describe(i:Int):String{
         if(i==reference)return "Reference • fixed sky"

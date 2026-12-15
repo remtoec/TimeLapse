@@ -28,11 +28,25 @@ class MeteorFinder(private val s:Studio){
     private var hits=emptyList<Hit>()
     private var lines=emptyList<Streak>()
     private var skipped=emptyList<Int>()
+    private var showRepeats=false
+    private var repeats=0
+    private val repeatButton=s.button("Show repeats"){
+        showRepeats=!showRepeats
+        rebuild()
+        if(!showRepeats && review.selected?.visibleInReview(false)==false){
+            review.selected=null
+            s.show(s.index)
+        }
+    }
+    fun resetFilter(){ showRepeats=false }
+    fun visible(c:Streak)=c.visibleInReview(showRepeats)
     val accepted get()=lines.count { it.accepted }
 
     fun rebuild(){
         val sky=review.sky
-        hits=if(sky==null)emptyList() else shortlist(sky.candidates){ !sky.frames[it].excluded }
+        repeats=sky?.candidates?.count { it.label==FIXED_REPEAT && !sky.frames[it.frame].excluded } ?: 0
+        repeatButton.text=s.local(if(showRepeats)"Hide repeats" else "Show repeats")+" ($repeats)"
+        hits=if(sky==null)emptyList() else shortlist(sky.candidates.filter(::visible)){ !sky.frames[it].excluded }
         lines=hits.flatMap { it.lines }
         skipped=sky?.frames?.indices?.filter { i->
             !sky.frames[i].excluded && i!=sky.reference && (sky.measurements[i]?.size ?: 0)<15
@@ -42,6 +56,7 @@ class MeteorFinder(private val s:Studio){
             else "${hits.size} / $count "+s.local("candidate photos")+"  ·  ${lines.size} "+s.local("streaks")+
                 "\n"+s.local("Background")+" · "+sky.ref.name+"  ·  ${skipped.size} "+s.local("unaligned")
         if(enabled)s.workspace.updateMode(false)
+        else s.movie.updateGroups(OutputMode.entries[s.movie.mode.selectedItemPosition])
     }
 
     fun controls()=with(s){
@@ -51,6 +66,7 @@ class MeteorFinder(private val s:Studio){
         movie.group({it==OutputMode.FINDER && review.sky!=null}){
             row(button("Photo list"){ photos() },button("Unaligned"){ failures() })
         }
+        movie.group({it.sky && repeats>0}){ row(repeatButton) }
         movie.group({it==OutputMode.FINDER && lines.isNotEmpty()}){
             row(button("‹ Streak"){ step(-1) },button("Keep"){ decide(true) }.also { decorate(it,fg=Ink.dark,bg=Ink.mint) },button("Skip"){ decide(false) },button("Streak ›"){ step(1) })
             panel.addView(finderDetails)
@@ -89,6 +105,12 @@ class MeteorFinder(private val s:Studio){
         if(i<0){photos();return}
         review.snapshot()
         lines[i].apply { accepted=keep;reviewed=true }
+        if(!visible(lines[i])){
+            review.selected=null
+            rebuild()
+            ready()
+            return
+        }
         s.workspace.refresh()
         for(offset in 1 until lines.size){
             val c=lines[(i+offset)%lines.size]
@@ -98,7 +120,7 @@ class MeteorFinder(private val s:Studio){
     }
     fun photos(){
         val sky=review.sky ?: return s.message(s.local("Scan first"))
-        if(hits.isEmpty())return s.message(s.local("No hits. Inspect frames or trace manually."))
+        if(hits.isEmpty())return s.message(s.local(if(repeats>0)"Check Show repeats" else "No hits. Inspect frames or trace manually."))
         val date=DateFormat.getDateTimeInstance()
         val names=hits.map { hit->
             val f=sky.frames[hit.frame]

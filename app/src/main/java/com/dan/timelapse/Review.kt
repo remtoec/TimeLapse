@@ -22,6 +22,7 @@ class Review(val s:Studio){
     val redo=mutableListOf<List<Streak>>()
     fun reset(value:Sky?){
         sky=value;selected=null;undo.clear();redo.clear()
+        s.finder.resetFilter()
         s.finder.rebuild()
         details.text=value?.let { "Reference ${it.ref.name} • ${it.candidates.size} candidates" } ?: ""
     }
@@ -112,7 +113,7 @@ class Review(val s:Studio){
     fun select(c:Streak){
         selected=c
         s.show(s.frames.indexOf(sky!!.frames[c.frame]))
-        details.text="${c.label} • ${(c.score*100).toInt()}% line score • ${if(c.accepted)"Accepted" else "Excluded"}"
+        details.text="${s.local(c.label)} • ${(c.score*100).toInt()}% line score • ${if(c.accepted)"Accepted" else "Excluded"}"
     }
     fun boundary()=with(s){
         val session=sky ?: return@with message("Analyze first")
@@ -251,13 +252,14 @@ class Review(val s:Studio){
     fun gallery(){
         if(s.finder.enabled)return s.finder.photos()
         val session=sky ?: return s.message("Analyze first")
-        if(session.candidates.isEmpty())return s.message("No candidates • trace on a registered frame")
-        val list=session.candidates.map { c ->
+        val visible=session.candidates.filter(s.finder::visible)
+        if(visible.isEmpty())return s.message(s.local(if(session.candidates.isEmpty())"No hits. Inspect frames or trace manually." else "Check Show repeats"))
+        val list=visible.map { c ->
             val f=session.frames[c.frame]
             val stamp=if(f.time==0L)"" else DateFormat.getDateTimeInstance().format(Date(f.time))
-            "${if(c.accepted)"✓" else "○"} ${f.name} $stamp\n${c.label} • ${(100*c.score).toInt()}%"
+            "${if(c.accepted)"✓" else "○"} ${f.name} $stamp\n${s.local(c.label)} • ${(100*c.score).toInt()}%"
         }
-        AlertDialog.Builder(s).setTitle("Review • line score").setItems(list.toTypedArray()){_,i->select(session.candidates[i])}.show()
+        AlertDialog.Builder(s).setTitle("Review • line score").setItems(list.toTypedArray()){_,i->select(visible[i])}.show()
     }
     fun bulk(){
         if(sky==null)return s.message("Analyze first")

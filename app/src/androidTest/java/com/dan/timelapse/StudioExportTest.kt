@@ -31,7 +31,7 @@ class StudioExportTest {
         return Frame(Uri.fromFile(file),file.name,i*1000L,0,360,480,1)
     }
 
-    // Identical star fields isolate the added line. No precomputed transforms or candidates.
+    // The foreground stays fixed as stars shift. Only the middle JPEG has a blue streak.
     private fun night(i:Int):Frame {
         val b=Bitmap.createBitmap(360,480,Bitmap.Config.ARGB_8888)
         val canvas=Canvas(b)
@@ -41,12 +41,16 @@ class StudioExportTest {
         repeat(180){
             val v=rng.nextInt(140)+100
             paint.color=Color.rgb(v,v,v)
-            canvas.drawCircle(rng.nextFloat()*344+8,rng.nextFloat()*340+8,1.35f,paint)
+            canvas.drawCircle(rng.nextFloat()*328+8+8*i,rng.nextFloat()*340+8,1.35f,paint)
         }
+        paint.color=Color.rgb(68,72,79)
+        paint.strokeWidth=2f
+        canvas.drawLine(307f,296f,328f,390f,paint)
+        canvas.drawLine(318f,345f,342f,305f,paint)
         if(i==1){
-            paint.color=Color.rgb(245,221,172)
-            paint.strokeWidth=2.4f
-            canvas.drawLine(62f,110f,298f,190f,paint)
+            paint.color=Color.rgb(34,58,108)
+            paint.strokeWidth=1.7f
+            canvas.drawLine(165f,187f,201f,267f,paint)
         }
         val file=File(context.cacheDir,"night-$i.jpg")
         file.outputStream().use { assertTrue(b.compress(Bitmap.CompressFormat.JPEG,98,it)) }
@@ -139,6 +143,7 @@ class StudioExportTest {
         instrumentation.runOnMainSync {
             val sky=checkNotNull(studio.review.sky){ studio.status.text.toString() }
             assertEquals(setOf(1),sky.candidates.map { it.frame }.toSet())
+            assertTrue(sky.candidates.all { it.line[0]<220 && it.line[2]<220 })
             assertSame(source[1],studio.current)
             assertEquals(0,studio.finder.accepted)
             studio.finder.decide(false)
@@ -250,11 +255,15 @@ class StudioExportTest {
                         val photo=context.contentResolver.openInputStream(result.uri)!!.use { BitmapFactory.decodeStream(it) }!!
                         assertEquals(480,photo.height)
                         if(mode==OutputMode.COMPOSITE){
-                            val bright=(90..270).count { x->
-                                val y=110+(x-62)*80/236
-                                (y-2..y+2).any { Color.red(photo.getPixel(x,it))>100 }
+                            val offset=8*(studio.review.sky!!.reference-1)
+                            val bright=(195..259).count { y->
+                                val x=165+offset+(y-187)*36/80
+                                (x-2..x+2).any {
+                                    val pixel=photo.getPixel(it,y)
+                                    Color.blue(pixel)>50 && Color.blue(pixel)>Color.red(pixel)+20
+                                }
                             }
-                            assertTrue("Merged streak missing: $bright",bright>120)
+                            assertTrue("Merged blue streak missing: $bright",bright>40)
                         }
                         photo.recycle()
                     }

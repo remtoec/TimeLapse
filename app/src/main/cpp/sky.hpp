@@ -122,18 +122,41 @@ inline Match alignStars(const Stars& src,const Stars& ref,Size size){
     return {H,n,double(n)/a.size(),errors[n/2],overlap};
 }
 
+// Keep the registration luminance independent of the blue-sensitive line pass.
+// Android RGBA bitmaps store blue at channel 2. Export still uses the source RGB.
+inline Mat streakLight(const Mat& rgba){
+    Mat gray=luminance(rgba),blue;
+    extractChannel(rgba,blue,2);
+    addWeighted(gray,.5,blue,.5,0,blue);
+    max(gray,blue,gray);
+    return gray;
+}
+
 struct Line { Point2f a,b;double score; };
 inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double horizon,double sensitivity){
     Mat base,res,low,mask;
     warpPerspective(ref,base,H,src.size(),INTER_LINEAR|WARP_INVERSE_MAP,BORDER_CONSTANT,Scalar(255));
     subtract(src,base,res);
-    Mat residual=res.clone();
+    // First remove stars in sky coordinates.
     blur(res,low,Size(25,25));
     subtract(res,low,res);
-    GaussianBlur(res,res,Size(3,3),.65);
+    // Then compare local bright ridges in the *original camera coordinates*.
+    // High-pass both inputs before subtraction to tolerate background offsets.
+    // Reuse the warp and blur buffers. A 1 px neighborhood allows small camera jitter.
+    blur(ref,low,Size(25,25));
+    subtract(ref,low,base);
+    dilate(base,base,Mat());
+    blur(src,low,Size(25,25));
+    subtract(src,low,low);
+    subtract(low,base,low);
+    min(res,low,res);
+    Mat residual=res;
+    GaussianBlur(residual,low,Size(3,3),.65);
+    res=low;
+    mask=base;
     res.rowRange(int(src.rows*horizon),src.rows).setTo(0);
     Scalar avg,sd;meanStdDev(res,avg,sd);
-    double limit=max(4.,avg[0]+sensitivity*sd[0]);
+    double limit=max(clamp(sensitivity,2.,6.),avg[0]+sensitivity*sd[0]);
     threshold(res,mask,limit,255,THRESH_BINARY);
     vector<Vec4i> segments;
     HoughLinesP(mask,segments,1,CV_PI/720,16,max(18,src.cols/55),6);
@@ -144,7 +167,9 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
         bool duplicate=false;
         for(auto& prev:out){
             auto d=prev.b-prev.a;
-            if(abs(d.cross(m-prev.a))/norm(d)<7 && norm(m-(prev.a+prev.b)*.5)<(norm(d)+norm(b-a))*.55)
+            Point2f direction=b-a;
+            if(abs(d.cross(direction))<.12*norm(d)*norm(direction) &&
+               abs(d.cross(m-prev.a))/norm(d)<7 && norm(m-(prev.a+prev.b)*.5)<(norm(d)+norm(direction))*.55)
                 duplicate=true;
         }
         if(duplicate)continue;
@@ -158,8 +183,13 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
         int ridge=0;
         for(int i=1;i<=20;i++){
             Point2f p=Point2f(a)+Point2f(b-a)*(i/21.f);
-            auto sample=[&](Point q){return Rect(Point(),res.size()).contains(q)?residual.at<uchar>(q):0;};
-            if(sample(p)>max(sample(p+normal),sample(p-normal))+limit*.55)ridge++;
+            // A cloud edge can turn into a narrow line after background subtraction.
+            // Require the original exposure to be brighter than both flanks as well.
+            auto peak=[&](const Mat& image){
+                auto sample=[&](Point q){return Rect(Point(),image.size()).contains(q)?image.at<uchar>(q):0;};
+                return sample(p)-max(sample(p+normal),sample(p-normal));
+            };
+            if(peak(residual)>limit*.55 && peak(src)>limit*.55)ridge++;
         }
         if(ridge<11)continue;
         out.push_back({a,b,min(.96,.45*coverage+.25*min(1.,norm(b-a)/100)+.3*min(1.,signal/it.count/limit/4))});
