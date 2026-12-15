@@ -30,8 +30,8 @@ android {
         ndk { abiFilters targetAbi }
         minSdkVersion 29
         targetSdk 37
-        versionCode 13
-        versionName '2.5-dev'
+        versionCode 14
+        versionName '2.6-dev'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {

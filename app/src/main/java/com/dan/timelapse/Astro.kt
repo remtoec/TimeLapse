@@ -96,7 +96,15 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
         }finally{base.recycle()}
         flagTripodRepeats(candidates,width)
     }
-    fun describe(i:Int):String{
+    fun describe(i:Int,zh:Boolean=false):String{
+        if(zh){
+            if(i==reference)return "底圖 • 固定星空"
+            val m=measurements[i] ?: return "未分析此相片"
+            if(m.size<15)return "${m[1].toInt()} 顆星 • 對齊不可靠"
+            if(m[2]==4.0)return "手動對齊 • 請檢查預覽"
+            return "配對 %d 顆星 • %.0f%% 吻合 • 誤差 %.2f 像素（圖寬 %d） • 重疊 %.0f%%".format(
+                m[2].toInt(),100*m[3],m[4],width,100*m[5])
+        }
         if(i==reference)return "Reference • fixed sky"
         val m=measurements[i] ?: return "Outside analysis"
         if(m.size<15)return "${m[1].toInt()} stars • unreliable alignment"

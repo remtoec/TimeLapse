@@ -26,11 +26,11 @@ class MovieControls(val s:Studio){
     val opacity=s.number("Opacity",100)
     val threshold=s.number("Noise",6)
     val kind=s.choices("Noise aware","Lighten","Intensity")
-    val linear=CheckBox(s).apply { text=s.local("Linear decay") }
+    val linear=CheckBox(s).apply { text=s.local("Linear decay");s.explain(this,"Linear decay") }
     val duration=s.number("Seconds",10)
     val visible=s.number("Visible ms",700)
-    val smooth=CheckBox(s).apply { text=s.local("Deflicker") }
-    val balance=CheckBox(s).apply { text=s.local("Smooth WB") }
+    val smooth=CheckBox(s).apply { text=s.local("Deflicker");s.explain(this,"Deflicker") }
+    val balance=CheckBox(s).apply { text=s.local("Smooth WB");s.explain(this,"Smooth WB") }
     private val groups=mutableListOf<Pair<android.view.View,(OutputMode)->Boolean>>()
     fun group(visible:(OutputMode)->Boolean, build:()->Unit) {
         val start=s.panel.childCount
@@ -46,10 +46,12 @@ class MovieControls(val s:Studio){
     }
     fun controls()=with(s){
         group({it.video}){ row(field("Resolution",size),field("FPS",fps),field("Codec",codec)) }
-        group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){ row(field("Style",trails)) }
+        group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){ row(field("Trail style",trails)) }
         group({it==OutputMode.METEORS}){
-            row(field("Style",meteor))
-            row(field("Duration (s)",duration),field("Visible (ms)",visible))
+            row(field("Meteor style",meteor))
+            val visibility=field("Visible (ms)",visible)
+            row(field("Duration (s)",duration),visibility)
+            trackView(visibility){meteor.selectedItemPosition!=1}
         }
         group({it==OutputMode.TIMELAPSE}){ row(smooth,balance) }
         val bitrate=field("Mbps",rate)
@@ -60,8 +62,13 @@ class MovieControls(val s:Studio){
         trackView(ending){it==OutputMode.TRAIL_VIDEO || it==OutputMode.METEORS}
         trackView(stride){it!=OutputMode.METEORS && it!=OutputMode.COMPOSITE}
         group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){
-            row(field("Trail frames",length),field("Opacity %",opacity),field("Noise",threshold))
-            row(kind,linear)
+            val tail=field("Trail frames",length)
+            val filter=field("Noise",threshold)
+            row(field("Trail blend",kind),linear)
+            row(tail,field("Opacity %",opacity),filter)
+            trackView(tail){trails.selectedItemPosition in 1..2}
+            trackView(linear){trails.selectedItemPosition==1}
+            trackView(filter){kind.selectedItemPosition==0}
         }
         review.controls()
     }

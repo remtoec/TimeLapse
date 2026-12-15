@@ -35,6 +35,21 @@ class Workspace(private val s:Studio) {
     private val tabIcons=listOf(R.drawable.studio_frames,R.drawable.studio_settings,R.drawable.studio_presets)
     private var first=true
 
+    private var selectedTab=0
+    val guidingSky get()=selectedTab==1 && mode.sky && s.review.sky==null && !s.busy
+    fun showGuide(){
+        val keys=mutableListOf(mode.title,listOf("Frames","Settings","Presets")[selectedTab])
+        fun collect(v:View){
+            if(v.visibility!=View.VISIBLE)return
+            (v.tag as? String)?.let { keys.add(it) }
+            if(v is android.view.ViewGroup && v !is Spinner){
+                for(i in 0 until v.childCount)collect(v.getChildAt(i))
+            }
+        }
+        collect(actions);collect(progress);collect(sections[selectedTab])
+        s.guide(keys)
+    }
+
     fun header(root:LinearLayout){
         val header=LinearLayout(s).apply {
             gravity=android.view.Gravity.CENTER_VERTICAL
@@ -47,13 +62,20 @@ class Workspace(private val s:Studio) {
                 compoundDrawablePadding=s.dp(8)
             })
             s.movie.mode.contentDescription=s.local("Mode")
-            addView(s.movie.mode,LinearLayout.LayoutParams(0,s.dp(48),1f).apply { leftMargin=s.dp(20) })
+            addView(s.movie.mode,LinearLayout.LayoutParams(0,s.dp(48),1f).apply { leftMargin=s.dp(10) })
+            addView(s.symbol(R.drawable.studio_help,"Control guide"){ showGuide() },s.dp(48),s.dp(48))
             setPadding(0,s.dp(5),0,s.dp(9))
         }
         root.addView(header)
     }
 
+    val hint=s.label().apply {
+        text=s.say("Tap ? for a guide. Hold a button to see what it does.","按「？」查看操作指南。長按按鈕可查看用途。")
+        gravity=Gravity.CENTER
+    }
+
     fun sequenceChanged(){
+        hint.visibility=if(s.frames.isEmpty())View.VISIBLE else View.GONE
         retained=s.frames.count { !it.excluded }
         sequenceTools.forEach { it.visibility=if(s.frames.isNotEmpty())View.VISIBLE else View.GONE }
         refresh()
@@ -93,6 +115,8 @@ class Workspace(private val s:Studio) {
     }
 
     fun select(id:Int){
+        selectedTab=id
+        s.image.invalidate()
         sections.forEachIndexed { i,v ->
             v.visibility=if(i==id) View.VISIBLE else View.GONE
             val tab=tabs.getChildAt(i) as Button
@@ -139,9 +163,9 @@ class Workspace(private val s:Studio) {
         }
         val listener=object:AdapterView.OnItemSelectedListener{
             override fun onNothingSelected(parent:AdapterView<*>){}
-            override fun onItemSelected(parent:AdapterView<*>,view:View?,i:Int,id:Long)=refresh()
+            override fun onItemSelected(parent:AdapterView<*>,view:View?,i:Int,id:Long){ s.movie.updateGroups(mode);refresh() }
         }
-        listOf(s.movie.fps,s.movie.trails,s.review.format).forEach { it.onItemSelectedListener=listener }
+        listOf(s.movie.fps,s.movie.trails,s.movie.kind,s.movie.meteor,s.review.format).forEach { it.onItemSelectedListener=listener }
         listOf(s.movie.skip,s.movie.hold,s.movie.duration).forEach { it.doAfterTextChanged { refresh() } }
         select(0)
         sequenceChanged()
@@ -161,6 +185,9 @@ class Workspace(private val s:Studio) {
         val finding=m==OutputMode.FINDER
         preview.text=s.local(if(finding)"Scan" else "Preview")
         export.text=s.local(if(finding)"Choose merge" else if(m.video)"Export MP4" else "Export photo")
+        s.explain(preview,if(finding)"Scan" else "Preview")
+        s.explain(export,if(finding)"Choose merge" else if(m.video)"Export MP4" else "Export photo")
+        s.image.invalidate()
         s.decorate(preview,if(finding)R.drawable.studio_star else R.drawable.studio_play)
         s.decorate(export,if(finding)R.drawable.studio_right else R.drawable.studio_save,Ink.dark,Ink.mint)
         export.typeface=Typeface.DEFAULT_BOLD

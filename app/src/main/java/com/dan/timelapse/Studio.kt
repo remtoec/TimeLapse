@@ -20,7 +20,7 @@ class Studio:Activity() {
     val workspace by lazy { Workspace(this) }
     var output:SavedMedia?=null
     val publisher by lazy { Export(contentResolver,{ check(!cancelled){ "Cancelled" } }){ output=it } }
-    fun message(text:String){ status.text=text }
+    fun message(text:String){ status.text=local(text) }
     fun number(title:String,n:Int)=EditText(this).apply {
         hint=local(title);contentDescription=hint;inputType=2;setText(n.toString());textSize=15f
         setTextColor(Ink.text);setPadding(dp(12),0,dp(12),0)
@@ -56,6 +56,12 @@ class Studio:Activity() {
     @Volatile var cancelled=false
     @Volatile var paused=false
     var start=0L
+    private fun thermalLabel()=when(power.currentThermalStatus){
+        PowerManager.THERMAL_STATUS_NONE -> say("Normal","溫度正常")
+        PowerManager.THERMAL_STATUS_LIGHT -> say("Warm","稍熱")
+        PowerManager.THERMAL_STATUS_MODERATE -> say("Hot","偏熱")
+        else -> say("Very hot","過熱")
+    }
     val power by lazy { getSystemService(PowerManager::class.java) }
     fun dp(n:Int)=(resources.displayMetrics.density*n).toInt()
     fun row(vararg views:View){
@@ -78,6 +84,7 @@ class Studio:Activity() {
     }
     fun button(name:String, action:()->Unit)=Button(this).apply {
         text=local(name);decorate(this)
+        explain(this,name)
         setOnClickListener { if(!busy) action() }
     }
     fun choices(vararg items:String)=dropdown(items)
@@ -90,7 +97,16 @@ class Studio:Activity() {
         System.loadLibrary("timelapse")
         if(Build.VERSION.SDK_INT>=30)window.setDecorFitsSystemWindows(false)
         layout=StudioLayout(this)
-        image=TouchImageView(this)
+        image=object:TouchImageView(this@Studio){
+            private val edge=Paint().apply { color=Ink.mint;strokeWidth=dp(2).toFloat() }
+            override fun onDraw(canvas:Canvas){
+                super.onDraw(canvas)
+                if(getBitmap()!=null && workspace.guidingSky){
+                    val y=viewRect.top+viewRect.height()*review.horizon.value(75,5,100)/100f
+                    canvas.drawLine(viewRect.left,y,viewRect.right,y,edge)
+                }
+            }
+        }
         info=label()
         seek=SeekBar(this)
         layout.compose()
@@ -102,6 +118,7 @@ class Studio:Activity() {
         workspace.section("Frames"){
             row(button("Folder"){ pick(true) }.also { decorate(it,R.drawable.studio_folder,Ink.mint,0xff153632.toInt()) },
                 button("JPEG +"){ pick(false) }.also { decorate(it,R.drawable.studio_photo) })
+            panel.addView(workspace.hint)
             val sequenceStart=panel.childCount
             compositions.controls()
             row(*thumbnails.toTypedArray())
@@ -115,10 +132,10 @@ class Studio:Activity() {
             row(inclusion,button("Inspect"){ show(index,Int.MAX_VALUE) })
             heading("Sequence order")
             sort=choices("EXIF","Filename","Modified")
-            reverse=CheckBox(this).apply { text=local("Reverse") }
+            reverse=CheckBox(this).apply { text=local("Reverse");explain(this,"Reverse") }
             row(sort,reverse,button("Sort"){ compositions.sort() })
             heading("Range")
-            row(button("Mark start"){ mark=index;status.text="Start #${mark+1}" },
+            row(button("Mark start"){ mark=index;status.text=local("Mark start")+" #${mark+1}" },
                 button("Exclude range"){ range(true) },button("Restore range"){ range(false) })
             for(i in sequenceStart until panel.childCount)workspace.sequenceTools.add(panel.getChildAt(i))
             heading("Project")
@@ -131,11 +148,10 @@ class Studio:Activity() {
         workspace.section("Presets"){
             profile=choices("Battery saver","Balanced","Maximum performance","Maximum quality")
             profile.setSelection(1)
-            cool=CheckBox(this).apply { text=local("Pause if hot");isChecked=true }
+            cool=CheckBox(this).apply { text=local("Pause if hot");explain(this,"Pause if hot");isChecked=true }
             heading("Saved recipes")
             presets(movie)
-            heading("Performance")
-            row(profile)
+            row(field("Performance",profile))
             row(cool)
             night(layout)
             row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })
@@ -183,12 +199,13 @@ class Studio:Activity() {
         val f=current!!
         review.sky?.let {
             if(review.selected?.frame!=it.frames.indexOf(f))review.selected=null
-            if(review.selected==null)review.details.text=it.describe(it.frames.indexOf(f))+" • ${it.candidates.size} candidates"
+            if(review.selected==null)review.details.text=it.describe(it.frames.indexOf(f),chinese)+" • "+streakCount(it.candidates.size)
         }
         if(finder.enabled)finder.describe(review.selected)
         seek.max=frames.lastIndex;seek.progress=index
         layout.update()
         info.text="${f.name}    ·    ${f.width} × ${f.height}"
+        explain(inclusion,if(f.excluded)"Restore" else "Exclude")
         inclusion.text=local(if(f.excluded)"Restore" else "Exclude")
         decorate(inclusion,if(f.excluded)R.drawable.studio_check else R.drawable.studio_cross,
             if(f.excluded)Ink.mint else Ink.rose)
@@ -258,7 +275,7 @@ class Studio:Activity() {
     }
     fun progress(i:Int,n:Int){
         while((paused || (autoPause && power.currentThermalStatus>=PowerManager.THERMAL_STATUS_SEVERE)) && !cancelled){
-            runOnUiThread { status.text="Paused   •   Thermal ${power.currentThermalStatus}" }
+            runOnUiThread { status.text=say("Paused","已暫停")+" • "+thermalLabel() }
             Thread.sleep(500)
         }
         val memory=ActivityManager.MemoryInfo()
@@ -269,7 +286,7 @@ class Studio:Activity() {
         org.opencv.core.Core.setNumThreads(minOf(maxThreads,Runtime.getRuntime().availableProcessors()))
         check(!cancelled){ "Cancelled" }
         val eta=if(i>0)(SystemClock.elapsedRealtime()-start)*(n-i)/i/1000 else 0
-        val message="$i / $n   ~${eta}s   •   ${filesDir.usableSpace/1048576} MB   •   Thermal ${power.currentThermalStatus}"
+        val message="$i / $n   ~${eta}s   •   ${filesDir.usableSpace/1048576} MB "+say("free","可用")+" • "+thermalLabel()
         runOnUiThread { status.text=message;workspace.progress(i,n) }
     }
     fun save()=work {

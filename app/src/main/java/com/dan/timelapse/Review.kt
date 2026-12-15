@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.graphics.*
 import android.view.MotionEvent
 import android.widget.*
+import androidx.core.widget.doAfterTextChanged
 import java.text.DateFormat
 import java.util.Date
 
@@ -24,13 +25,37 @@ class Review(val s:Studio){
         sky=value;selected=null;undo.clear();redo.clear()
         s.finder.resetFilter()
         s.finder.rebuild()
-        details.text=value?.let { "Reference ${it.ref.name} • ${it.candidates.size} candidates" } ?: ""
+        details.text=value?.let { s.local("Reference")+" · "+it.ref.name+" • "+s.streakCount(it.candidates.size) } ?: ""
     }
     fun controls()=with(s){
         finder.controls()
         val refField=field("Reference",reference)
         val noiseField=field("Threshold",noise)
         movie.group({ it!=OutputMode.TIMELAPSE }){ row(refField,field("Sky %",horizon),noiseField) }
+        movie.group({it.sky && sky==null}){
+            val caption=label().apply { setTextColor(Ink.mint) }
+            val slider=SeekBar(s).apply {
+                min=5;max=100;minimumHeight=dp(40)
+                setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
+                    override fun onStartTrackingTouch(v:SeekBar){}
+                    override fun onStopTrackingTouch(v:SeekBar){}
+                    override fun onProgressChanged(v:SeekBar,n:Int,user:Boolean){
+                        if(user)horizon.setText(n.toString())
+                    }
+                })
+            }
+            fun update(){
+                val pct=horizon.value(75,5,100)
+                slider.progress=pct
+                caption.text=say("Scan top $pct% · protect bottom ${100-pct}%\nMove the line above trees. Try strictness 2 for faint streaks.",
+                    "掃描頂部 $pct% · 保護底部 ${100-pct}%\n將分界線移至樹梢上方。找微弱流星可試嚴格度 2。")
+                image.invalidate()
+            }
+            horizon.doAfterTextChanged { update() }
+            update()
+            panel.addView(slider,-1,dp(48))
+            panel.addView(caption)
+        }
         movie.trackView(refField){it.sky}
         movie.trackView(noiseField){it.sky}
         movie.group({ it.sky && it!=OutputMode.FINDER }){
@@ -41,21 +66,21 @@ class Review(val s:Studio){
         }
         panel.addView(details)
         val analyzeStart=panel.childCount
-        movie.trackView(details){it.sky && (it!=OutputMode.FINDER || sky!=null)}
+        movie.trackView(details){it.sky && sky!=null}
         row(button("Horizon"){ boundary() },button("Aligned"){ alignment() },button("Original"){ selected=null;show(index) })
         row(button("Manual alignment • match 4 stars"){ matchManually() })
-        movie.track(analyzeStart){ it.sky && (it!=OutputMode.FINDER || sky!=null) }
+        movie.track(analyzeStart){ it.sky && sky!=null }
         val normalStart=panel.childCount
         row(button("Crop"){ crop(false) },button("Bright crop"){ crop(true) },button("Metadata"){ metadata() })
         row(button("Accept"){ edit { accepted=true;reviewed=true } },button("Reject"){ edit { accepted=false;reviewed=true } },
             button("Class / width"){ adjust() })
-        movie.track(normalStart){ it.sky && it!=OutputMode.FINDER }
+        movie.track(normalStart){ it.sky && it!=OutputMode.FINDER && sky!=null }
         val historyStart=panel.childCount
         row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) },
             button("Bulk ≥"){ bulk() })
-        movie.track(historyStart){ it.sky && (it!=OutputMode.FINDER || sky!=null) }
+        movie.track(historyStart){ it.sky && sky!=null }
         movie.group({ it==OutputMode.COMPOSITE }){
-            row(stack)
+            row(field("Background",stack))
             row(button("Save background"){ render(true,true) })
         }
         val brightness=field("Gain %",gain)
@@ -91,7 +116,7 @@ class Review(val s:Studio){
             if(export)check(filesDir.usableSpace>session.ref.width.toLong()*session.ref.height*5)
             val result=session.photo(reader,input,if(export)Int.MAX_VALUE else 2048,brightness,mode,background,clean,::progress)
             if(export)try { publisher.photo(result,png) }finally { result.recycle() }
-            else runOnUiThread { image.setBitmap(result);info.text="Meteor Composite • ${session.ref.name}" }
+            else runOnUiThread { image.setBitmap(result);info.text=local("Meteor Composite")+" • "+session.ref.name }
         }
     }
     fun snapshot(){
@@ -113,7 +138,8 @@ class Review(val s:Studio){
     fun select(c:Streak){
         selected=c
         s.show(s.frames.indexOf(sky!!.frames[c.frame]))
-        details.text="${s.local(c.label)} • ${(c.score*100).toInt()}% line score • ${if(c.accepted)"Accepted" else "Excluded"}"
+        val state=if(c.accepted)"Kept" else if(c.reviewed)"Skipped" else "Unreviewed"
+        details.text=s.local(c.label)+" • "+s.local("Line score")+" ${(c.score*100).toInt()}% • "+s.local(state)
     }
     fun boundary()=with(s){
         val session=sky ?: return@with message("Analyze first")
@@ -121,7 +147,7 @@ class Review(val s:Studio){
         work {
             val b=reader.bitmap(f,2048).copy(Bitmap.Config.ARGB_8888,true)
             runOnUiThread {
-                image.setBitmap(b);info.text="Draw horizon left to right • sky % remains the lower limit"
+                image.setBitmap(b);info.text=s.say("Draw horizon left to right • sky % remains the lower limit","由左至右畫出地平線，天空比例仍會限制範圍")
                 val points=mutableListOf<PointF>()
                 val canvas=Canvas(b)
                 val paint=Paint().apply { color=Color.CYAN;strokeWidth=3f }
@@ -148,7 +174,7 @@ class Review(val s:Studio){
         val session=sky ?: return@with message("Analyze first")
         val i=session.frames.indexOf(current)
         val m=session.measurements[i]
-        if(m==null || m.size<15)return@with message(session.describe(i))
+        if(m==null || m.size<15)return@with message(session.describe(i,s.chinese))
         work {
             val src=reader.bitmap(session.frames[i],session.edge)
             val ref=reader.bitmap(session.ref,session.edge)
@@ -160,7 +186,7 @@ class Review(val s:Studio){
             }
             session.protect(dst,ref)
             src.recycle();ref.recycle()
-            runOnUiThread { image.setBitmap(dst);info.text="50% aligned overlay • "+session.describe(i) }
+            runOnUiThread { image.setBitmap(dst);info.text=s.say("50% aligned overlay • ","半透明對齊預覽 • ")+session.describe(i,s.chinese) }
         }
     }
     fun crop(boost:Boolean)=with(s){
@@ -197,7 +223,7 @@ class Review(val s:Studio){
     fun matchManually()=with(s){
         val session=sky ?: return@with message("Analyze first")
         val i=session.frames.indexOf(current)
-        if(i<0 || i==session.reference)return@with message("Choose a non-reference image")
+        if(i<0 || i==session.reference)return@with message(s.say("Choose a non-reference image","請選擇底圖以外的相片"))
         val source=FloatArray(8)
         val target=FloatArray(8)
         fun collect(ref:Boolean){
@@ -207,15 +233,15 @@ class Review(val s:Studio){
                 runOnUiThread {
                     val points=if(ref)target else source
                     var n=0
-                    val title=if(ref)"Reference • same order" else "Source • widely spaced stars"
+                    val title=if(ref)s.say("Reference • same order","底圖 • 按相同次序") else s.say("Source • widely spaced stars","原圖 • 選相距較遠的星")
                     image.setBitmap(b)
-                    info.text="$title • tap star 1 of 4"
+                    info.text=s.say("$title • tap star 1 of 4","$title • 點選第 1 / 4 顆星")
                     image.setOnTouchListener { _,event ->
                         val r=image.viewRect
                         if(event.action==MotionEvent.ACTION_UP && r.contains(event.x,event.y)){
                             points[n++]=(event.x-r.left)*session.width/r.width()
                             points[n++]=(event.y-r.top)*session.width/r.width()
-                            if(n<8)info.text="$title • tap star ${n/2+1} of 4"
+                            if(n<8)info.text=s.say("$title • tap star ${n/2+1} of 4","$title • 點選第 ${n/2+1} / 4 顆星")
                             else {
                                 image.setOnTouchListener(null)
                                 if(!ref)collect(true)
@@ -229,16 +255,16 @@ class Review(val s:Studio){
                                         (corners[2*k]*corners[2*j+1]-corners[2*k+1]*corners[2*j]).toDouble()
                                     }/(2.0*b.width*b.height)
                                     show(frames.indexOf(session.frames[i]))
-                                    if(!ok || area !in .55..1.8)message("Unreliable geometry • try again")
-                                    else AlertDialog.Builder(this@with).setTitle("Replace alignment?")
-                                        .setMessage("Four manual points. Verify the overlay before tracing or exporting.")
-                                        .setPositiveButton("Apply"){_,_->
+                                    if(!ok || area !in .55..1.8)message(s.say("Unreliable geometry • try again","星點配對不可靠，請再試"))
+                                    else AlertDialog.Builder(this@with).setTitle(s.say("Replace alignment?","取代對齊結果？"))
+                                        .setMessage(s.say("Four manual points. Verify the overlay before tracing or exporting.","已手動配對四顆星。描繪或匯出前請先檢查對齊預覽。"))
+                                        .setPositiveButton(local("Apply")){_,_->
                                             val values=FloatArray(9)
                                             transform.getValues(values)
                                             session.measurements[i]=doubleArrayOf(0.0,0.0,4.0,0.0,0.0,0.0)+DoubleArray(9){ values[it].toDouble() }
                                             finder.rebuild()
                                             alignment()
-                                        }.setNegativeButton("Cancel",null).show()
+                                        }.setNegativeButton(local("Cancel"),null).show()
                                 }
                             }
                         }
@@ -259,12 +285,20 @@ class Review(val s:Studio){
             val stamp=if(f.time==0L)"" else DateFormat.getDateTimeInstance().format(Date(f.time))
             "${if(c.accepted)"✓" else "○"} ${f.name} $stamp\n${s.local(c.label)} • ${(100*c.score).toInt()}%"
         }
-        AlertDialog.Builder(s).setTitle("Review • line score").setItems(list.toTypedArray()){_,i->select(visible[i])}.show()
+        AlertDialog.Builder(s).setTitle(s.local("Review")+" • "+s.local("Line score")).setItems(list.toTypedArray()){_,i->select(visible[i])}.show()
+    }
+    private fun editor(help:String,vararg fields:android.view.View)=ScrollView(s).apply {
+        addView(LinearLayout(s).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(s.dp(20),0,s.dp(20),s.dp(12))
+            addView(s.label().apply { text=s.explanation(help) })
+            fields.forEach { addView(it,-1,-2) }
+        })
     }
     fun bulk(){
         if(sky==null)return s.message("Analyze first")
         val t=s.number("Minimum %",90)
-        AlertDialog.Builder(s).setTitle("Accept possible meteors").setView(t).setPositiveButton("Apply"){_,_->
+        AlertDialog.Builder(s).setTitle(s.local("Bulk ≥")).setView(editor("Bulk ≥",s.field("Minimum %",t))).setPositiveButton(s.local("Apply")){_,_->
             snapshot()
             sky!!.candidates.filter { !it.reviewed && it.label=="Possible meteor" && it.score*100>=t.value(90,0,100) }.forEach { it.accepted=true;it.reviewed=true }
             s.finder.rebuild()
@@ -277,22 +311,22 @@ class Review(val s:Studio){
         val radius=s.number("Radius px",c.radius.toInt())
         val labels=arrayOf(c.label,"Meteor","Satellite","Aircraft","Uncertain")
         val type=s.choices(*labels)
-        val panel=LinearLayout(s).apply { orientation=LinearLayout.VERTICAL;addView(type);addView(opacity);addView(radius) }
-        AlertDialog.Builder(s).setTitle("Class • opacity % • radius px").setView(panel).setPositiveButton("Apply"){_,_->
+        val panel=editor("Class / width",s.field("Classification",type),s.field("Opacity %",opacity),s.field("Radius px",radius))
+        AlertDialog.Builder(s).setTitle(s.local("Class / width")).setView(panel).setPositiveButton(s.local("Apply")){_,_->
             edit { label=labels[type.selectedItemPosition];this.opacity=opacity.value(100,0,100)/100.0;this.radius=radius.value(6,1,80).toDouble() }
         }.show()
     }
     fun trace(){
         val session=sky ?: return s.message("Analyze first")
         val i=session.frames.indexOf(s.current)
-        if((session.measurements[i]?.size ?: 0)<15)return s.message("Select a reliably aligned non-reference frame")
+        if((session.measurements[i]?.size ?: 0)<15)return s.message(s.say("Select a reliably aligned non-reference frame","請選擇已成功對齊的相片，底圖除外"))
         selected=null
         val f=s.current!!
         s.work {
             val b=s.reader.bitmap(f,session.edge)
             s.runOnUiThread {
                 s.image.setBitmap(b)
-                details.text="Drag from start to end of the meteor"
+                details.text=s.say("Drag from start to end of the meteor","由流星起點拖至終點")
                 var x=0.0;var y=0.0
                 s.image.setOnTouchListener { _,event ->
                     val r=s.image.viewRect

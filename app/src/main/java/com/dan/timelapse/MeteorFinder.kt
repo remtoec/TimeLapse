@@ -45,6 +45,7 @@ class MeteorFinder(private val s:Studio){
     fun rebuild(){
         val sky=review.sky
         repeats=sky?.candidates?.count { it.label==FIXED_REPEAT && !sky.frames[it.frame].excluded } ?: 0
+        s.explain(repeatButton,if(showRepeats)"Hide repeats" else "Show repeats")
         repeatButton.text=s.local(if(showRepeats)"Hide repeats" else "Show repeats")+" ($repeats)"
         hits=if(sky==null)emptyList() else shortlist(sky.candidates.filter(::visible)){ !sky.frames[it].excluded }
         lines=hits.flatMap { it.lines }
@@ -53,7 +54,7 @@ class MeteorFinder(private val s:Studio){
         }.orEmpty()
         val count=sky?.frames?.count { !it.excluded } ?: 0
         caption.text=if(sky==null)s.local("Scan the sky, review streaks, then choose a merge.")
-            else "${hits.size} / $count "+s.local("candidate photos")+"  ·  ${lines.size} "+s.local("streaks")+
+            else "${hits.size} / $count "+s.local("candidate photos")+"  ·  "+s.streakCount(lines.size)+
                 "\n"+s.local("Background")+" · "+sky.ref.name+"  ·  ${skipped.size} "+s.local("unaligned")
         if(enabled)s.workspace.updateMode(false)
         else s.movie.updateGroups(OutputMode.entries[s.movie.mode.selectedItemPosition])
@@ -149,7 +150,11 @@ class MeteorFinder(private val s:Studio){
         val options=names.mapIndexed { i,name->
             s.local(if(i<3)"Meteor Composite" else "Meteor Animation")+" · "+s.local(name)
         }
-        AlertDialog.Builder(s).setTitle("$accepted "+s.local("kept · choose merge")).setItems(options.toTypedArray()){_,i->
+        AlertDialog.Builder(s).setTitle("$accepted "+s.local("kept · choose merge")).setAdapter(
+            object:android.widget.ArrayAdapter<String>(s,android.R.layout.simple_list_item_1,options){
+                override fun getView(i:Int,v:android.view.View?,p:android.view.ViewGroup)=
+                    s.describedChoice(options[i],requireNotNull(s.optionNote(names[i])))
+            }){_,i->
             route(i)
         }.show()
     }

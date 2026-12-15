@@ -3,6 +3,11 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Control guide" to "操作指南","Got it" to "明白","Recipe" to "預設組合","EXIF" to "拍攝時間",
+    "Minimum %" to "最低評分 %","Radius px" to "半徑（像素）","Classification" to "光跡類別",
+    "Meteor style" to "流星效果","Trail style" to "星軌效果","Trail blend" to "星光混合方式",
+    "Mbps" to "位元率 (Mbps)","Benchmark JPEG → Downloads JSON" to "測試 JPEG 讀取速度",
+    "Manual alignment • match 4 stars" to "手動對齊 • 配對四顆星",
     "Fixed-position repeat" to "固定位置重複光跡","Show repeats" to "顯示重複光跡","Hide repeats" to "隱藏重複光跡",
     "Check Show repeats" to "請按「顯示重複光跡」檢查",
     "Group by framing" to "按構圖分組","Choose framing" to "選擇構圖","Show all" to "顯示全部",
@@ -26,16 +31,16 @@ private val hk=mapOf(
     "Project" to "專案","Saved recipes" to "已儲存的預設","Performance" to "效能","Restore" to "還原","Exclude" to "剔除",
     "selected" to "張已選取","Import JPEGs to begin" to "匯入 JPEG 相片開始製作","Full resolution" to "原始解像度",
     "Resolution" to "解像度","FPS" to "每秒幀數","Codec" to "編碼","Style" to "效果","Hold (s)" to "停留（秒）",
-    "Trail frames" to "星軌幀數","Opacity %" to "不透明度 %","Noise" to "雜訊","Duration (s)" to "長度（秒）",
-    "Visible (ms)" to "顯示（毫秒）","Reference" to "參考相片","Sky %" to "天空比例 %","Threshold" to "偵測門檻",
+    "Trail frames" to "長度（張）","Opacity %" to "不透明度 %","Noise" to "雜訊過濾","Duration (s)" to "長度（秒）",
+    "Visible (ms)" to "顯示（毫秒）","Reference" to "底圖","Sky %" to "天空比例 %","Threshold" to "篩選嚴格度",
     "Blend" to "混合模式","Format" to "格式",
     "Mode" to "模式","Frames" to "相片","Settings" to "設定","Presets" to "預設","Export MP4" to "匯出 MP4",
     "Star Trails" to "星軌合成","Star Trails Video" to "星軌影片","Meteor Animation" to "流星動畫","Meteor Composite" to "流星合成","Timelapse" to "縮時攝影",
     "Imported • choose a mode or export" to "已匯入 • 請選擇模式或匯出","Preview finished • no file saved" to "預覽完畢 • 尚未儲存檔案",
     "Export complete" to "匯出完成","Play" to "播放","Open" to "開啟","Share" to "分享","Resume" to "繼續","Failed" to "處理失敗",
     "Select JPEGs first" to "請先選擇相片","Analyze first" to "請先分析相片","Sky % from top" to "天空比例 %（由上方計算）",
-    "Resolution   /   FPS   /   Codec" to "解像度   /   每秒幀數   /   編碼","Photo format" to "相片格式","Gain %" to "增益 %",
-    "Frame stride" to "取樣間距","Mbps   /   Frame stride" to "位元率 Mbps   /   取樣間距","Mbps   /   Final hold (s)" to "位元率 Mbps   /   結尾停留（秒）",
+    "Resolution   /   FPS   /   Codec" to "解像度   /   每秒幀數   /   編碼","Photo format" to "相片格式","Gain %" to "流星亮度 %",
+    "Frame stride" to "每 N 張取 1 張","Mbps   /   Frame stride" to "位元率 Mbps   /   取樣間距","Mbps   /   Final hold (s)" to "位元率 Mbps   /   結尾停留（秒）",
     "Crop" to "局部檢視","Bright crop" to "增亮檢視","Metadata" to "匯出資料","Save background" to "儲存背景",
     "Reference background" to "參考背景","Denoise sky" to "天空降噪","Denoise sky + ground" to "天空及前景降噪",
     "Folder" to "選擇資料夾","JPEG +" to "選擇相片","Classic editor" to "傳統編輯器",
@@ -48,12 +53,12 @@ private val hk=mapOf(
     "Auto best" to "自動選擇","First" to "第一張","Last" to "最後一張","Middle" to "中間","Current" to "目前相片",
     "Analyze" to "分析","Review" to "檢閱","Trace" to "描繪流星","Horizon" to "繪畫地平線",
     "Aligned" to "對齊預覽","Original" to "原圖","Accept" to "接受","Reject" to "拒絕",
-    "Class / width" to "分類／寬度","Undo" to "復原","Redo" to "重做","Bulk ≥" to "批量接受",
+    "Class / width" to "編輯光跡","Undo" to "復原","Redo" to "重做","Bulk ≥" to "批量接受",
     "Preview" to "預覽","Export" to "匯出","Export photo" to "匯出相片","Add" to "相加","Screen" to "濾色",
     "Residual on black" to "黑底流星","Progressive" to "漸進星軌","Comet" to "彗星","Fixed window" to "固定長度",
     "Build and fade" to "累積及淡出","Chronological" to "時間順序","Accumulation" to "累積","Fade" to "淡出",
     "Noise aware" to "抑制雜訊","Lighten" to "變亮","Intensity" to "最大亮度","Linear decay" to "線性衰減",
-    "Deflicker" to "消除閃爍","Smooth WB" to "平滑白平衡","Meteor" to "流星","Satellite" to "衛星",
+    "Deflicker" to "消除閃爍","Smooth WB" to "穩定色溫","Meteor" to "流星","Satellite" to "衛星",
     "Aircraft" to "飛機","Uncertain" to "未確定","Working…" to "處理中…","Done" to "完成","Cancelled" to "已取消",
     "Reference   /   Sky %   /   Noise threshold" to "參考相片   /   天空比例 %   /   雜訊閾值",
     "Mbps   /   Final hold (s)   /   Frame stride" to "位元率 Mbps   /   結尾停留（秒）   /   取樣間距",
@@ -64,4 +69,16 @@ private val hk=mapOf(
     "Classic Star Trails" to "經典星軌","Progressive Star Trails" to "漸進星軌","Comet Star Trails" to "彗星星軌",
     "Quick Timelapse" to "快速縮時攝影","Maximum Quality Timelapse" to "最高畫質縮時攝影"
 )
-fun Context.local(text:String)=if(resources.configuration.locales[0].language=="zh")hk[text] ?: text else text
+private val en=mapOf(
+    "Frame stride" to "Every Nth photo","Mbps" to "Bitrate (Mbps)","FPS" to "Frame rate",
+    "Sky %" to "Sky area %","Threshold" to "Strictness","Reference" to "Base photo",
+    "Gain %" to "Brightness %","Noise" to "Noise filter","Trail frames" to "Tail (photos)",
+    "Hold (s)" to "End hold (s)","Visible (ms)" to "Each streak (ms)","Smooth WB" to "Smooth colour",
+    "Bulk ≥" to "Keep by score","Class / width" to "Edit streak","JPEG +" to "Pick photos",
+    "Metadata" to "Save details","Saved recipes" to "Saved presets","EXIF" to "Capture time",
+    "Benchmark JPEG → Downloads JSON" to "Test JPEG speed","Radius px" to "Radius (pixels)",
+    "Minimum %" to "Minimum score %","Recipe" to "Preset","Deflicker" to "Smooth exposure"
+)
+internal fun translated(text:String,chinese:Boolean)=(if(chinese)hk else en)[text] ?: text
+fun Context.local(text:String)=translated(text,chinese)
+fun Context.streakCount(n:Int)=say(if(n==1)"1 streak" else "$n streaks","$n 條光跡")

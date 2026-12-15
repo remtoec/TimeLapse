@@ -26,7 +26,7 @@ fun Studio.presets(movie:MovieControls){
         workspace.updateMode()
         message(if(i==0)"Meteor Composite • Analyze, review, export photo" else movie.mode.selectedItem.toString())
     }
-    row(list)
+    row(field("Recipe",list))
     row(button("Apply"){ applyPreset(true) },button("Save preset"){
         val i=list.selectedItemPosition
         prefs.edit().apply {
@@ -39,7 +39,7 @@ fun Studio.presets(movie:MovieControls){
 }
 
 fun Studio.night(root:View){
-    val night=CheckBox(this).apply { text=local("Red night mode") }
+    val night=CheckBox(this).apply { text=local("Red night mode");explain(this,"Red night mode") }
     night.setOnCheckedChangeListener { _,on->
         val paint=Paint().apply {
             colorFilter=ColorMatrixColorFilter(floatArrayOf(

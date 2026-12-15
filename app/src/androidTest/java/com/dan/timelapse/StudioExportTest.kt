@@ -134,6 +134,10 @@ class StudioExportTest {
             studio.movie.mode.setSelection(OutputMode.FINDER.ordinal)
         }
         instrumentation.waitForIdleSync()
+        screen(studio,7)
+        instrumentation.runOnMainSync { studio.workspace.showGuide() }
+        screen(studio,8)
+        clickOption("Got it")
         instrumentation.runOnMainSync {
             assertEquals("Scan",studio.workspace.preview.text.toString())
             studio.workspace.preview.performClick()

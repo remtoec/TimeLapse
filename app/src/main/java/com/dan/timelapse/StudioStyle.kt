@@ -56,9 +56,11 @@ fun Studio.symbol(id:Int,title:String,click:()->Unit)=ImageButton(this).apply {
 
 fun Studio.dropdown(items:Array<out String>):Spinner {
     val list=items.map { local(it) }
+    val notes=items.map { optionNote(it) }
     return Spinner(this,Spinner.MODE_DROPDOWN).apply {
         minimumHeight=dp(48)
         background=shape(Ink.surface)
+        if(notes.any { it!=null })dropDownWidth=minOf(resources.displayMetrics.widthPixels-dp(32),dp(350))
         setPopupBackgroundDrawable(shape(Ink.surface,12,Ink.border))
         adapter=object:ArrayAdapter<String>(this@dropdown,android.R.layout.simple_spinner_item,list){
             private fun item(position:Int,menu:Boolean)=TextView(context).apply {
@@ -76,9 +78,19 @@ fun Studio.dropdown(items:Array<out String>):Spinner {
                 }
             }
             override fun getView(i:Int,v:View?,p:ViewGroup)=item(i,false)
-            override fun getDropDownView(i:Int,v:View?,p:ViewGroup)=item(i,true)
+            override fun getDropDownView(i:Int,v:View?,p:ViewGroup):View {
+                val note=notes[i] ?: return item(i,true)
+                return describedChoice(list[i],note)
+            }
         }
     }
+}
+
+fun Studio.describedChoice(title:String,note:String)=LinearLayout(this).apply {
+    orientation=LinearLayout.VERTICAL
+    setPadding(dp(16),dp(10),dp(16),dp(8))
+    addView(label().apply { text=title;textSize=15f;setTextColor(Ink.text);setPadding(0,0,0,0) })
+    addView(label().apply { text=note })
 }
 
 fun Studio.field(title:String,control:View):LinearLayout {
@@ -88,8 +100,15 @@ fun Studio.field(title:String,control:View):LinearLayout {
         addView(label().apply {
             text=local(title)
             textSize=12f
-            setPadding(dp(3),0,0,dp(5))
-        })
+            gravity=Gravity.CENTER_VERTICAL
+            minimumHeight=dp(36)
+            setPadding(dp(3),0,dp(3),0)
+            if(title in tips){
+                setCompoundDrawables(null,null,icon(R.drawable.studio_help,Ink.mint,15),null)
+                contentDescription=local(title)+" · "+local("Control guide")
+                explain(this,title,true)
+            }
+        },-1,-2)
         addView(control,-1,-2)
     }
 }
