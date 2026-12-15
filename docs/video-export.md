@@ -1,0 +1,58 @@
+# Studio export implementation
+
+## Problem and scope
+
+In 2.0, Mode and Export were below import, presets and review controls in the same short scroll area. The preview consumed vertical gestures, the export selector initially pointed at a still, and import, preview and export all finished with the same message. A successful import did not prove that rendering had started. No device log established an encoder crash in that build.
+
+The 2.1 changes affect the offline Studio screen and the shared video writer. They preserve the classic editor and the original application ID. Separate development variants allow independent installs when an earlier GitHub runner's signing key is unavailable.
+
+## Routing and state
+
+* `Studio.kt` owns the source list, foreground processing, one worker and the preview queue. `Workspace.kt` puts the mode spinner, three page tabs, status and actions outside the scroll view. The initial mode is Timelapse. The first four enum indices preserve old saved recipe indices. Meteor Composite is the fifth entry. Keep this order stable when extending the project.
+* `MovieControls` and `Review` share sky and format controls. Each mode shows its relevant settings. Pressing Export takes a snapshot of controls and the selected frame list. During processing the action row switches to pause and cancellation controls.
+* `Renderer` streams source frames and reuses the native accumulation path for trails. It clips output to source dimensions and the orientation-aware bounding box. Codec alignment can further reduce dimensions. Timelapse and trails apply stride after exclusions. Meteor events use the analyzed source indices and ignore stride.
+* The timelapse frame count is ceil(selected / stride). Trails add hold × fps, plus two seconds for Build and Fade. Meteor animation emits (duration + hold) × fps. Preview is a separate reduced-resolution run. A preview or import has no publication step.
+* `Export.kt` publishes via a pending MediaStore record, clears pending after write and cancellation checks, and deletes the row on a handled write failure. The result contains the content URI, MIME type, relative path and technical details. `Studio.showOutput` passes read access for that URI to the user's chosen app. Original JPEGs are opened read-only.
+
+## Codec and MP4
+
+`VideoEncoder.kt` orders non-alias encoders by hardware acceleration and checks Surface input, width and height alignment, size/rate support and bitrate range. HEVC selection permits AVC fallback. The chosen codec is reported by name. No proprietary device SDK is required.
+
+`CodecSurface.kt` creates an EGL window on the MediaCodec input Surface. One OpenGL ES 2.0 textured quad uploads each Android bitmap and corrects vertical orientation. The bitmap is reused by the caller only after texture upload. EGL provides a presentation timestamp of frame index × 1,000,000,000 / fps nanoseconds before each swap. This replaces the UI-oriented hardware Canvas path. It is a presentation layer with a bitmap upload, not a zero-copy image pipeline. Native registration and trail accumulation remain CPU operations.
+
+The encoder drains output before and after submission, skips configuration buffers, requests no B frames, assigns constant-rate timestamps and signals end of input before stopping. It checks output and input counts. MediaMuxer writes an app-private temporary MP4. MediaExtractor reopens it and checks the single track's sample count before publishing. The temporary file is deleted in a finally block. The runtime count check cannot guarantee every decoder will play the file. Unsupported EGL configurations, storage shortages, interruption and device-specific codec failures still require phone testing.
+
+## Reproduction
+
+Use the toolchain in [BUILDING.md](../BUILDING.md). On an ARM64 build host or a cross-compiling workstation run the following from the repository root.
+
+```sh
+./gradlew :app:assembleStudio :app:testDebugUnitTest :app:lintDebug
+bash scripts/verify-astro.sh studio
+```
+
+For a disposable x86_64 emulator, Android API 35, with KVM and Android command-line tools on PATH, the CI job builds a separate ABI. Do not pass the emulator property to a phone build.
+
+```sh
+./gradlew -PemulatorTest :app:assembleDebug :app:assembleDebugAndroidTest
+bash scripts/emulator-export.sh
+```
+
+Use a clean test runner with no other device connected. The script creates or replaces the test AVD named studio, sets its display size and density, installs debug packages and stops that emulator when finished. Use separate SDK directories for compilation and emulation if AGP encounters a platform 37.0 parsing issue. The workflow contains the complete setup.
+
+`StudioExportTest` generates 61 portrait JPEGs at 360 × 480, marks one excluded and invokes the visible export action. It exercises Timelapse, progressive and comet Star Trails Video, Meteor Animation and both still modes. The fixture injects a manual candidate and identity alignment to isolate rendering from detection. It checks published MIME, decoded dimensions, frame count, duration and the position of a red marker. Test files are copied to app-private test storage before deleting the test MediaStore rows. The workflow collects four synthetic movies, screenshots and the test log. It does not access user images.
+
+| Evidence file | Content |
+| --- | --- |
+| movie-0.mp4 | Timelapse |
+| movie-1.mp4 | Progressive |
+| movie-2.mp4 | Comet |
+| movie-3.mp4 | Meteor animation using a fixed review fixture |
+
+## Samsung acceptance test
+
+1. Keep the installed Astro app and install Studio. Select a small folder. Check that the mode picker and export button stay visible while scrolling each tab.
+2. Export ten portrait JPEGs with AVC, 1080p and 30 fps. Play the saved file in Samsung Gallery, confirm orientation and inspect the first and last pictures. Try sharing the same file.
+3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
+4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
+5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.

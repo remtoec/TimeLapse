@@ -5,8 +5,8 @@
 Sign in to GitHub and open [Android APK](https://github.com/remtoec/TimeLapse/actions/workflows/android-build.yml) on the codex/astro-arm64 branch. On a fork, open Actions and enable workflows if prompted. Check Settings → Actions → General if policies block GitHub-owned actions. Use the browser's desktop view if controls are hidden.
 
 1. Choose the latest successful push on codex/astro-arm64. Manual dispatch and optional persistent signing will be available after the workflow reaches master.
-2. Open the successful run and download TimeLapse-debug-<commit> under Artifacts within 30 days. PR builds use the tested merge commit.
-3. Extract the ZIP in My Files. Compare the APK SHA-256 with the checksum and build log using a trusted checksum tool. Open app-debug.apk. Allow this installer only if you trust the build. Samsung Auto Blocker or device policy may prevent sideloading.
+2. Open the successful run and download **TimeLapse-Studio** under Artifacts within 30 days. PR builds use the tested merge commit.
+3. Extract the ZIP in My Files. Compare the APK SHA-256 with the checksum and build log using a trusted checksum tool. Open app-studio.apk. Allow this installer only if you trust the build. Samsung Auto Blocker or device policy may prevent sideloading.
 4. A new ephemeral signing key may prevent updating a previous install. Back up data before considering uninstall. Check the compatibility notes before large exports.
 
 ## Cloud terminal
@@ -18,10 +18,13 @@ export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
 ./gradlew --no-daemon :app:assembleDebug --stacktrace
 ./gradlew --no-daemon :app:testDebugUnitTest --stacktrace
 scripts/verify-apk.sh
+./gradlew :app:assembleStudio :app:assembleAstro
+bash scripts/verify-astro.sh studio
+bash scripts/verify-astro.sh astro
 ./gradlew --no-daemon :app:lintDebug --stacktrace
 ```
 
-The APK and checksum are under app/build/outputs/apk/debug. Use the benchmark artifact for a non-debuggable build with native optimization. See [progress](PROGRESS.md) for tests and remaining device checks.
+Studio is an ARM64 non-debuggable development build. Its APK and checksum are under app/build/outputs/apk/studio. This configuration targets API 37 and compiles against API 36. The Studio and Astro variants use development signing certificates. Never commit a private key. Debug builds go under app/build/outputs/apk/debug. Use the benchmark artifact for a non-debuggable build with native optimization. See [progress](PROGRESS.md) for tests and remaining device checks.
 
 ## Optional private update key
 
@@ -31,6 +34,18 @@ Create the GitHub environment android-private, restrict deployments to the prote
 
 Manually run master with persistent signing checked. A separate runner downloads the built APK without checking out source, re-signs it and verifies the signature. Download TimeLapse-private-<commit>. Always use the same certificate, package ID and a nondecreasing version code for in-place updates. Switching from an unrelated debug certificate generally requires uninstalling and losing private data. Keep the key recoverable. No release is published.
 
+## Which download should I install?
+
+| Artifact | App ID | Purpose |
+| --- | --- | --- |
+| TimeLapse-Studio | com.dan.timelapse.studio | Recommended independent install for existing Astro users |
+| TimeLapse-Astro | com.dan.timelapse.astro | Alternative if only the original TimeLapse is installed |
+| TimeLapse-debug | com.dan.timelapse | Debuggable, original identity |
+| TimeLapse-benchmark | com.dan.timelapse | Non-debuggable benchmark |
+| Studio-emulator-results | None | Test media and logs only |
+
+Studio and Astro have the same processing features. Installing Studio preserves the earlier Astro app's local project and permissions. Android isolates app data, so select the source folder in Studio again. Keep old app installations if they contain projects you need. CI development keys can change between runs. In-place upgrades require the same app ID and a compatible certificate. The private signing path above is restricted to the original ID. Studio and Astro do not yet have a persistent private release signer.
+
 ## Installing alongside the original app
 
 Use the TimeLapse-Astro artifact if an existing installation came from the original author or a build signed with another key. Extract the ZIP completely and open app-astro.apk. The launcher label is **TimeLapse Astro**. Its app ID is `com.dan.timelapse.astro`. It runs independently from `com.dan.timelapse` and requires its own folder grants. There is no need to remove the original app. The two apps use separate project storage. They can both access the same selected originals.
@@ -38,3 +53,5 @@ Use the TimeLapse-Astro artifact if an existing installation came from the origi
 For an in-place update Android requires a compatible signing certificate. Development builds from different CI runs may have different certificates even with the same application ID and version. Keep the original installation if its private data matters. The optional private signing job currently covers the original ID only.
 
 To reproduce, run `./gradlew :app:assembleAstro` then `bash scripts/verify-astro.sh`. The checks include the launcher, distinct startup provider authority, ARM64, signature and 16 KB alignment.
+
+Hosted CI prefers the Google-hosted Maven Central mirror for Central dependencies to reduce shared-runner rate limiting. The build retains Google Maven and Maven Central. Local builds keep the existing repositories. The emulator job uses an isolated x86_64 test configuration. See [export tests](docs/video-export.md).

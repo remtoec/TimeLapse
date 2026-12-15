@@ -1,0 +1,56 @@
+# TimeLapse Studio 2.1
+
+[香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md)
+
+## Make the first movie
+
+1. Choose the **TimeLapse-Studio** ZIP from the [Android APK workflow](https://github.com/remtoec/TimeLapse/actions?query=branch%3Acodex%2Fastro-arm64). Extract it and open **app-studio.apk**. Start **TimeLapse Studio**. You can leave both TimeLapse and TimeLapse Astro installed. Studio has a separate project file and needs its own folder grant.
+2. The **Mode** picker at the top defaults to **Timelapse**. Under **Frames**, tap **Folder** and select the directory containing the JPEG files. The file picker can open a USB drive if its provider exposes a directory. Keep it connected until export completes.
+3. Check the selected count and scrub the timeline. Tap **Exclude ±** to toggle the current picture. For a range, choose the first picture, tap **Mark start**, move to the other endpoint and tap **Exclude range** or **Restore range**. Both endpoints are included. Choose **Save project** to keep a private snapshot.
+4. Tap **Settings**. Start with 1080p, 30 fps, AVC, 12 Mbps and stride 1. This preserves portrait orientation. A 3888 × 5184 JPEG fits inside the 1080p bounding box at 1080 × 1440 before codec alignment. Use stride 10 to try a shorter export. Setting stride 1 again restores every selected input.
+5. Tap **Export MP4** at the bottom. **Preview** plays smaller frames inside Studio and creates no file. The import completion message only confirms that the sequence is ready.
+6. After verification, use **Play** or **Share** in the completion dialog. It shows the encoder, actual dimensions, frame count, frame rate, duration and filename. Look in **My Files → Internal storage → Movies → TimeLapse** for the MP4. JPEGs and PNGs are in **Pictures/TimeLapse**. Metadata and diagnostics are in **Download/TimeLapse**.
+
+For 445 imported photos with ten excluded, 435 selected frames at 30 fps make 14.5 seconds. At stride 10 Studio retains 44 frames, about 1.47 seconds. The import order, exclusions and stride all affect output. Standard timelapse uses one frame per retained image regardless of EXIF capture gaps.
+
+## Controls
+
+The picker and action buttons stay outside the scrollable controls. **Frames** holds import, sort, range selection, project actions, thumbnails and the classic editor. **Settings** shows controls relevant to the current mode. Selecting a different mode opens Settings. **Presets** holds the performance profile, thermal pause, editable recipes, red night mode and JPEG benchmark. Scroll inside a tab for more options. Pause and cancel replace the export buttons during work.
+
+| Mode | What to do | Output |
+| --- | --- | --- |
+| Timelapse | Select photos and frame stride. Optionally enable Deflicker or Smooth WB. | MP4 |
+| Star Trails | Choose a trail style, opacity, sky cutoff, noise and photo format. | JPEG or PNG |
+| Star Trails Video | Choose Progressive, Comet, Fixed window or Build and fade. Set final hold in seconds. | MP4 |
+| Meteor Composite | Select a reference, analyze, inspect alignment, review and accept lines. Choose blend and background. | JPEG or PNG |
+| Meteor Animation | Reuse the same analysis and accepted lines. Choose Chronological, Accumulation or Fade. | MP4 |
+
+### Sequence and project
+
+* **JPEG +** starts a new selection. **Folder** scans direct children only. Sort by EXIF, natural filename or modification time and tap **Sort**. Reverse is applied during sorting.
+* Tap a thumbnail or drag the scrubber. Double-tap or pinch the preview to zoom. **Inspect** loads a full-size image. Exclude mismatched dimensions, unreadable images and unsuitable frames before running a long job.
+* **Save project** replaces the app's single snapshot. **Reopen** loads source references, exclusions and any saved meteor analysis. Keep the originals in place. Access may need to be granted again. Reimport replaces the current selection. An earlier Astro project's private data is inaccessible from Studio. App removal clears its private data.
+* Applying a preset changes mode, sorting and controls. **Save preset** remembers edits for that recipe. **Defaults** applies the stock settings. Presets and projects are separate.
+
+### Star trails
+
+The first included frame anchors the landscape. Set **Sky %** from the top of the image. A value of 70 protects the bottom 30%. A previous meteor horizon curve can also protect the foreground. No star alignment is applied. Progressive extends trails through the retained sequence. Comet decays brightness above the first frame. Fixed window uses two half-window maxima and drops groups of old frames. Build and fade appends a two-second fade after the hold for video. The corresponding still shows the accumulated result.
+
+Trail length controls the decay or approximate window in retained frames. The linear checkbox applies to Comet. Noise aware ignores small brightness increases. Lighten uses per-channel maxima. Intensity selects by summed RGB. Stride greater than one can leave gaps. A 435-frame progressive export with a two-second hold at 30 fps contains 495 frames and lasts 16.5 seconds.
+
+### Meteors
+
+1. Set the sky limit before analysis. Choose a reference free of aircraft and meteors. Automatic selection estimates star count and contrast. Maximum quality increases the analysis size. The reference supplies the fixed sky and is excluded from line detection.
+2. Select **Analyze**. Inspect the match count, residual and overlap for each frame. **Aligned** overlays the registered source on the reference. For an unreliable frame choose **Manual alignment**, tap four widely separated stars, then tap the corresponding four stars in the same order on the reference. Confirm and check the overlay.
+3. Optionally use **Horizon** to trace a left-to-right boundary on the reference. The horizontal percentage still limits the sky. Only the curve and the reference are used for final protection. Cyan guides do not appear in the file.
+4. **Review** lists line proposals. Check **Crop** and **Bright crop**. Label and acceptance are independent. Reject inaccurate lines and use **Trace** on a registered source to drag from one end of a real streak to the other. Adjust opacity and radius in **Class / width**. Scores measure line characteristics. They cannot reliably identify a meteor. Adjacent satellite segments, trains and aircraft need review.
+5. Save the project before another analysis. Reanalysis replaces the mask and decisions. Composite can save the background, combine positive residuals by Add or Screen, or export signal on black. Use **Metadata** for a JSON file with source filenames and settings. This may contain sensitive filenames. The separate benchmark report excludes filenames.
+6. For animation choose **Meteor Animation** and keep the reference and at least one accepted source included. Set duration in seconds and visibility in milliseconds. EXIF times set timing when complete, with sorted frame positions as fallback. Accumulation keeps accepted layers on screen. Fade reduces them over the visibility interval. Animation uses the original reference, additive blending and global gain. Hold extends the end of the movie.
+
+## Export behavior and troubleshooting
+
+* 1080p, 1440p, 4K and 8K are bounding boxes. Studio preserves aspect ratio before rounding down for codec alignment. It never increases the requested output beyond source dimensions. Hardware encoders are preferred and HEVC allows AVC fallback. A requested mode can be unsupported, especially high-rate portrait 4K or 8K. Retry 1080p AVC at 30 fps.
+* The app works one sequence at a time. It checks memory and thermal status at frame boundaries. A severe thermal reading can pause work automatically. The job uses Android foreground processing. Keep Studio open during the first test. Background limits, process death, storage removal and low memory can interrupt it. A project snapshot does not resume a partial MP4.
+* Reserve room for both the temporary MP4 and the published copy. A rough size in MB is seconds × Mbps ÷ 8 per copy. Pause and cancel can take effect after a frame, decoder or encoder finishes. Failed or cancelled jobs should leave originals unchanged. No cloud account or network is required for processing.
+* If export fails, report the exact status message, mode, resolution, codec, fps, bitrate, selected count, image dimensions, stride and available storage. If the export succeeded but the player cannot open it, include the completion dialog with its codec name and the file size. Avoid sharing personal photos or an unfiltered system log.
+* On the previous Astro 2.0 build the modes are below the import controls. Swipe up **inside the lower panel** to reach the Trails / Motion selector. The top image handles zoom gestures independently. The old lower Export action defaults to a still until a video mode is selected.

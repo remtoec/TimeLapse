@@ -1,6 +1,12 @@
-# TimeLapse
+# TimeLapse Studio 2.1
+
+[English guide](docs/studio.md) · [香港繁體中文操作指南](docs/studio-hk.md) · [Video implementation and tests](docs/video-export.md)
+
+For an existing Astro installation, download **TimeLapse-Studio** and install **app-studio.apk** alongside it. The top picker selects the mode. Use **Frames → Folder**, then **Settings** and **Export MP4**. Timelapse is selected initially. MP4s appear in **Movies/TimeLapse** and can be played or shared from the completion dialog.
 
 [Offline astrophotography studio and test results](PROGRESS.md) • [Build and APK downloads](BUILDING.md)
+
+## Classic editor
 
 The original controls below are available under **Classic editor**.
 
