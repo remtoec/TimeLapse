@@ -3,6 +3,14 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Expand preview" to "放大預覽","Restore controls" to "顯示控制項","Choose a sequence" to "選擇相片開始製作",
+    "Previous frame" to "上一張","Next frame" to "下一張","Sequence order" to "相片排序","Range" to "範圍",
+    "Project" to "專案","Saved recipes" to "已儲存的預設","Performance" to "效能","Restore" to "還原","Exclude" to "剔除",
+    "selected" to "張已選取","Import JPEGs to begin" to "匯入 JPEG 相片開始製作","Full resolution" to "原始解像度",
+    "Resolution" to "解像度","FPS" to "每秒幀數","Codec" to "編碼","Style" to "效果","Hold (s)" to "停留（秒）",
+    "Trail frames" to "星軌幀數","Opacity %" to "不透明度 %","Noise" to "雜訊","Duration (s)" to "長度（秒）",
+    "Visible (ms)" to "顯示（毫秒）","Reference" to "參考相片","Sky %" to "天空比例 %","Threshold" to "偵測門檻",
+    "Blend" to "混合模式","Format" to "格式",
     "Mode" to "模式","Frames" to "相片","Settings" to "設定","Presets" to "預設","Export MP4" to "匯出 MP4",
     "Star Trails" to "星軌合成","Star Trails Video" to "星軌影片","Meteor Animation" to "流星動畫","Meteor Composite" to "流星合成","Timelapse" to "縮時攝影",
     "Imported • choose a mode or export" to "已匯入 • 請選擇模式或匯出","Preview finished • no file saved" to "預覽完畢 • 尚未儲存檔案",

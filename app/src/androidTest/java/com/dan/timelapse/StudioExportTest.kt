@@ -31,6 +31,26 @@ class StudioExportTest {
         return Frame(Uri.fromFile(file),file.name,i*1000L,0,360,480,1)
     }
 
+    private fun screen(studio:Studio,id:Int,wide:Boolean=false){
+        val ui=instrumentation.uiAutomation
+        assertTrue(ui.setRotation(if(wide)android.app.UiAutomation.ROTATION_FREEZE_90 else android.app.UiAutomation.ROTATION_FREEZE_0))
+        Thread.sleep(1100)
+        instrumentation.waitForIdleSync()
+        val shot=checkNotNull(ui.takeScreenshot())
+        File(context.filesDir,"screen-$id.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG,100,it) }
+        assertEquals(if(wide)2340 else 1080,shot.width)
+        assertEquals(if(wide)1080 else 2340,shot.height)
+        shot.recycle()
+        instrumentation.runOnMainSync {
+            val button=studio.workspace.export
+            val rect=Rect()
+            assertTrue(button.getGlobalVisibleRect(rect))
+            assertEquals(button.height,rect.height())
+            assertEquals(button.width,rect.width())
+            assertTrue(studio.movie.mode.isShown)
+        }
+    }
+
     @Test fun exportPortraitMovies(){
         val frames=List(61,::fixture).also { it[30].excluded=true }
         val modes=listOf(OutputMode.TIMELAPSE,OutputMode.TRAIL_VIDEO,OutputMode.TRAIL_VIDEO,OutputMode.METEORS,OutputMode.TRAILS,OutputMode.COMPOSITE)
@@ -39,11 +59,12 @@ class StudioExportTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
             try {
                 instrumentation.waitForIdleSync()
+                if(j==0)screen(studio,3)
                 instrumentation.runOnMainSync {
                     assertEquals(5,studio.movie.mode.count)
                     assertEquals(OutputMode.TIMELAPSE.ordinal,studio.movie.mode.selectedItemPosition)
                     studio.frames=frames
-                    studio.show(0)
+                    studio.show(15)
                     studio.movie.mode.setSelection(mode.ordinal)
                     studio.movie.trails.setSelection(if(j==2)1 else 0)
                     studio.movie.hold.setText("0")
@@ -58,13 +79,11 @@ class StudioExportTest {
                     }
                 }
                 instrumentation.waitForIdleSync()
-                if(j==0 || j==1){
-                    Thread.sleep(400)
-                    val shot=instrumentation.uiAutomation.takeScreenshot()
-                    if(shot!=null)File(context.filesDir,"screen-$j.png").outputStream().use {
-                        shot.compress(Bitmap.CompressFormat.PNG,100,it)
-                        shot.recycle()
-                    }
+                if(j==0)screen(studio,0)
+                if(j==1){
+                    screen(studio,1)
+                    screen(studio,2,true)
+                    screen(studio,4)
                 }
                 instrumentation.runOnMainSync {
                     assertTrue(studio.workspace.export.isShown)

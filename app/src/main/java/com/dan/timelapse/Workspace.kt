@@ -4,6 +4,9 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.view.View
+import android.view.Gravity
+import android.graphics.Typeface
+import androidx.core.widget.doAfterTextChanged
 import android.widget.*
 
 // IDs 0..3 also index presets saved by the first Astro build.
@@ -19,20 +22,61 @@ class Workspace(private val s:Studio) {
     private val tabs=LinearLayout(s)
     private val actions=LinearLayout(s)
     private val progress=LinearLayout(s)
+    val sequenceTools=mutableListOf<View>()
     private val sections=mutableListOf<LinearLayout>()
     private val preview=s.button("Preview"){ start(true) }
     val export=s.button("Export MP4"){ start(false) }
     private val mode get()=OutputMode.entries[s.movie.mode.selectedItemPosition]
-    private val modeLabel=s.label().apply { text=s.local("Mode");setTextColor(0xff89dacd.toInt()) }
+    private val estimate=s.label().apply { gravity=Gravity.CENTER;setTextColor(Ink.muted) }
+    private val bar=ProgressBar(s,null,android.R.attr.progressBarStyleHorizontal).apply {
+        progressTintList=android.content.res.ColorStateList.valueOf(Ink.mint)
+    }
+    private var retained=0
+    private val tabIcons=listOf(R.drawable.studio_frames,R.drawable.studio_settings,R.drawable.studio_presets)
     private var first=true
 
     fun header(root:LinearLayout){
         val header=LinearLayout(s).apply {
             gravity=android.view.Gravity.CENTER_VERTICAL
-            addView(modeLabel)
-            addView(s.movie.mode,LinearLayout.LayoutParams(0,s.dp(48),1f))
+            addView(s.label().apply {
+                text="Studio"
+                typeface=Typeface.DEFAULT_BOLD
+                textSize=20f
+                setTextColor(Ink.text)
+                setCompoundDrawables(s.icon(R.drawable.studio_aperture,Ink.mint,26),null,null,null)
+                compoundDrawablePadding=s.dp(8)
+            })
+            s.movie.mode.contentDescription=s.local("Mode")
+            addView(s.movie.mode,LinearLayout.LayoutParams(0,s.dp(48),1f).apply { leftMargin=s.dp(20) })
+            setPadding(0,s.dp(5),0,s.dp(9))
         }
         root.addView(header)
+    }
+
+    fun sequenceChanged(){
+        retained=s.frames.count { !it.excluded }
+        sequenceTools.forEach { it.visibility=if(s.frames.isNotEmpty())View.VISIBLE else View.GONE }
+        refresh()
+    }
+
+    private fun refresh(){
+        val m=mode
+        val movie=s.movie
+        val fps=movie.fps.selectedItem.toString().toIntOrNull() ?: 30
+        val frames=plannedFrames(m,retained,movie.skip.value(1,1,1000),fps,
+            movie.duration.value(10,1,600),movie.hold.value(2,0,60),movie.trails.selectedItemPosition)
+        val selection="$retained "+s.local("selected")
+        estimate.text=when {
+            s.frames.isEmpty()->s.local("Import JPEGs to begin")
+            !m.video->"$selection   ·   ${s.review.format.selectedItem}   ·   "+s.local("Full resolution")
+            else->"$selection   ·   $fps fps   ·   %.2f s".format(frames.toDouble()/fps)
+        }
+        preview.alpha=if(retained==0).55f else 1f
+    }
+
+    fun progress(index:Int,total:Int){
+        bar.isIndeterminate=false
+        bar.max=maxOf(total,1);bar.progress=index
     }
 
     fun section(title:String,content:()->Unit) {
@@ -40,7 +84,8 @@ class Workspace(private val s:Studio) {
         val page=LinearLayout(s).apply { orientation=LinearLayout.VERTICAL }
         sections.add(page)
         pages.addView(page)
-        tabs.addView(s.button(title){ select(id) },LinearLayout.LayoutParams(0,-2,1f))
+        tabs.addView(s.button(title){ select(id) }.apply { textSize=13f },
+            LinearLayout.LayoutParams(0,-2,1f))
         s.panel=page
         content()
     }
@@ -48,25 +93,56 @@ class Workspace(private val s:Studio) {
     fun select(id:Int){
         sections.forEachIndexed { i,v ->
             v.visibility=if(i==id) View.VISIBLE else View.GONE
-            tabs.getChildAt(i).alpha=if(i==id)1f else .65f
+            val tab=tabs.getChildAt(i) as Button
+            tab.isSelected=i==id
+            s.decorate(tab,tabIcons[i],if(i==id)Ink.mint else Ink.muted,if(i==id)0xff183734.toInt() else Ink.page)
+            tab.textSize=13f
         }
         scroll.scrollTo(0,0)
     }
 
     fun mount(root:LinearLayout) {
         root.addView(tabs)
+        scroll.setPadding(0,s.dp(4),0,0)
+        scroll.isFillViewport=true
         scroll.addView(pages)
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        root.addView(estimate)
+        root.addView(bar,-1,s.dp(6))
+        s.status.apply {
+            maxLines=2
+            textSize=13f
+            gravity=Gravity.CENTER
+            visibility=View.GONE
+            doAfterTextChanged { visibility=if(it.isNullOrBlank())View.GONE else View.VISIBLE }
+            setOnClickListener {
+                AlertDialog.Builder(s).setMessage(text).setPositiveButton(android.R.string.ok,null).show()
+            }
+        }
         root.addView(s.status)
         fun LinearLayout.item(v:View){ addView(v,LinearLayout.LayoutParams(0,-2,1f)) }
-        export.setBackgroundColor(0xff73dfc7.toInt())
-        export.setTextColor(Color.BLACK)
+        s.decorate(preview,R.drawable.studio_play)
+        s.decorate(export,R.drawable.studio_save,Ink.dark,Ink.mint)
+        export.typeface=Typeface.DEFAULT_BOLD
         actions.item(preview); actions.item(export)
         progress.item(s.button("Pause / Resume"){}.apply {
             setOnClickListener { s.paused=!s.paused; text=s.local(if(s.paused)"Resume" else "Pause / Resume") }
         })
         progress.item(s.button("Cancel"){}.apply { setOnClickListener { s.cancelled=true } })
-        root.addView(actions);root.addView(progress)
+        listOf(actions,progress).forEach { strip->
+            strip.setPadding(0,s.dp(5),0,0)
+            (strip.getChildAt(0).layoutParams as LinearLayout.LayoutParams).rightMargin=s.dp(8)
+            (strip.getChildAt(1).layoutParams as LinearLayout.LayoutParams).weight=1.3f
+            root.addView(strip)
+        }
+        val listener=object:AdapterView.OnItemSelectedListener{
+            override fun onNothingSelected(parent:AdapterView<*>){}
+            override fun onItemSelected(parent:AdapterView<*>,view:View?,i:Int,id:Long)=refresh()
+        }
+        listOf(s.movie.fps,s.movie.trails,s.review.format).forEach { it.onItemSelectedListener=listener }
+        listOf(s.movie.skip,s.movie.hold,s.movie.duration).forEach { it.doAfterTextChanged { refresh() } }
+        select(0)
+        sequenceChanged()
         busy(false)
         updateMode(false)
         s.movie.mode.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{
@@ -82,10 +158,14 @@ class Workspace(private val s:Studio) {
         val m=mode
         export.text=s.local(if(m.video)"Export MP4" else "Export photo")
         s.movie.updateGroups(m)
+        refresh()
         if(open)select(1)
     }
 
     fun busy(active:Boolean){
+        estimate.visibility=if(active)View.GONE else View.VISIBLE
+        bar.isIndeterminate=active
+        bar.visibility=if(active)View.VISIBLE else View.GONE
         actions.visibility=if(active)View.GONE else View.VISIBLE
         progress.visibility=if(active)View.VISIBLE else View.GONE
         (progress.getChildAt(0) as Button).text=s.local("Pause / Resume")

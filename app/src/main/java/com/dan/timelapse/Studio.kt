@@ -11,6 +11,8 @@ import java.io.File
 import java.util.concurrent.*
 
 class Studio:Activity() {
+    lateinit var layout:StudioLayout
+    lateinit var inclusion:Button
     val movie by lazy { MovieControls(this) }
     val review by lazy { Review(this) }
     val workspace by lazy { Workspace(this) }
@@ -18,13 +20,19 @@ class Studio:Activity() {
     val publisher by lazy { Export(contentResolver,{ check(!cancelled){ "Cancelled" } }){ output=it } }
     fun message(text:String){ status.text=text }
     fun number(title:String,n:Int)=EditText(this).apply {
-        hint=title;contentDescription=title;inputType=2;setText(n.toString());textSize=15f
+        hint=local(title);contentDescription=hint;inputType=2;setText(n.toString());textSize=15f
+        setTextColor(Ink.text);setPadding(dp(12),0,dp(12),0)
+        minimumHeight=dp(48);setSelectAllOnFocus(true)
+        background=shape(Ink.surface)
+        setOnFocusChangeListener { v,on-> v.background=shape(Ink.surface,12,if(on)Ink.mint else null) }
     }
     val reader by lazy { SequenceReader(contentResolver) }
     val pool=Executors.newSingleThreadExecutor()
     val previews=ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,ArrayBlockingQueue(1),ThreadPoolExecutor.DiscardOldestPolicy())
     val project by lazy { File(filesDir,"sequence.json") }
+    private var selectionChanged=true
     var frames=listOf<Frame>()
+        set(value){ field=value;selectionChanged=true }
     var index=0
     var mark=0
     val current get()=frames.getOrNull(index)
@@ -49,54 +57,70 @@ class Studio:Activity() {
     val power by lazy { getSystemService(PowerManager::class.java) }
     fun dp(n:Int)=(resources.displayMetrics.density*n).toInt()
     fun row(vararg views:View){
+        val gap=dp(4)
         panel.addView(LinearLayout(this).apply {
-            views.forEach { addView(it,LinearLayout.LayoutParams(0,-2,1f)) }
+            gravity=Gravity.CENTER_VERTICAL
+            setPadding(0,gap,0,gap)
+            views.forEachIndexed { i,v->
+                if(v is CheckBox){
+                    v.textSize=14f;v.minimumHeight=dp(48);v.setTextColor(Ink.text)
+                    v.buttonTintList=android.content.res.ColorStateList(
+                        arrayOf(intArrayOf(android.R.attr.state_checked),intArrayOf()),intArrayOf(Ink.mint,Ink.muted))
+                }
+                addView(v,LinearLayout.LayoutParams(0,-2,1f).apply {
+                    if(i>0)leftMargin=gap
+                    if(i<views.lastIndex)rightMargin=gap
+                })
+            }
         })
     }
     fun button(name:String, action:()->Unit)=Button(this).apply {
-        text=local(name);isAllCaps=false;textSize=14f
+        text=local(name);decorate(this)
         setOnClickListener { if(!busy) action() }
     }
-    fun choices(vararg items:String)=Spinner(this).apply {
-        adapter=ArrayAdapter(this@Studio,android.R.layout.simple_spinner_dropdown_item,items.map { local(it) })
+    fun choices(vararg items:String)=dropdown(items)
+    fun label()=TextView(this).apply {
+        textSize=13f;setTextColor(Ink.muted);setPadding(0,dp(5),0,dp(5))
     }
-    fun label()=TextView(this).apply { textSize=15f;setPadding(dp(6),dp(5),0,dp(5)) }
     override fun onCreate(state:Bundle?){
         super.onCreate(state)
         System.loadLibrary("opencv_java4")
         System.loadLibrary("timelapse")
-        val root=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL
-            setBackgroundColor(0xff10151c.toInt())
-            setOnApplyWindowInsetsListener { v,i ->
-                v.setPadding(dp(8),i.systemWindowInsetTop,dp(8),i.systemWindowInsetBottom);i
-            }
-        }
-        workspace.header(root)
+        if(Build.VERSION.SDK_INT>=30)window.setDecorFitsSystemWindows(false)
+        layout=StudioLayout(this)
         image=TouchImageView(this)
-        root.addView(image,LinearLayout.LayoutParams(-1,0,1f))
-        info=label().apply { text=local("TimeLapse   /   JPEG • Offline") }
-        root.addView(info)
+        info=label()
         seek=SeekBar(this)
-        root.addView(seek,-1,dp(40))
+        layout.compose()
         seek.setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
             override fun onStartTrackingTouch(s:SeekBar){}
             override fun onStopTrackingTouch(s:SeekBar){}
             override fun onProgressChanged(s:SeekBar,i:Int,user:Boolean){ if(user && !busy)show(i) }
         })
         workspace.section("Frames"){
+            row(button("Folder"){ pick(true) }.also { decorate(it,R.drawable.studio_folder,Ink.mint,0xff153632.toInt()) },
+                button("JPEG +"){ pick(false) }.also { decorate(it,R.drawable.studio_photo) })
+            val sequenceStart=panel.childCount
             row(*thumbnails.toTypedArray())
-            thumbnails.forEach { it.layoutParams.height=dp(56) }
-            row(button("Folder"){ pick(true) },button("JPEG +"){ pick(false) },button("Classic editor"){
-                startActivity(Intent(this,MainActivity::class.java))
-            })
+            thumbnails.forEach {
+                it.layoutParams.height=dp(56)
+                it.scaleType=ImageView.ScaleType.CENTER_CROP
+                it.background=shape(Ink.surface,9)
+                it.clipToOutline=true
+            }
+            inclusion=button("Exclude"){ current?.let { it.excluded=!it.excluded;selectionChanged=true;show(index) } }
+            row(inclusion,button("Inspect"){ show(index,Int.MAX_VALUE) })
+            heading("Sequence order")
             sort=choices("EXIF","Filename","Modified")
             reverse=CheckBox(this).apply { text=local("Reverse") }
             row(sort,reverse,button("Sort"){ frames=frames.ordered(sort.selectedItemPosition,reverse.isChecked);mark=0;show(0) })
-            row(button("‹"){ show(index-1) },button("Exclude ±"){ current?.let { it.excluded=!it.excluded;show(index) } },button("›"){ show(index+1) })
+            heading("Range")
             row(button("Mark start"){ mark=index;status.text="Start #${mark+1}" },
                 button("Exclude range"){ range(true) },button("Restore range"){ range(false) })
-            row(button("Save project"){ save() },button("Reopen"){ open() },button("Inspect"){ show(index,Int.MAX_VALUE) })
+            for(i in sequenceStart until panel.childCount)workspace.sequenceTools.add(panel.getChildAt(i))
+            heading("Project")
+            row(button("Save project"){ save() },button("Reopen"){ open() })
+            row(button("Classic editor"){ startActivity(Intent(this,MainActivity::class.java)) })
             summary=label()
             panel.addView(summary)
         }
@@ -105,14 +129,17 @@ class Studio:Activity() {
             profile=choices("Battery saver","Balanced","Maximum performance","Maximum quality")
             profile.setSelection(1)
             cool=CheckBox(this).apply { text=local("Pause if hot");isChecked=true }
-            row(profile,cool)
+            heading("Saved recipes")
             presets(movie)
-            night(root)
+            heading("Performance")
+            row(profile)
+            row(cool)
+            night(layout)
             row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })
         }
         status=label().apply { setTextColor(0xff8bdaca.toInt()) }
-        workspace.mount(root)
-        setContentView(root)
+        workspace.mount(layout.editor)
+        setContentView(layout)
     }
     var pendingTree=false
     var asked=false
@@ -143,6 +170,7 @@ class Studio:Activity() {
     fun range(value:Boolean){
         if(frames.isEmpty())return
         for(i in minOf(mark,index)..maxOf(mark,index)) frames[i].excluded=value
+        selectionChanged=true
         show(index)
     }
     fun show(i:Int,edge:Int=2048){
@@ -155,17 +183,32 @@ class Studio:Activity() {
             if(review.selected==null)review.details.text=it.describe(it.frames.indexOf(f))+" • ${it.candidates.size} candidates"
         }
         seek.max=frames.lastIndex;seek.progress=index
-        info.text="${index+1}/${frames.size}  ${if(f.excluded)"×" else "✓"} ${f.name}   ${f.width} × ${f.height}   •   ${active.size} selected"
-        val selected=active
-        val times=selected.map { it.time }.filter { it>0 }.sorted()
-        val span=(times.lastOrNull() ?: 0)-(times.firstOrNull() ?: 0)
-        val interval=times.zipWithNext { a,b -> b-a }.sorted().let { it.getOrNull(it.size/2) }
-        summary.text="${selected.firstOrNull()?.name} → ${selected.lastOrNull()?.name}   •   ${span/1000}s   Δ ${interval ?: "?"} ms"
-        val around=thumbnails.indices.map { frames.getOrNull(index+it-2) }
+        layout.update()
+        info.text="${f.name}    ·    ${f.width} × ${f.height}"
+        inclusion.text=local(if(f.excluded)"Restore" else "Exclude")
+        decorate(inclusion,if(f.excluded)R.drawable.studio_check else R.drawable.studio_cross,
+            if(f.excluded)Ink.mint else Ink.rose)
+        if(selectionChanged){
+            selectionChanged=false
+            workspace.sequenceChanged()
+            val selected=active
+            val times=selected.map { it.time }.filter { it>0 }.sorted()
+            val span=(times.lastOrNull() ?: 0)-(times.firstOrNull() ?: 0)
+            val interval=times.zipWithNext { a,b -> b-a }.sorted().let { it.getOrNull(it.size/2) }
+            summary.text="${selected.firstOrNull()?.name} → ${selected.lastOrNull()?.name}   •   ${span/1000}s   Δ ${interval ?: "?"} ms"
+        }
+        val first=(index-2).coerceIn(0,maxOf(0,frames.size-thumbnails.size))
+        val around=thumbnails.indices.map { frames.getOrNull(first+it) }
         thumbnails.forEachIndexed { j,v ->
             v.setImageBitmap(null)
-            v.alpha=if(around[j]?.excluded==true)0.25f else if(j==2)1f else 0.65f
-            v.setOnClickListener { if(!busy && around[j]!=null)show(index+j-2) }
+            val selectedFrame=first+j==index
+            v.alpha=if(selectedFrame)1f else if(around[j]?.excluded==true).28f else .78f
+            v.foreground=if(selectedFrame)shape(Color.TRANSPARENT,9).apply {
+                setStroke(dp(2),if(f.excluded)Ink.rose else Ink.mint)
+            } else null
+            v.contentDescription=around[j]?.name
+            v.isSelected=selectedFrame
+            v.setOnClickListener { if(!busy && around[j]!=null)show(first+j) }
         }
         previews.execute {
             try {
@@ -222,7 +265,7 @@ class Studio:Activity() {
         check(!cancelled){ "Cancelled" }
         val eta=if(i>0)(SystemClock.elapsedRealtime()-start)*(n-i)/i/1000 else 0
         val message="$i / $n   ~${eta}s   •   ${filesDir.usableSpace/1048576} MB   •   Thermal ${power.currentThermalStatus}"
-        runOnUiThread { status.text=message }
+        runOnUiThread { status.text=message;workspace.progress(i,n) }
     }
     fun save()=work {
         val temp=File(filesDir,"sequence.tmp")

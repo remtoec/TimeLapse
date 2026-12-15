@@ -25,7 +25,11 @@ class Review(val s:Studio){
         details.text=value?.let { "Reference ${it.ref.name} • ${it.candidates.size} candidates" } ?: ""
     }
     fun controls()=with(s){
-        movie.group({ it!=OutputMode.TIMELAPSE }){ row(reference,horizon,noise) }
+        val refField=field("Reference",reference)
+        val noiseField=field("Threshold",noise)
+        movie.group({ it!=OutputMode.TIMELAPSE }){ row(refField,field("Sky %",horizon),noiseField) }
+        movie.trackView(refField){it.sky}
+        movie.trackView(noiseField){it.sky}
         val analyzeStart=panel.childCount
         row(button("Analyze"){
             val session=Sky(active,horizon.value(75,5,100)/100.0,if(profile.selectedItemPosition==3)4096 else 2048)
@@ -46,18 +50,17 @@ class Review(val s:Studio){
         row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) },
             button("Bulk ≥"){ bulk() })
         movie.track(analyzeStart){ it.sky }
-        val blendStart=panel.childCount
-        panel.addView(label().apply { text=local("Gain %   /   Blend   /   Photo type") })
-        row(stack,button("Save background"){ render(true,true) })
-        movie.track(blendStart){ it==OutputMode.COMPOSITE }
-        movie.group({ it==OutputMode.METEORS }){ panel.addView(label().apply {text=local("Gain %")}) }
-        movie.group({ it==OutputMode.TRAILS }){ panel.addView(label().apply {text=local("Photo format")}) }
-        movie.group({ it!=OutputMode.TIMELAPSE && it!=OutputMode.TRAIL_VIDEO }){ row(gain,blend,format) }
-        movie.trackView(reference){it.sky}
-        movie.trackView(noise){it.sky}
-        movie.trackView(gain){it.sky}
-        movie.trackView(blend){it==OutputMode.COMPOSITE}
-        movie.trackView(format){!it.video}
+        movie.group({ it==OutputMode.COMPOSITE }){
+            row(stack)
+            row(button("Save background"){ render(true,true) })
+        }
+        val brightness=field("Gain %",gain)
+        val method=field("Blend",blend)
+        val type=field("Format",format)
+        movie.group({ it.sky || it==OutputMode.TRAILS }){ row(brightness,method,type) }
+        movie.trackView(brightness){it.sky}
+        movie.trackView(method){it==OutputMode.COMPOSITE}
+        movie.trackView(type){!it.video}
     }
     fun render(export:Boolean,clean:Boolean=false)=with(s){
         val session=sky ?: return@with message("Analyze first")

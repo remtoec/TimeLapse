@@ -45,34 +45,24 @@ class MovieControls(val s:Studio){
         groups.forEach { (view,visible)->view.visibility=if(visible(mode))android.view.View.VISIBLE else android.view.View.GONE }
     }
     fun controls()=with(s){
-        fun caption(title:String){ panel.addView(label().apply { text=local(title) }) }
-        group({it.video}){
-            caption("Resolution   /   FPS   /   Codec")
-            row(size,fps,codec)
-        }
-        group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){ row(trails) }
+        group({it.video}){ row(field("Resolution",size),field("FPS",fps),field("Codec",codec)) }
+        group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){ row(field("Style",trails)) }
         group({it==OutputMode.METEORS}){
-            row(meteor)
-            caption("Meteor movie (s)   /   Visibility (ms)")
-            row(duration,visible)
+            row(field("Style",meteor))
+            row(field("Duration (s)",duration),field("Visible (ms)",visible))
         }
         group({it==OutputMode.TIMELAPSE}){ row(smooth,balance) }
-        group({it==OutputMode.TIMELAPSE}){ caption("Mbps   /   Frame stride") }
-        group({it==OutputMode.TRAIL_VIDEO}){ caption("Mbps   /   Final hold (s)   /   Frame stride") }
-        group({it==OutputMode.METEORS}){ caption("Mbps   /   Final hold (s)") }
-        group({it==OutputMode.TRAILS}){ caption("Frame stride") }
-        row(rate,hold,skip)
-        groups.add(rate to { it.video })
-        groups.add(hold to { it==OutputMode.TRAIL_VIDEO || it==OutputMode.METEORS })
-        groups.add(skip to { it!=OutputMode.METEORS && it!=OutputMode.COMPOSITE })
-        groups.add(panel.getChildAt(panel.childCount-1) to { it!=OutputMode.COMPOSITE })
+        val bitrate=field("Mbps",rate)
+        val ending=field("Hold (s)",hold)
+        val stride=field("Frame stride",skip)
+        group({it!=OutputMode.COMPOSITE}){ row(bitrate,ending,stride) }
+        trackView(bitrate){it.video}
+        trackView(ending){it==OutputMode.TRAIL_VIDEO || it==OutputMode.METEORS}
+        trackView(stride){it!=OutputMode.METEORS && it!=OutputMode.COMPOSITE}
         group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){
-            caption("Trail length (frames)   /   Opacity %   /   Noise")
-            row(length,opacity,threshold)
+            row(field("Trail frames",length),field("Opacity %",opacity),field("Noise",threshold))
             row(kind,linear)
         }
-        group({it.sky}){ caption("Reference   /   Sky %   /   Noise threshold") }
-        group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){ caption("Sky % from top") }
         review.controls()
     }
     fun launch(preview:Boolean){
