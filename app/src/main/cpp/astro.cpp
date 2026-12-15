@@ -56,3 +56,12 @@ Java_com_dan_timelapse_Astro_blend(JNIEnv* e,jobject,jobject output,jobject refe
         composite(dst.mat,ref.mat,src.mat,Mat(3,3,CV_64F,v),Point2f(v[9],v[10]),Point2f(v[11],v[12]),v[13],v[14],v[15],mode);
     }catch(const exception& ex){fail(e,ex.what());}
 }
+extern "C" JNIEXPORT void JNICALL
+Java_com_dan_timelapse_Astro_trail(JNIEnv* e,jobject,jobject output,jobject reference,jobject input,
+    jdouble horizon,jdouble decay,jint threshold,jdouble opacity,jint kind){
+    try {
+        Pixels dst(e,output),ref(e,reference),src(e,input);
+        if(dst.mat.size()!=src.mat.size() || dst.mat.size()!=ref.mat.size())throw runtime_error("Frame mismatch");
+        trail(dst.mat,ref.mat,src.mat,horizon,decay,threshold,opacity,kind);
+    }catch(const exception& ex){fail(e,ex.what());}
+}

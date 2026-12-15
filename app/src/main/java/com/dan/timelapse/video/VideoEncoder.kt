@@ -110,6 +110,15 @@ class VideoEncoder(
         surface.release()
     }
 
+    fun submit(frame: Bitmap) {
+        check(open)
+        drainEncoder(false)
+        val canvas=surface.lockHardwareCanvas()
+        try { canvas.drawBitmap(frame,null,Rect(0,0,canvas.width,canvas.height),null) }
+        finally { surface.unlockCanvasAndPost(canvas) }
+        drainEncoder(false)
+    }
+
     fun write(frame: Mat) {
         if (!open) return
 

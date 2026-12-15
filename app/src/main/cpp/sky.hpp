@@ -215,3 +215,32 @@ inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
     }
 }
 }
+
+namespace sky {
+// Decay the excess above the stationary photo. Never fade the landscape.
+inline void trail(Mat& acc,const Mat& base,const Mat& frame,double horizon,
+                  double decay,int threshold,double opacity,int kind){
+    int end=int(acc.rows*horizon);
+    parallel_for_(Range(0,end),[&](Range range){
+        for(int y=range.start;y<range.end;y++){
+            auto row=acc.ptr<Vec4b>(y);
+            auto original=base.ptr<Vec4b>(y);
+            auto src=frame.ptr<Vec4b>(y);
+            for(int x=0;x<acc.cols;x++){
+                auto b=original[x],f=src[x];
+                int signal=0,prev=0;
+                for(int c=0;c<3;c++){
+                    signal+=f[c]-b[c];prev+=row[x][c]-b[c];
+                }
+                for(int c=0;c<3;c++){
+                    int d=max(0,int(row[x][c])-b[c]);
+                    int old=decay<0?max(0,d-int(ceil(-decay))):int(d*decay);
+                    int v=signal>3*threshold?cvRound((f[c]-b[c])*opacity):0;
+                    if(kind==1)row[x][c]=saturate_cast<uchar>(b[c]+(signal>prev?v:old));
+                    else row[x][c]=saturate_cast<uchar>(b[c]+max(old,v));
+                }
+            }
+        }
+    });
+}
+}

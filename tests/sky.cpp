@@ -29,5 +29,11 @@ int main(){
     composite(dst,base,photo,Mat::eye(3,3,CV_64F),{100,50},{100,250},10,1,.7,0);
     assert(dst.at<Vec4b>(120,100)[0]>dst.at<Vec4b>(120,100)[1]);
     assert(norm(dst.rowRange(210,300),base.rowRange(210,300))==0);
+    dst=base.clone();
+    trail(dst,base,photo,.7,1,4,1,0);
+    assert(dst.at<Vec4b>(120,100)[0]==180);
+    trail(dst,base,base,.7,.5,4,1,0);
+    assert(dst.at<Vec4b>(120,100)[0]==100);
+    assert(norm(dst.rowRange(210,300),base.rowRange(210,300))==0);
     assert(alignStars({},b,ref.size()).H.empty());
 }

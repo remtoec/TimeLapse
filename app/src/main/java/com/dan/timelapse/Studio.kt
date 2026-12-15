@@ -101,6 +101,7 @@ class Studio:Activity() {
         panel.addView(label().apply { text="Meteor Composite   •   流星合成" })
         panel.addView(label().apply { text="Reference   /   Sky %   /   Noise threshold" })
         review.controls()
+        MovieControls(this).controls()
         summary=label()
         panel.addView(summary)
         row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })

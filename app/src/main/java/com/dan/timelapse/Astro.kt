@@ -5,6 +5,7 @@ import org.json.*
 import kotlin.math.*
 
 object Astro {
+    external fun trail(dst:Bitmap,base:Bitmap,src:Bitmap,horizon:Double,decay:Double,noise:Int,opacity:Double,kind:Int)
     external fun measure(src:Bitmap,ref:Bitmap?,horizon:Double,threshold:Double):DoubleArray
     external fun blend(output:Bitmap,ref:Bitmap,src:Bitmap,values:DoubleArray,mode:Int)
 }
@@ -83,7 +84,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,val edge:Int){
         val scale=dst.width.toDouble()/width
         val h=m.copyOfRange(6,15)
         h[2]*=scale;h[5]*=scale;h[6]/=scale;h[7]/=scale
-        val b=reader.bitmap(frames[c.frame],maxOf(dst.width,dst.height))
+        val b=reader.bitmap(frames[c.frame],if(dst.width==ref.width)Int.MAX_VALUE else maxOf(dst.width,dst.height)*2-1)
         try{
             val src=if(b.width==dst.width && b.height==dst.height)b else
                 Bitmap.createScaledBitmap(b,dst.width,dst.height,true)
