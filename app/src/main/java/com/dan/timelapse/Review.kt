@@ -25,7 +25,8 @@ class Review(val s:Studio){
         details.text=value?.let { "Reference ${it.ref.name} • ${it.candidates.size} candidates" } ?: ""
     }
     fun controls()=with(s){
-        row(reference,horizon,noise)
+        movie.group({ it!=OutputMode.TIMELAPSE }){ row(reference,horizon,noise) }
+        val analyzeStart=panel.childCount
         row(button("Analyze"){
             val session=Sky(active,horizon.value(75,5,100)/100.0,if(profile.selectedItemPosition==3)4096 else 2048)
             val choice=reference.selectedItemPosition
@@ -44,10 +45,19 @@ class Review(val s:Studio){
             button("Class / width"){ adjust() })
         row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) },
             button("Bulk ≥"){ bulk() })
-        panel.addView(label().apply { text="Gain %   /   Blend   /   Photo type" })
+        movie.track(analyzeStart){ it.sky }
+        val blendStart=panel.childCount
+        panel.addView(label().apply { text=local("Gain %   /   Blend   /   Photo type") })
         row(stack,button("Save background"){ render(true,true) })
-        row(gain,blend,format)
-        row(button("Preview"){ render(false) },button("Export photo"){ render(true) })
+        movie.track(blendStart){ it==OutputMode.COMPOSITE }
+        movie.group({ it==OutputMode.METEORS }){ panel.addView(label().apply {text=local("Gain %")}) }
+        movie.group({ it==OutputMode.TRAILS }){ panel.addView(label().apply {text=local("Photo format")}) }
+        movie.group({ it!=OutputMode.TIMELAPSE && it!=OutputMode.TRAIL_VIDEO }){ row(gain,blend,format) }
+        movie.trackView(reference){it.sky}
+        movie.trackView(noise){it.sky}
+        movie.trackView(gain){it.sky}
+        movie.trackView(blend){it==OutputMode.COMPOSITE}
+        movie.trackView(format){!it.video}
     }
     fun render(export:Boolean,clean:Boolean=false)=with(s){
         val session=sky ?: return@with message("Analyze first")

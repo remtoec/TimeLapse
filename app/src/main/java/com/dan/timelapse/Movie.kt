@@ -11,13 +11,15 @@ data class MovieOptions(val mode:Int,val style:Int,val fps:Int,val edge:Int,val 
     val kind:Int,val linear:Boolean,val duration:Int,val visibility:Int,val gain:Double,val preview:Boolean,val deflicker:Boolean,val wb:Boolean)
 
 class MovieControls(val s:Studio){
-    val mode=s.choices("Star Trails 星軌合成","Star Trails Video 星軌影片","Meteor Animation 流星動畫","Timelapse 縮時攝影")
+    val mode=s.choices(*OutputMode.entries.map { it.title }.toTypedArray()).apply {
+        setSelection(OutputMode.TIMELAPSE.ordinal)
+    }
     val trails=s.choices("Progressive","Comet","Fixed window","Build and fade")
     val meteor=s.choices("Chronological","Accumulation","Fade")
     val fps=s.choices("24","25","30","50","60").apply { setSelection(2) }
-    val size=s.choices("1080p","1440p","4K","8K").apply { setSelection(2) }
-    val codec=s.choices("HEVC","AVC")
-    val rate=s.number("Mbps",45)
+    val size=s.choices("1080p","1440p","4K","8K")
+    val codec=s.choices("HEVC","AVC").apply { setSelection(1) }
+    val rate=s.number("Mbps",12)
     val hold=s.number("Hold",2)
     val length=s.number("Length",30)
     val skip=s.number("Stride",1)
@@ -29,32 +31,61 @@ class MovieControls(val s:Studio){
     val visible=s.number("Visible ms",700)
     val smooth=CheckBox(s).apply { text=s.local("Deflicker") }
     val balance=CheckBox(s).apply { text=s.local("Smooth WB") }
+    private val groups=mutableListOf<Pair<android.view.View,(OutputMode)->Boolean>>()
+    fun group(visible:(OutputMode)->Boolean, build:()->Unit) {
+        val start=s.panel.childCount
+        build()
+        track(start,visible)
+    }
+    fun trackView(view:android.view.View,visible:(OutputMode)->Boolean){ groups.add(view to visible) }
+    fun track(start:Int,visible:(OutputMode)->Boolean){
+        for(i in start until s.panel.childCount)groups.add(s.panel.getChildAt(i) to visible)
+    }
+    fun updateGroups(mode:OutputMode){
+        groups.forEach { (view,visible)->view.visibility=if(visible(mode))android.view.View.VISIBLE else android.view.View.GONE }
+    }
     fun controls()=with(s){
-        panel.addView(label().apply { text=local("Trails   /   Motion") })
-        row(mode)
-        row(trails,meteor)
-        row(size,fps,codec)
-        panel.addView(label().apply { text=local("Mbps   /   Final hold (s)   /   Frame stride") })
+        fun caption(title:String){ panel.addView(label().apply { text=local(title) }) }
+        group({it.video}){
+            caption("Resolution   /   FPS   /   Codec")
+            row(size,fps,codec)
+        }
+        group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){ row(trails) }
+        group({it==OutputMode.METEORS}){
+            row(meteor)
+            caption("Meteor movie (s)   /   Visibility (ms)")
+            row(duration,visible)
+        }
+        group({it==OutputMode.TIMELAPSE}){ row(smooth,balance) }
+        group({it==OutputMode.TIMELAPSE}){ caption("Mbps   /   Frame stride") }
+        group({it==OutputMode.TRAIL_VIDEO}){ caption("Mbps   /   Final hold (s)   /   Frame stride") }
+        group({it==OutputMode.METEORS}){ caption("Mbps   /   Final hold (s)") }
+        group({it==OutputMode.TRAILS}){ caption("Frame stride") }
         row(rate,hold,skip)
-        panel.addView(label().apply { text=local("Trail length (frames)   /   Opacity %   /   Noise") })
-        row(length,opacity,threshold)
-        row(kind,linear)
-        panel.addView(label().apply { text=local("Meteor movie (s)   /   Visibility (ms)") })
-        row(duration,visible)
-        row(smooth,balance)
-        row(button("Preview"){ launch(true) },button("Export"){ launch(false) })
+        groups.add(rate to { it.video })
+        groups.add(hold to { it==OutputMode.TRAIL_VIDEO || it==OutputMode.METEORS })
+        groups.add(skip to { it!=OutputMode.METEORS && it!=OutputMode.COMPOSITE })
+        groups.add(panel.getChildAt(panel.childCount-1) to { it!=OutputMode.COMPOSITE })
+        group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){
+            caption("Trail length (frames)   /   Opacity %   /   Noise")
+            row(length,opacity,threshold)
+            row(kind,linear)
+        }
+        group({it.sky}){ caption("Reference   /   Sky %   /   Noise threshold") }
+        group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){ caption("Sky % from top") }
+        review.controls()
     }
     fun launch(preview:Boolean){
         val m=mode.selectedItemPosition
         val options=MovieOptions(m,if(m==2)meteor.selectedItemPosition else trails.selectedItemPosition,
             fps.selectedItem.toString().toInt(),listOf(1920,2560,3840,7680)[size.selectedItemPosition],
             rate.value(45,1,500)*1000000,codec.selectedItemPosition==0,hold.value(2,0,60),length.value(30,1,5000),
-            skip.value(1,1,1000),s.review.horizon.value(75,5,100)/100.0,opacity.value(100,0,100)/100.0,
+            if(m==2)1 else skip.value(1,1,1000),s.review.horizon.value(75,5,100)/100.0,opacity.value(100,0,100)/100.0,
             if(kind.selectedItemPosition==0) threshold.value(6,0,100) else 0,kind.selectedItemPosition,
             linear.isChecked,duration.value(10,1,600),visible.value(700,1,60000),s.review.gain.value(100,0,500)/100.0,preview,smooth.isChecked,balance.isChecked)
         val frames=s.active.filterIndexed { i,_-> i%options.skip==0 }
         val png=s.review.format.selectedItemPosition==1
-        s.work(true){ Renderer(s,frames,options).run(png) }
+        s.work(true,if(preview)"Preview finished • no file saved" else "Done"){ Renderer(s,frames,options).run(png) }
     }
 }
 
@@ -106,8 +137,20 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
                 }
                 check(count==emitted){ "Incomplete MP4 • $count / $emitted" }
             }finally{ checkFile.release() }
-            s.publisher.publish("mp4"){ fd ->
-                file.inputStream().use { source -> FileOutputStream(fd.fileDescriptor).use { source.copyTo(it) } }
+            val enc=checkNotNull(encoder)
+            val details="${enc.width} × ${enc.height} • ${o.fps} fps • $emitted frames • %.2f s".format(emitted.toDouble()/o.fps)+"\n"+enc.name
+            s.publisher.publish("mp4",details){ fd ->
+                file.inputStream().use { source ->
+                    FileOutputStream(fd.fileDescriptor).use { out ->
+                        val buffer=ByteArray(256*1024)
+                        while(true){
+                            check(!s.cancelled){ "Cancelled" }
+                            val bytes=source.read(buffer)
+                            if(bytes<0)break
+                            out.write(buffer,0,bytes)
+                        }
+                    }
+                }
             }
         }finally { file.delete() }
     }

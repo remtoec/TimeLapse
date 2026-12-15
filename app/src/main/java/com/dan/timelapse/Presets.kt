@@ -17,13 +17,14 @@ fun Studio.presets(movie:MovieControls){
     fun applyPreset(custom:Boolean){
         val i=list.selectedItemPosition
         val values=listOf(if(i==5)1 else 0,if(i==6)3 else 1,0,0,0,
-            listOf(0,2,0,1,1,3,3)[i],if(i==4)1 else 0,0,if(i==5)0 else 2,2,if(i==5)1 else 0,0)
+            listOf(4,2,0,1,1,3,3)[i],if(i==4)1 else 0,0,if(i==5)0 else 2,2,if(i==5)1 else 0,0)
         spinners.forEachIndexed { k,v->v.setSelection(if(custom)prefs.getInt("$i.s$k",values[k]) else values[k]) }
         val defaults=listOf(75,if(i==0)2 else 3,100,when(i){5->12;6->100;else->45},if(i==3)2 else 0,30,1,100,6,10,700)
         fields.forEachIndexed { k,v->v.setText((if(custom)prefs.getInt("$i.v$k",defaults[k]) else defaults[k]).toString()) }
         checks.forEachIndexed { k,v->v.isChecked=custom && prefs.getBoolean("$i.c$k",false) }
         frames=frames.ordered(sort.selectedItemPosition,reverse.isChecked)
         mark=0;show(0)
+        workspace.updateMode()
         message(if(i==0)"Meteor Composite • Analyze, review, export photo" else movie.mode.selectedItem.toString())
     }
     row(list)

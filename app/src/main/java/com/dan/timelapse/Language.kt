@@ -3,6 +3,13 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Mode" to "模式","Frames" to "相片","Settings" to "設定","Presets" to "預設","Export MP4" to "匯出 MP4",
+    "Star Trails" to "星軌合成","Star Trails Video" to "星軌影片","Meteor Animation" to "流星動畫","Meteor Composite" to "流星合成","Timelapse" to "縮時攝影",
+    "Imported • choose a mode or export" to "已匯入 • 請選擇模式或匯出","Preview finished • no file saved" to "預覽完畢 • 尚未儲存檔案",
+    "Export complete" to "匯出完成","Play" to "播放","Open" to "開啟","Share" to "分享","Resume" to "繼續","Failed" to "處理失敗",
+    "Select JPEGs first" to "請先選擇相片","Analyze first" to "請先分析相片","Sky % from top" to "天空比例 %（由上方計算）",
+    "Resolution   /   FPS   /   Codec" to "解像度   /   每秒幀數   /   編碼","Photo format" to "相片格式","Gain %" to "增益 %",
+    "Frame stride" to "取樣間距","Mbps   /   Frame stride" to "位元率 Mbps   /   取樣間距","Mbps   /   Final hold (s)" to "位元率 Mbps   /   結尾停留（秒）",
     "Crop" to "局部檢視","Bright crop" to "增亮檢視","Metadata" to "匯出資料","Save background" to "儲存背景",
     "Reference background" to "參考背景","Denoise sky" to "天空降噪","Denoise sky + ground" to "天空及前景降噪",
     "Folder" to "選擇資料夾","JPEG +" to "選擇相片","Classic editor" to "傳統編輯器",

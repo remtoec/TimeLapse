@@ -26,7 +26,7 @@ fun Studio.benchmark(){
             .put("elapsedMs",elapsed).put("fps",input.size*1000.0/maxOf(1L,elapsed))
             .put("sampledManagedBytes",managed).put("sampledNativeBytes",native)
             .put("endThermalStatus",power.currentThermalStatus)
-        Export(contentResolver){ check(!cancelled) }.publish("json"){
+        publisher.publish("json"){
             FileOutputStream(it.fileDescriptor).use { stream -> stream.write(report.toString(2).toByteArray()) }
         }
         runOnUiThread { summary.text=report.toString(2) }

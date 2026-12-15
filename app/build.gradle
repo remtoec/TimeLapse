@@ -3,6 +3,7 @@ plugins {
     id 'kotlin-android'
 }
 
+def targetAbi = project.hasProperty('emulatorTest') ? 'x86_64' : 'arm64-v8a'
 android {
     signingConfigs {
         'default' {
@@ -26,17 +27,17 @@ android {
 
     defaultConfig {
         applicationId "com.dan.timelapse"
-        ndk { abiFilters 'arm64-v8a' }
+        ndk { abiFilters targetAbi }
         minSdkVersion 29
         targetSdk 37
-        versionCode 8
-        versionName '2.0-dev'
+        versionCode 9
+        versionName '2.1-dev'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             cmake {
                 cppFlags "-frtti -fexceptions"
-                abiFilters 'arm64-v8a'
+                abiFilters targetAbi
                 arguments "-DANDROID_STL=c++_shared"
             }
         }
@@ -62,6 +63,13 @@ android {
             applicationIdSuffix ".astro"
             versionNameSuffix "-astro"
             matchingFallbacks = ["release"]
+        }
+        // The older Astro CI key was ephemeral. Allow an independent install
+        // without requiring deletion of its project or persisted URI grants.
+        studio {
+            initWith astro
+            applicationIdSuffix ".studio"
+            versionNameSuffix "-studio"
         }
         release {
             if (file("keystore.config").exists()) signingConfig signingConfigs."default"

@@ -10,7 +10,7 @@ import org.opencv.core.Mat
 class VideoEncoder private constructor(
     val fps:Int, val width:Int, val height:Int,
     private val encoder:MediaCodec, private val muxer:MediaMuxer,
-    private val surface:Surface
+    private val surface:Surface, private val input:CodecSurface
 ) {
     companion object {
         fun create(path:String,fps:Int,width:Int,height:Int,bitRate:Int,h265:Boolean):VideoEncoder{
@@ -22,6 +22,7 @@ class VideoEncoder private constructor(
                 if(mime !in info.supportedTypes)continue
                 var encoder:MediaCodec?=null
                 var surface:Surface?=null
+                val input=CodecSurface()
                 try{
                     val caps=info.getCapabilitiesForType(mime)
                     if(MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface !in caps.colorFormats)continue
@@ -40,11 +41,13 @@ class VideoEncoder private constructor(
                     encoder=MediaCodec.createByCodecName(info.name)
                     encoder.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
                     surface=encoder.createInputSurface()
+                    input.attach(surface,w,h)
                     encoder.start()
                     val muxer=MediaMuxer(path,MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-                    return VideoEncoder(fps,w,h,encoder,muxer,surface)
+                    return VideoEncoder(fps,w,h,encoder,muxer,surface,input)
                 }catch(e:Exception){
                     failure=e
+                    input.close()
                     surface?.release()
                     encoder?.release()
                 }
@@ -52,6 +55,7 @@ class VideoEncoder private constructor(
             error("No encoder for ${width}×$height at $fps fps. Try lower settings. ${failure?.message.orEmpty()}")
         }
     }
+    val name=encoder.name
     private var track=-1
     private val info=MediaCodec.BufferInfo()
     private var sent=0
@@ -93,11 +97,7 @@ class VideoEncoder private constructor(
     fun submit(frame:Bitmap){
         check(isOpened)
         drain(false)
-        val canvas=surface.lockHardwareCanvas()
-        try {
-            canvas.drawBitmap(frame,null,android.graphics.Rect(0,0,width,height),
-                android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
-        }finally { surface.unlockCanvasAndPost(canvas) }
+        input.draw(frame,sent*1_000_000_000L/fps)
         sent++
         drain(false)
     }
@@ -118,6 +118,7 @@ class VideoEncoder private constructor(
             runCatching { encoder.stop() }
             encoder.release()
             legacy?.recycle()
+            input.close()
             surface.release()
             try { if(track>=0)muxer.stop() }finally { muxer.release() }
         }

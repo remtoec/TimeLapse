@@ -13,7 +13,9 @@ import java.util.concurrent.*
 class Studio:Activity() {
     val movie by lazy { MovieControls(this) }
     val review by lazy { Review(this) }
-    val publisher by lazy { Export(contentResolver){ check(!cancelled){ "Cancelled" } } }
+    val workspace by lazy { Workspace(this) }
+    var output:SavedMedia?=null
+    val publisher by lazy { Export(contentResolver,{ check(!cancelled){ "Cancelled" } }){ output=it } }
     fun message(text:String){ status.text=text }
     fun number(title:String,n:Int)=EditText(this).apply {
         hint=title;contentDescription=title;inputType=2;setText(n.toString());textSize=15f
@@ -70,6 +72,7 @@ class Studio:Activity() {
                 v.setPadding(dp(8),i.systemWindowInsetTop,dp(8),i.systemWindowInsetBottom);i
             }
         }
+        workspace.header(root)
         image=TouchImageView(this)
         root.addView(image,LinearLayout.LayoutParams(-1,0,1f))
         info=label().apply { text=local("TimeLapse   /   JPEG • Offline") }
@@ -81,39 +84,34 @@ class Studio:Activity() {
             override fun onStopTrackingTouch(s:SeekBar){}
             override fun onProgressChanged(s:SeekBar,i:Int,user:Boolean){ if(user && !busy)show(i) }
         })
-        panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        root.addView(ScrollView(this).apply { addView(panel) },LinearLayout.LayoutParams(-1,0,1f))
-        row(*thumbnails.toTypedArray())
-        thumbnails.forEach { it.layoutParams.height=dp(56) }
-        row(button("Folder"){ pick(true) },button("JPEG +"){ pick(false) },button("Classic editor"){
-            startActivity(Intent(this,MainActivity::class.java))
-        })
-        sort=choices("EXIF","Filename","Modified")
-        reverse=CheckBox(this).apply { text=local("Reverse") }
-        row(sort,reverse,button("Sort"){ frames=frames.ordered(sort.selectedItemPosition,reverse.isChecked);mark=0;show(0) })
-        row(button("‹"){ show(index-1) },button("Exclude ±"){ current?.let { it.excluded=!it.excluded;show(index) } },button("›"){ show(index+1) })
-        row(button("Mark start"){ mark=index;status.text="Start #${mark+1}" },
-            button("Exclude range"){ range(true) },button("Restore range"){ range(false) })
-        row(button("Save project"){ save() },button("Reopen"){ open() },button("Inspect"){ show(index,Int.MAX_VALUE) })
-        profile=choices("Battery saver","Balanced","Maximum performance","Maximum quality")
-        profile.setSelection(1)
-        cool=CheckBox(this).apply { text=local("Pause if hot");isChecked=true }
-        row(profile,cool)
-        presets(movie)
-        night(root)
-        panel.addView(label().apply { text=local("Meteor Composite   •   流星合成") })
-        panel.addView(label().apply { text=local("Reference   /   Sky %   /   Noise threshold") })
-        review.controls()
-        movie.controls()
-        summary=label()
-        panel.addView(summary)
-        row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })
+        workspace.section("Frames"){
+            row(*thumbnails.toTypedArray())
+            thumbnails.forEach { it.layoutParams.height=dp(56) }
+            row(button("Folder"){ pick(true) },button("JPEG +"){ pick(false) },button("Classic editor"){
+                startActivity(Intent(this,MainActivity::class.java))
+            })
+            sort=choices("EXIF","Filename","Modified")
+            reverse=CheckBox(this).apply { text=local("Reverse") }
+            row(sort,reverse,button("Sort"){ frames=frames.ordered(sort.selectedItemPosition,reverse.isChecked);mark=0;show(0) })
+            row(button("‹"){ show(index-1) },button("Exclude ±"){ current?.let { it.excluded=!it.excluded;show(index) } },button("›"){ show(index+1) })
+            row(button("Mark start"){ mark=index;status.text="Start #${mark+1}" },
+                button("Exclude range"){ range(true) },button("Restore range"){ range(false) })
+            row(button("Save project"){ save() },button("Reopen"){ open() },button("Inspect"){ show(index,Int.MAX_VALUE) })
+            summary=label()
+            panel.addView(summary)
+        }
+        workspace.section("Settings"){ movie.controls() }
+        workspace.section("Presets"){
+            profile=choices("Battery saver","Balanced","Maximum performance","Maximum quality")
+            profile.setSelection(1)
+            cool=CheckBox(this).apply { text=local("Pause if hot");isChecked=true }
+            row(profile,cool)
+            presets(movie)
+            night(root)
+            row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })
+        }
         status=label().apply { setTextColor(0xff8bdaca.toInt()) }
-        root.addView(status)
-        val controls=LinearLayout(this)
-        controls.addView(button("Pause / Resume"){}.apply { setOnClickListener { paused=!paused } },LinearLayout.LayoutParams(0,-2,1f))
-        controls.addView(button("Cancel"){}.apply { setOnClickListener { cancelled=true } },LinearLayout.LayoutParams(0,-2,1f))
-        root.addView(controls)
+        workspace.mount(root)
         setContentView(root)
     }
     var pendingTree=false
@@ -136,7 +134,7 @@ class Studio:Activity() {
         val list=data.clipData?.let { c->List(c.itemCount){ c.getItemAt(it).uri } } ?: listOfNotNull(data.data)
         val order=sort.selectedItemPosition
         val rev=reverse.isChecked
-        work(true) {
+        work(true,local("Imported • choose a mode or export")) {
             val scanned=reader.scan(list,code==1,::progress).ordered(order,rev)
             require(scanned.isNotEmpty()){ "No readable JPEG" }
             runOnUiThread { review.reset(null);frames=scanned;mark=0;show(0) }
@@ -182,7 +180,7 @@ class Studio:Activity() {
             }catch(e:Throwable){ runOnUiThread { if(current===f){status.text=e.message;image.setBitmap(null)} } }
         }
     }
-    fun work(foreground:Boolean=false, task:()->Unit){
+    fun work(foreground:Boolean=false,success:String="Done", task:()->Unit){
         if(busy)return
         if(foreground){
             try {
@@ -192,13 +190,21 @@ class Studio:Activity() {
         }
         performance=profile.selectedItemPosition
         autoPause=cool.isChecked
+        output=null;workspace.busy(true)
         busy=true;cancelled=false;paused=false;start=SystemClock.elapsedRealtime()
         status.text=local("Working…")
         pool.execute {
-            val result=try { task();"Done" }catch(e:Throwable){ e.message ?: e.toString() }
+            val failure=try { task(); null }catch(e:Throwable){ e }
             runOnUiThread {
                 if(foreground){ stopService(Intent(this,ProcessingService::class.java));ProcessingService.cancel=null }
-                busy=false;status.text=local(result);seek.progress=index
+                busy=false;workspace.busy(false);seek.progress=index
+                val saved=output
+                if(failure!=null){
+                    status.text=if(cancelled)local("Cancelled") else local("Failed")+" • "+(failure.message ?: failure.javaClass.simpleName)
+                }else if(saved!=null){
+                    status.text=saved.path
+                    if(!isFinishing && !isDestroyed)showOutput(saved)
+                }else status.text=local(success)
             }
         }
     }
