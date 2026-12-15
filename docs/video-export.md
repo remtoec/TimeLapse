@@ -6,6 +6,15 @@ In 2.0, Mode and Export were below import, presets and review controls in the sa
 
 The 2.1 changes affect the offline Studio screen and the shared video writer. They preserve the classic editor and the original application ID. Separate development variants allow independent installs when an earlier GitHub runner's signing key is unavailable.
 
+## Full HD+ layout in 2.2
+
+The window supplies the layout dimensions. Studio uses a two-pane layout when the available window is at least 600 dp wide and wider than it is tall. Otherwise the panes stack. Insets reserve space for system bars, the cutout and the on-screen keyboard. In narrow windows with the keyboard open, Studio temporarily prioritizes the editor. Expanding the preview intentionally hides the editor until the user collapses it. The mode, tabs and action row are outside the settings scroll area during ordinary editing.
+
+* `StudioLayout.kt` remeasures the same viewer and editor on rotation. It does not restart the processing worker. `StudioStyle.kt` contains shared colors, buttons, dropdowns and the empty import illustration. The illustration never enters an export.
+* `Studio.show` keeps the selection summary across scrub events. Replacing the sequence, changing sort order or changing exclusions invalidates it. This avoids sorting thousands of capture times on every slider movement.
+* `OutputPlan.kt` computes playback frame counts with the same stride, hold and fade rules as the renderer. Keep `OutputPlanTest` in sync with changes to movie timing. The estimate assumes a successful export and does not predict processing speed.
+* The emulator script requests 1080 × 2340 at 440 dpi. The instrumentation test checks screenshot dimensions, the mode selector and the full visible rectangle of the export button on the empty screen, loaded timeline, trail settings, after landscape rotation and on returning to portrait. It runs the export after returning to portrait.
+
 ## Routing and state
 
 * `Studio.kt` owns the source list, foreground processing, one worker and the preview queue. `Workspace.kt` puts the mode spinner, three page tabs, status and actions outside the scroll view. The initial mode is Timelapse. The first four enum indices preserve old saved recipe indices. Meteor Composite is the fifth entry. Keep this order stable when extending the project.
@@ -44,6 +53,11 @@ Use a clean test runner with no other device connected. The script creates or re
 
 | Evidence file | Content |
 | --- | --- |
+| screen-0.png | Loaded timelapse timeline |
+| screen-1.png | Star Trails Video settings |
+| screen-2.png | Landscape split view |
+| screen-3.png | New session |
+| screen-4.png | Back in portrait |
 | movie-0.mp4 | Timelapse |
 | movie-1.mp4 | Progressive |
 | movie-2.mp4 | Comet |
@@ -57,6 +71,20 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build e4b01396
+
+[Actions run 49459335430](https://github.com/remtoec/TimeLapse/actions/runs/49459335430) passed the build and Android 15 emulator jobs. Sign in to GitHub to download the [Studio ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16842331979) within 30 days and the [emulator evidence](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16841787315) within 14 days. See [installation compatibility](../BUILDING.md#studio-22-installation-compatibility) before updating. The extracted APK matched the checksum file and passed `bash tools/verify-apk.sh` including signature, ZIP alignment and ELF load segments for all three ARM64 libraries.
+
+SHA-256 of app-studio.apk
+
+```text
+60947ad01b5166429cc8fe38295ca9ebadfe62077127a5fb764346befc05cf72
+```
+
+The x86_64 instrumentation test passed in 49.975 seconds. The [initial screen](screens/start.png), [timeline](screens/timelapse.png) and [settings](screens/trail-video.png) measured 1080 × 2340. The [split view](screens/landscape.png) measured 2340 × 1080. The test checked the export button's entire rectangle in both orientations and again upon returning to portrait. Two still images decoded. Independent FFprobe counts for all four MP4s were 60 H.264 frames each at 360 × 480, 30 fps, 2.000 seconds. FFmpeg decoded each file without errors using `-v error -xerror -f null` on output.
+
+These are English emulator captures with synthetic source files. Screen size does not set movie resolution. Physical Android 17, the Hong Kong locale on One UI, sustained hardware encoding, real folder import and quality on the Hokkaido photos still require device testing.
+
 ## Verified build 71be0582
 
 [Actions run 49457175058](https://github.com/remtoec/TimeLapse/actions/runs/49457175058) passed both the ARM64 build and x86_64 emulator job. GitHub requires sign-in for artifact downloads. The [Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49457175058/artifacts/16840459733) has a 30-day retention period. The [emulator evidence ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49457175058/artifacts/16840741836) has a 14-day retention period. When an artifact expires, use a newer successful build or rebuild from the commit hash above. A different development certificate can prevent in-place updates.
@@ -67,6 +95,6 @@ The extracted app-studio.apk checksum was independently verified against the run
 f2f65c764a2003a5ee90366b9da825a0871540ce23cf33999061e223f0650464
 ```
 
-The emulator test passed in 47.672 seconds on Android 15. Both still outputs decoded. FFprobe independently counted 60 H.264 frames in each of the four MP4s, 360 × 480, 30 fps, 2.000 seconds. FFmpeg decoded all four files to the null output without errors. [Timelapse screen](screens/timelapse.png) and [trail settings](screens/trail-video.png) were captured from the emulator with synthetic inputs.
+The emulator test passed in 47.672 seconds on Android 15. Both still outputs decoded. FFprobe independently counted 60 H.264 frames in each of the four MP4s, 360 × 480, 30 fps, 2.000 seconds. FFmpeg decoded all four files to the null output without errors. [Timelapse screen](https://github.com/remtoec/TimeLapse/blob/ff6e9a3/docs/screens/timelapse.png) and [trail settings](https://github.com/remtoec/TimeLapse/blob/ff6e9a3/docs/screens/trail-video.png) were captured from the emulator with synthetic inputs.
 
 The test loaded fixture metadata directly, including one exclusion. It bypassed the document picker and automated meteor analysis. The emulator was running a debug build with the same Studio code. This validates real Android file creation and decoding in that configuration. Physical S25 Ultra hardware encoding, Samsung Gallery, real OM-1 data, 4K, HEVC and sustained 435-frame exports remain device checks.

@@ -55,3 +55,14 @@ For an in-place update Android requires a compatible signing certificate. Develo
 To reproduce, run `./gradlew :app:assembleAstro` then `bash scripts/verify-astro.sh`. The checks include the launcher, distinct startup provider authority, ARM64, signature and 16 KB alignment.
 
 Hosted CI prefers the Google-hosted Maven Central mirror for Central dependencies to reduce shared-runner rate limiting. The build retains Google Maven and Maven Central. Local builds keep the existing repositories. The emulator job uses an isolated x86_64 test configuration. See [export tests](docs/video-export.md).
+
+## Studio 2.2 installation compatibility
+
+The Studio 2.2 artifact built from e4b01396 uses package `com.dan.timelapse.studio`, version code 10. Original TimeLapse and Astro have other package names. They can remain installed. Grant Studio access to the JPEG folder separately. No automatic project migration takes place.
+
+The verified 2.1 and 2.2 Actions builds have different signer certificate SHA-256 digests. Android will refuse to replace the 2.1 Studio build below with the 2.2 Studio APK. Keep the old install if it contains needed projects or reviews. Uninstalling deletes private data. **Save project** is internal storage and does not protect against uninstall. Future production upgrades require a retained private signing key for that package.
+
+| Commit | Certificate SHA-256 from apksigner |
+| --- | --- |
+| 71be0582 | 7f8cfb83e0c46e0da9e7d5cd37bf3ba86aba6860a4313d774f7072f5eafb8d0a |
+| e4b01396 | b01d68e0c41cf036162bf1f57b3cfb9771368613a79b9f455baf5695e9483768 |

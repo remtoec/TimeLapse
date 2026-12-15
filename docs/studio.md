@@ -1,4 +1,4 @@
-# TimeLapse Studio 2.1
+# TimeLapse Studio 2.2
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md)
 
@@ -6,11 +6,25 @@ These screenshots come from the Android export test. The red square in the synth
 
 <img src="screens/timelapse.png" alt="Timelapse · 縮時攝影" width="300"> <img src="screens/trail-video.png" alt="Star Trails Video · 星軌影片" width="300">
 
+## Full HD+ workspace
+
+In portrait (1080 × 2340), open the picker beside **Studio** for all five modes. Below the preview, check the name, dimensions and position in the sequence. Scrub for large jumps or tap the arrows to step one picture at a time. A mint outline marks the current thumbnail. A coral outline means the current frame is excluded. Tap the upper-right preview icon to hide the controls for inspection. Tap it again to return.
+
+In landscape (2340 × 1080), the picture and scrubber sit on the left. Scroll the controls on the right while keeping the export action in reach. Dismiss the numeric keyboard to restore preview space. Rotation leaves the export dimensions and original aspect ratio alone.
+
+<img src="screens/landscape.png" alt="Landscape Star Trails Video controls" width="640">
+
+The line above Preview and Export shows the selected count before stride and either an estimated movie length or a still format. The duration includes the hold and any Build and fade ending. It describes playback time. While working, Studio replaces the estimate with progress and processing controls. Tap a long status message to read it in full.
+
+## Before installing
+
+The [verified Studio 2.1 and 2.2 builds use different certificates](../BUILDING.md#studio-22-installation-compatibility). If you already use Studio 2.1, keep it installed to preserve projects. Save project writes app-private data that Android removes on uninstall.
+
 ## Make the first movie
 
 1. Choose the **TimeLapse-Studio** ZIP from the [Android APK workflow](https://github.com/remtoec/TimeLapse/actions?query=branch%3Acodex%2Fastro-arm64). Extract it and open **app-studio.apk**. Start **TimeLapse Studio**. You can leave both TimeLapse and TimeLapse Astro installed. Studio has a separate project file and needs its own folder grant.
 2. The **Mode** picker at the top defaults to **Timelapse**. Under **Frames**, tap **Folder** and select the directory containing the JPEG files. The file picker can open a USB drive if its provider exposes a directory. Keep it connected until export completes.
-3. Check the selected count and scrub the timeline. Tap **Exclude ±** to toggle the current picture. For a range, choose the first picture, tap **Mark start**, move to the other endpoint and tap **Exclude range** or **Restore range**. Both endpoints are included. Choose **Save project** to keep a private snapshot.
+3. Check the selected count and scrub the timeline. Tap **Exclude** or **Restore** to toggle the current picture. For a range, choose the first picture, tap **Mark start**, move to the other endpoint and tap **Exclude range** or **Restore range**. Both endpoints are included. Choose **Save project** to keep a private snapshot.
 4. Tap **Settings**. Start with 1080p, 30 fps, AVC, 12 Mbps and stride 1. This preserves portrait orientation. A 3888 × 5184 JPEG fits inside the 1080p bounding box at 1080 × 1440 before codec alignment. Use stride 10 to try a shorter export. Setting stride 1 again restores every selected input.
 5. Tap **Export MP4** at the bottom. **Preview** plays smaller frames inside Studio and creates no file. The import completion message only confirms that the sequence is ready.
 6. After verification, use **Play** or **Share** in the completion dialog. It shows the encoder, actual dimensions, frame count, frame rate, duration and filename. Look in **My Files → Internal storage → Movies → TimeLapse** for the MP4. JPEGs and PNGs are in **Pictures/TimeLapse**. Metadata and diagnostics are in **Download/TimeLapse**.

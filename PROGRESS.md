@@ -1,5 +1,19 @@
 # TimeLapse development record
 
+## 2.2 Full HD+ editing
+
+Studio now uses a stacked portrait workspace and a two-pane landscape workspace, an expandable picture, previous and next controls, a highlighted five-image strip, contextual field labels and a playback estimate above export. Capture-time statistics are recalculated when the selection or order changes. [English](docs/studio.md) and [香港繁體中文](docs/studio-hk.md) guides describe the controls.
+
+| Check | Status | Evidence or next test |
+| --- | --- | --- |
+| Playback estimates | IMPLEMENTED AND TESTED | OutputPlanTest covers 435 inputs, stride, hold, fade, meteor duration, no selection and still output. |
+| ARM64 build | IMPLEMENTED AND TESTED | Studio v10 targets API 37. Two local JVM tests passed. Debug lint reported 0 errors and 152 warnings. APK signature, checksum and 16 KB alignment checked. |
+| Full HD+ layout and export | IMPLEMENTED AND TESTED | Android 15 emulator at 440 dpi, portrait and landscape. Four H.264 videos and two photos decoded. |
+| Samsung display and controls | IMPLEMENTED BUT DEVICE TESTING REQUIRED | Check One UI display zoom, enlarged fonts, keyboard, cutout, gesture navigation and 3-button navigation on Android 17. |
+| Updating Studio from CI build 71be0582 | BLOCKED | The signing key changed. See [installation compatibility](BUILDING.md#studio-22-installation-compatibility). |
+
+The first portrait check failed on 0240ed48. The screenshot showed a launcher error and code inspection found a horizontal LinearLayout default with vertical sizing. e4b01396 initializes the portrait layout explicitly and lets the emulator settle after changing display density. Use the [test record](docs/video-export.md) to reproduce the checks.
+
 ## 2.1 export and navigation
 
 The 2.0 controls were inside a long, partially visible scroll panel. Its initial output was a still and the same completion message appeared for both import and export. The new [Studio guide](docs/studio.md) describes the persistent mode selector, contextual Settings tab and output actions. [Video export](docs/video-export.md) explains the EGL submission path, MP4 validation and emulator coverage. The Studio variant can coexist with an older Astro install. See [installation](BUILDING.md).

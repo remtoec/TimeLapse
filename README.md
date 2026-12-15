@@ -1,4 +1,4 @@
-# TimeLapse Studio 2.1
+# TimeLapse Studio 2.2
 
 [English guide](docs/studio.md) · [香港繁體中文操作指南](docs/studio-hk.md) · [Video implementation and tests](docs/video-export.md)
 
@@ -6,7 +6,13 @@ For an existing Astro installation, download **TimeLapse-Studio** and install **
 
 [Offline astrophotography studio and test results](PROGRESS.md) • [Build and APK downloads](BUILDING.md)
 
-[Verified Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49457175058/artifacts/16840459733) · [Synthetic test videos and screenshots](https://github.com/remtoec/TimeLapse/actions/runs/49457175058/artifacts/16840741836) · [Test results and retention](docs/video-export.md#verified-build-71be0582)
+[Verified Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16842331979) · [Synthetic test videos and screenshots](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16841787315) · [Test results and retention](docs/video-export.md#verified-build-e4b01396)
+
+## Full HD+ workspace
+
+<img src="docs/screens/start.png" width="245" alt="Studio import"> <img src="docs/screens/timelapse.png" width="245" alt="Frame review"> <img src="docs/screens/trail-video.png" width="245" alt="Video settings">
+
+Choose a mode beside **Studio** at the top. With 435 photos selected, the default 30 fps timelapse runs for 14.5 seconds. The estimate above **Export MP4** changes with your settings. Turn the phone sideways to keep the preview on the left and controls on the right. [See the landscape layout](docs/screens/landscape.png).
 
 ## Classic editor
 
