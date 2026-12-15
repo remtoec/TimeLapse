@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.7
+# TimeLapse Astro 2.8
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49505629042/artifacts/16862950348) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49677602282/artifacts/16943859570) · [Installation and signature compatibility](BUILDING.md)
 
 Extract **app-astro.apk**. All six modes and the classic editor are in this one app. Keep any older installation that holds projects you need. Android blocks updates signed with a different key.
 
@@ -8,9 +8,13 @@ Extract **app-astro.apk**. All six modes and the classic editor are in this one 
 
 [English guide](docs/studio.md) · [香港繁體中文操作指南](docs/studio-hk.md) · [Video implementation and tests](docs/video-export.md) · [Control reference](docs/controls.md) · [操作速查表](docs/controls-hk.md)
 
+**Sky boundary** · On the photo, drag the solid centre dot up or down. Drag an outer ring to tilt the line. **Frames → Last scan** reopens the latest completed grouping or meteor analysis. Save later decisions with **Save project**. **Temporary files** shows the amount of removable working data.
+
+**天空分界線** · 在相片上拖動中間實心點可上下移動，拖動兩端的圓環可旋轉。「相片 → 上次掃描」可重開最近完成的構圖分組或流星分析。檢閱後請按「儲存專案」。按「暫存檔案」可查看能夠清除的容量。
+
 **Help** · Tap **?** for the current screen, tap a setting label for a worked example or hold an action to see what it does. In Meteor Finder, move the sky line above the trees before the first scan. [See the guide](docs/screens/help.png) · [Preview the sky boundary](docs/screens/sky.png)
 
-**操作提示** · 按模式旁的 **？** 查看操作指南，按設定名稱查看例子，或長按按鈕了解用途。首次掃描前可拖動「天空比例」滑桿，將分界線移至樹梢上方。
+**操作提示** · 按模式旁的 **？** 查看操作指南，按設定名稱查看例子，或長按按鈕了解用途。
 
 **Group by framing / 按構圖分組** sorts a mixed folder into sets based on fixed features like mountains and trees. After **Frames → Folder**, tap **Group by framing** and choose a thumbnail. Only that group enters the timeline and export. **Show all** restores the full batch with your exclusions intact. [View the group chooser](docs/screens/framing.png).
 
@@ -22,7 +26,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-6543a9f0)
+[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-3a6e7f02)
 
 ## Full HD+ workspace
 

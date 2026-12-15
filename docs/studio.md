@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.7
+# TimeLapse Astro 2.8
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -6,11 +6,11 @@
 
 Tap **?** beside the mode selector to see what the current screen can do. Tap a setting label with **?** for just that setting. Press and hold an Astro action like **Scan** or **Export MP4** to read about it without running it. Scroll a long explanation, then tap **Got it** to return.
 
-<img src="screens/sky.png" width="300" alt="Sky slider and the live boundary above a synthetic foreground"> <img src="screens/help.png" width="300" alt="Control guide for Meteor Finder">
+<img src="screens/sky.png" width="300" alt="Sky handles and the live boundary above a synthetic foreground"> <img src="screens/help.png" width="300" alt="Control guide for Meteor Finder">
 
 | What you see | What to try |
 | --- | --- |
-| A tree reaches into the scan | Before the first scan, drag the **Sky area %** slider left until the line is above the branches. At 75 the bottom quarter is outside the search. Lowering it can also hide real meteors near the horizon. |
+| A tree reaches into the scan | Drag the solid dot above the tree and tilt the line with an outer ring. With a level line at 75%, the bottom quarter is outside the search. Lowering it can also hide real meteors near the horizon. |
 | A faint meteor is missing | Choose a clear **Base photo** without the meteor. Try **Strictness** 2. Start at 3 or try 4 for fewer false alarms. Save your work before rescanning, as it replaces the current review. |
 | A line scores 90% | Inspect the crop before keeping it. The score measures the strength of the line. A plane or satellite can score highly. |
 | You want a shorter timelapse | Set **Every Nth photo** to 5. Astro takes photos 1, 6, 11 and so on from the selection. Check the duration near the export button. |
@@ -20,6 +20,25 @@ Tap **?** beside the mode selector to see what the current screen can do. Tap a 
 These screenshots come from the Android export test. The red square in the synthetic picture checks portrait orientation.
 
 <img src="screens/timelapse.png" alt="Timelapse · 縮時攝影" width="300"> <img src="screens/trail-video.png" alt="Star Trails Video · 星軌影片" width="300">
+
+## Move the sky boundary on the photo
+
+Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
+
+For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Recover scans and manage storage
+
+Under **Frames**, scroll down to **Project**.
+
+| Action | What it does |
+| --- | --- |
+| Last scan | Shows the time and size of the last automatic save. Each successful framing pass or meteor analysis replaces this slot. Reopen returns to grouped photos or the meteor review. You can delete this slot separately with confirmation. |
+| Save project | Saves the current project in a separate manual slot, including grouping, exclusions, alignment, tracing and review decisions. Use it after reviewing and before starting over. |
+| Reopen | Loads the manual save, replacing the current timeline. Both saves refer to the original files. Keep them available and reconnect USB storage as needed. |
+| Temporary files | Reports the count and total size of removable files. Confirm to remove unused video previews, interrupted internal MP4s and unfinished project writes. Close the classic editor first to release its preview. |
+
+The automatic save is a snapshot at scan completion. Later edits require a manual save. Neither slot resumes an interrupted scan or partial movie. Clearing temporary files leaves both saves, original photos and finished exports intact. Uninstalling the app or clearing its data erases its private saves.
 
 ## Group a mixed folder by framing
 

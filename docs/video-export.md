@@ -1,5 +1,17 @@
 # TimeLapse Astro export implementation
 
+## Sky boundary and storage in 2.8
+
+**Geometry.** The sky boundary is defined on the EXIF-oriented image. The centre height and right-minus-left height are stored as fractions. At horizontal fraction x the height is centre + tilt × (x − 0.5). Drag events are converted through the live zoom rectangle. Moving the centre preserves the slope until an endpoint reaches the permitted range. Each ring pivots the line around its centre. The numeric control rounds to the nearest percentage for display. Earlier projects default to zero tilt.
+
+**Processing.** Each native pass derives the last sky row for each column. Star quality statistics, centroid screening and positive residuals use this boundary. Meteor extraction clips the source signal and the transformed layer. Denoising selects the aligned sky or stationary ground per pixel. Both trail accumulation and fixed-window combination use the same cut. The line and handles exist in the viewer only. Sky edits apply to a new meteor analysis. Existing transforms retain their scanned geometry. A separate freehand foreground mask still clips the final image.
+
+**Local saves.** Completed grouping and meteor scans replace one private `scan.json`. The manual slot is `sequence.json`. Data is written to a sibling temporary file, synced and renamed. Later keep/skip or trace edits require the manual save. A failed autosave displays a warning. The snapshots contain private content URIs and analysis data, with no copies of the original JPEGs. A scan can be deleted separately via its confirmation dialog.
+
+**Cleanup.** WorkingFiles limits deletion to numbered movie MP4s under the app cache, the closed classic editor’s tmp_video.mp4 and the two private temporary save names. Active files are tracked in process and checked again when the user confirms. This operation never traverses user directories or published MediaStore items. Space in private saves is separate from the cleanup estimate.
+
+**Reproduction.** Run `bash tests/run.sh` for the synthetic sky masks and JPEG tests. The Android test checks saved group assignments, dispatches centre and ring drags and restores the last analysis before review and merge. JVM tests check clamping, movement and cleanup exclusions.
+
 ## Unified Android identity in 2.7
 
 All builds use the existing Astro application ID and one launcher. The Kotlin namespace stays `com.dan.timelapse` to preserve the existing classes and JNI symbols. `Studio` is the internal activity name. The test package and emulator file retrieval use the Astro ID. The optimized download, notification and launcher share the same product name. No image processing or export format changed.
@@ -108,6 +120,17 @@ Use a clean test runner with no other device connected. The script creates or re
 3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
+
+## Verified build 3a6e7f02
+
+[Actions run 49677602282](https://github.com/remtoec/TimeLapse/actions/runs/49677602282) built [TimeLapse Astro 2.8](https://github.com/remtoec/TimeLapse/actions/runs/49677602282/artifacts/16943859570). The extracted APK matched its checksum. The package is `com.dan.timelapse.astro`, version code 16, with one launcher and target API 37. APK signature, ZIP alignment, and all three ARM64 libraries passed the 16 KB checks.
+
+* APK SHA-256 `0c001205abd3fc26d8cd499434af74f81ae4331bcc579021f964eb15d9ef5c73`
+* Certificate SHA-256 `8a2f0a7558edb6dd6327485f12ba1d0a0da4af4dbabe4a5a787e605a8e67a4a8`
+
+The certificate differs from the published 2.6 development build. See [compatibility](../BUILDING.md#existing-installations) before installing.
+
+The [Android 15 emulator test](https://github.com/remtoec/TimeLapse/actions/runs/49677602282/artifacts/16945185580) passed in 68.894 seconds. On a synthetic portrait photo, the test dragged the centre and right handle, scanned, cleared the live analysis, restored the automatic save, verified the tilt and candidate, checked the manual file was unchanged and completed a merge. The four test videos decoded with ffprobe as H.264 at 360 × 480, 30 fps, 60 frames and 2 seconds each. These checks cover x86_64 debug execution. They do not measure Samsung hardware performance.
 
 ## Verified build 6543a9f0
 

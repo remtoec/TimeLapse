@@ -180,7 +180,23 @@ Pick a sharp photo without a meteor. Its stars and landscape anchor the result. 
 
 **Sky area %**
 
-Measure from the top, 5–100%. At 75%, the bottom quarter is protected. Lower the line to include more sky by increasing the number. Reduce it to avoid trees.
+Drag the solid dot to move the sky line. Drag a ring to tilt it. The percentage measures the centre from the top. Keep trees below it. Scan again to apply changes to meteor results.
+
+**Adjust sky**
+
+Edit the line on the photo for a new scan. Tap again to restore the scanned line. Save your reviewed project before replacing a scan.
+
+**Level line**
+
+Remove the tilt and keep the centre at the same height.
+
+**Last scan**
+
+The last completed grouping or meteor scan is saved separately. Reopen replaces the timeline. Use Save project for later review edits. Keep the original JPEGs available.
+
+**Temporary files**
+
+Clear leftover video files, inactive classic previews and unfinished saves. Original photos, exports, the last scan and your saved project are kept.
 
 **Strictness**
 

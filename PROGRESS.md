@@ -1,5 +1,13 @@
 # TimeLapse development record
 
+## 2.8 Tilted sky, recovery and cleanup
+
+* **IMPLEMENTED AND TESTED** — [One ARM64 download](docs/video-export.md#verified-build-3a6e7f02). The local build, Android test compilation and 11 JVM tests passed. Debug lint reported 0 errors and 154 warnings. Cleanup tests verify protection of active movies, unrelated files and both private saves.
+* **IMPLEMENTED AND TESTED** — Host OpenCV tests passed, including both slope directions, streak detection, source and destination masking, denoising and trail rendering. The synthetic tripod case yielded zero branch detections across eight comparisons and recovered the injected streak. The 12-frame JPEG fixture recovered two meteors out of six line proposals with median frame residual 0.48745 analysis pixels. JPEG recompression at 90 or below still lost the faint example. These are synthetic host checks.
+* **IMPLEMENTED AND TESTED** — The Android 15 emulator verified automatic group storage, [direct manipulation](docs/screens/sky.png), [scan recovery](docs/screens/meteor-finder.png), preserving the manual project and photo and video exports.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Verify finger placement on a zoomed OM-1 photo, reopening after USB reconnection, preview cleanup after leaving the classic editor and a full 435-frame export on Android 17.
+* **PARTIALLY IMPLEMENTED** — One last completed scan and one manual project are available. No mid-scan continuation or automatic save of subsequent review edits. Updates still need a compatible certificate.
+
 ## 2.7 Unified Astro
 
 * **IMPLEMENTED AND TESTED** — [One Astro package](docs/video-export.md#verified-build-6543a9f0) with six modes. The Android 15 test checks the installed name and package before export. The legacy Studio package is retired.
