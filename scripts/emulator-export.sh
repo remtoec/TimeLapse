@@ -7,11 +7,25 @@ manager="$sdk/cmdline-tools/latest/bin"
 export PATH="$sdk/platform-tools:$sdk/emulator:$PATH"
 image='system-images;android-35;google_apis;x86_64'
 (yes || true) | "$manager/sdkmanager" --sdk_root="$sdk" "$image" emulator platform-tools
-echo no | "$manager/avdmanager" create avd --force --name studio --package "$image" --device pixel_6
-emulator -avd studio -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none >emulator.log 2>&1 &
+export ANDROID_AVD_HOME="${RUNNER_TEMP:-$HOME/.android}/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | "$manager/avdmanager" create avd --force --name studio --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/studio.avd"
+test -s "$ANDROID_AVD_HOME/studio.avd/config.ini"
+# Recent command-line tools may place their index in a different user directory.
+if [[ ! -s "$ANDROID_AVD_HOME/studio.ini" ]]; then
+    printf 'avd.ini.encoding=UTF-8\npath=%s/studio.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/studio.ini"
+fi
+emulator -list-avds | grep -Fx studio
+emulator -avd studio -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -camera-back none -camera-front none >emulator.log 2>&1 &
 pid=$!
-trap 'tail -30 emulator.log; kill "$pid" || true' EXIT
-timeout 200 adb wait-for-device
+trap 'tail -30 emulator.log; kill "$pid" 2>/dev/null || true' EXIT
+adb start-server
+for i in {1..100}; do
+    kill -0 "$pid"
+    if adb get-state 2>/dev/null | grep -q device; then break; fi
+    sleep 2
+done
+adb get-state
 timeout 200 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
 adb shell input keyevent 82
 adb shell wm size 1080x2200
