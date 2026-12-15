@@ -56,6 +56,12 @@ To reproduce, run `./gradlew :app:assembleAstro` then `bash scripts/verify-astro
 
 Hosted CI prefers the Google-hosted Maven Central mirror for Central dependencies to reduce shared-runner rate limiting. The build retains Google Maven and Maven Central. Local builds keep the existing repositories. The emulator job uses an isolated x86_64 test configuration. See [export tests](docs/video-export.md).
 
+## Studio 2.5 installation compatibility
+
+[Studio 2.5](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16860126885) and [Astro 2.5](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16859549342) contain the same tripod detector, version code 13. Their signer certificate SHA-256 digest is `a8dd5c8e5d1e7b44361591693e34f119ef9b4dc4776728aeb573dd6e7f2ba81f`. The 2.4 Actions build used a different certificate. Android blocks a direct update between those builds.
+
+If only Studio is installed, extract the Astro ZIP and open app-astro.apk. If only Astro or original TimeLapse is installed, use app-studio.apk. Each package needs its own JPEG folder grant. Keep installations containing projects you need. If both Studio and Astro are already occupied, an in-place upgrade needs a compatible signing key. Removing an app deletes its private project.
+
 ## Studio 2.4 installation compatibility
 
 Both [Studio 2.4](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859466503) and [Astro 2.4](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859566560) include composition grouping. They use version code 12. The Actions signing certificate SHA-256 digest is `804fbd916b809913a68edd09b0ac1113c174035c6dadaddb744c33adbf01279d`. It differs from the Studio and Astro 2.3 build below. Those versions cannot be upgraded in place with this certificate.

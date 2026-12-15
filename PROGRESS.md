@@ -1,5 +1,23 @@
 # TimeLapse development record
 
+## 2.5 Fixed-tripod meteor screening
+
+* **IMPLEMENTED AND TESTED** — The [Android emulator run](docs/video-export.md#verified-build-26ec1746) found the blue streak, excluded the stationary branch from the shortlist and verified the merged pixels. It also passed the existing grouping and video checks.
+* **IMPLEMENTED AND TESTED** — In a synthetic 960 × 1280 tripod sequence, a stationary branch extended above the 75% sky limit. With the 2.4 detector and known motion it appeared in eight of eight comparisons and the faint blue streak was missed. With the revised detector, the branch appeared in zero of eight comparisons and the single injected streak was detected. A separate crossing-line test preserved both directions.
+* **IMPLEMENTED AND TESTED** — Repeat filtering uses original camera coordinates and distinct exposures. JVM tests include intermittent repeats, reversed endpoints, a different meteor on a flagged frame, a short train, a moving track, different angles and duplicate proposals on one frame. The full JVM suite passed seven tests. Local debug lint reported 0 errors and 158 warnings.
+* **PARTIALLY IMPLEMENTED** — Sensitivity to faint, narrow streaks depends on input quality. In the JPEG round trip below, the single blue streak survived at high quality only. In a separate 12-frame sequence the detector recovered both injected meteors and proposed four segments of a moving satellite-like track. Moving objects still need review. No calibrated probability of meteor identity is available.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check the original unmarked OM-1 JPEG and nearby frames on the S25 Ultra. The annotated example informed the synthetic geometry. No user photos were used as executable test fixtures or committed. Compare the number of shortlisted photos, recovered streaks, and fixed-position repeats before and after a fresh scan.
+
+Run `bash tests/run.sh` with the documented OpenCV dependencies. The synthetic JPEG test encodes nine exposures, re-estimates star transforms and checks the eight non-reference frames. Every frame aligned at each tested quality. The JPEG settings refer to this encoder and scene only.
+
+| JPEG quality | Blue streak detections | Additional lines |
+| --- | --- | --- |
+| 100, 98, 95 | 1 of 1 at each setting | 0 |
+| 90, 85 | 0 of 1 at each setting | 0 |
+| 80 | 0 of 1 | 1 |
+
+[Tripod controls](docs/studio.md#tripod-sequences-and-faint-streaks) · [香港繁體中文](docs/studio-hk.md) · [Detector details](docs/video-export.md#tripod-detection-in-25)
+
 ## 2.4 Composition grouping / 按構圖分組
 
 In Frames, run Group by framing after bulk import. Pick a representative image to restrict the timeline to that view. Show all restores the original sequence with existing manual exclusions. [English guide](docs/studio.md#group-a-mixed-folder-by-framing) · [香港繁體中文](docs/studio-hk.md#先按構圖分組)

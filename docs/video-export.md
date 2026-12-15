@@ -6,6 +6,14 @@ In 2.0, Mode and Export were below import, presets and review controls in the sa
 
 The 2.1 changes affect the offline Studio screen and the shared video writer. They preserve the classic editor and the original application ID. Separate development variants allow independent installs when an earlier GitHub runner's signing key is unavailable.
 
+## Tripod detection in 2.5
+
+Registration continues to use grayscale stars. The line detector uses the brighter of luminance and a 50/50 luminance-blue mix to improve cool streak visibility. No color enhancement is written into the final photograph. In source coordinates, the detector compares the positive residual against the warped sky with a second residual against the unwarped reference. The latter compares local bright detail relative to a 25-pixel box average, allowing a one-pixel neighborhood around reference details. Taking the minimum before Hough detection suppresses fixed foreground edges introduced by the stellar warp. A real line crossing a static bright object may lose some pixels. The procedure assumes a stable tripod.
+
+A candidate must show a peak above both sides of the line in the original detection image and in the residual. This guards against cloud boundaries. Duplicate suppression accounts for direction to retain intersecting streaks. The threshold floor varies with sensitivity between 2 and 6 intensity units.
+
+`Tripod.kt` spatially indexes line midpoints before any celestial transform. It compares orientation modulo 180 degrees, lengths, perpendicular distance and displacement along a fixed anchor. A track needs three distinct frames and a span of at least five index steps to be labelled a fixed-position repeat. The interval refers to the selected sequence in scan order. Multiple detections on one exposure count once. This conservative heuristic can still flag a lingering train. Reviewers can reveal these lines and retain individual exceptions. Earlier projects preserve their prior decisions and require reanalysis to run the updated detector.
+
 ## Composition grouping in 2.4
 
 `Compositions.kt` scans one EXIF-oriented JPEG preview at a time on Studio's foreground worker with the existing cancellation, pause, memory and thermal checks. The long-edge target is 384 pixels. Native OpenCV converts the preview to grayscale and applies a median filter before resizing to a 48 × 48 grid and measuring gradients. `framing.hpp` uses the lower 32 rows and four signed edge directions. When there are few horizontal gradients, variation in edge height across the frame distinguishes a shallow ridge from a flat horizon. Weak and spatially sparse responses yield an empty fingerprint.
@@ -65,7 +73,7 @@ bash scripts/emulator-export.sh
 
 Use a clean test runner with no other device connected. The script creates or replaces the test AVD named studio, sets its display size and density, installs debug packages and stops that emulator when finished. Use separate SDK directories for compilation and emulation if AGP encounters a platform 37.0 parsing issue. The workflow contains the complete setup.
 
-`StudioExportTest` generates 61 portrait JPEGs at 360 × 480, marks one excluded and invokes the visible export action. It exercises Timelapse, progressive and comet Star Trails Video, Meteor Animation and both still modes. Meteor Animation uses a manual candidate and identity alignment to isolate rendering from detection. The separate Finder test for Meteor Composite generates three 360 × 480 JPEGs with a seeded star field and one bright streak in the middle photo. It runs Scan with the native detector, checks the shortlist, skips and keeps that streak, round-trips session JSON, opens Choose merge, clicks Add, exports and checks that the line is present in decoded pixels. It checks published MIME, decoded dimensions, frame count, duration and the position of a red marker. Test files are copied to app-private test storage before deleting the test MediaStore rows. The workflow collects four synthetic movies, screenshots and the test log. It does not access user images.
+`StudioExportTest` generates 61 portrait JPEGs at 360 × 480, marks one excluded and invokes the visible export action. It exercises Timelapse, progressive and comet Star Trails Video, Meteor Animation and both still modes. Meteor Animation uses a manual candidate and identity alignment to isolate rendering from detection. The separate Finder test for Meteor Composite generates three 360 × 480 JPEGs with a moving seeded star field, a stationary branch above the cutoff and a blue streak in the middle photo. It runs Scan with the native detector, checks the shortlist, skips and keeps that streak, round-trips session JSON, opens Choose merge, clicks Add, exports and checks that the line is present in decoded pixels. It checks published MIME, decoded dimensions, frame count, duration and the position of a red marker. Test files are copied to app-private test storage before deleting the test MediaStore rows. The workflow collects four synthetic movies, screenshots and the test log. It does not access user images.
 
 | Evidence file | Content |
 | --- | --- |
@@ -88,6 +96,17 @@ Use a clean test runner with no other device connected. The script creates or re
 3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
+
+## Verified build 26ec1746
+
+[Actions run 49501343742](https://github.com/remtoec/TimeLapse/actions/runs/49501343742) generated two ARM64 APKs. Both downloads passed checksum, signing, ZIP alignment and 16 KB ELF load segment checks. APK artifacts require GitHub sign-in and expire after 30 days. See [installation compatibility](../BUILDING.md#studio-25-installation-compatibility).
+
+| Download | SHA-256 of extracted APK |
+| --- | --- |
+| [Studio](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16860126885) | `d6d6f2e692858b6cc77d09d4afe342a9329b437462130eedabc88ced897fc4b7` |
+| [Astro](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16859549342) | `b6e2fe9c227a854a5e8de05596e199387d89f1da2661469b2972ed645323a0e3` |
+
+The [Android 15 emulator test](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16860650911) passed in 64.707 seconds. The [synthetic tripod screenshot](screens/meteor-finder.png) shows the detected blue streak with a stationary branch extending above the sky limit. Only the middle exposure appeared in the shortlist. The test checked the location of all detected lines, then verified blue signal along the expected path in the decoded Add composite. FFprobe reported 60 frames per movie at 30 fps, 360 × 480 and 2.000 seconds. All four AVC movies decoded without FFmpeg errors. The evidence ZIP expires after 14 days. The emulator uses x86_64 and synthetic images. Physical Android 17 and real camera data still require validation.
 
 ## Verified build b937ac84
 

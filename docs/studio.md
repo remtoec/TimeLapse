@@ -1,4 +1,4 @@
-# TimeLapse Studio 2.4
+# TimeLapse Studio 2.5
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md)
 
@@ -37,6 +37,14 @@ Studio compares the position and direction of landscape edges in small, orientat
 
 Only kept streaks are added. Any object already present in the reference remains in background-based outputs. Choosing a clean reference is important. Check the sky boundary if a streak is cut off.
 
+### Tripod sequences and faint streaks
+
+1. Use the original camera JPEGs. Group by framing and select a single tripod view in capture order. Avoid mixing cropped screenshots, marked-up images, or different camera positions.
+2. In **Presets**, select **Maximum quality** for more analysis detail. In **Meteor Finder**, choose a clear frame from this sequence and select **Reference → Current**. The reference supplies the background and never appears in the detection list.
+3. Set **Sky %** from the top. Place the cyan line just above the tallest branches if you only need the higher sky. Anything below the line will be missed. Start at threshold 3. Try 2 if needed, checking for extra noise. Tap **Scan**. Old project results remain unchanged until a fresh scan replaces them. Preserve prior work first. Scanning replaces the current analysis, manual traces and decisions.
+4. The regular list suppresses stationary foreground edges, then sets aside repeated lines seen in at least three different photos spanning at least six sequence positions. Other lines in the very same photo stay eligible. If any repeats remain, use **Show repeats** to review them and **Keep** to restore one. A kept line stays visible when repeats are hidden. Bulk acceptance excludes fixed-position repeats.
+5. The repeat control can only reveal proposals that reached the review stage. If a real streak never appears, inspect the original on the timeline and use **Trace** on its aligned photo. Choose another reference if necessary. Low contrast, severe JPEG compression, poor alignment, camera motion, or a long-lasting train can still lead to misses. A line score cannot confirm a meteor.
+
 ## Full HD+ workspace
 
 In portrait (1080 × 2340), open the picker beside **Studio** for all six modes. Below the preview, check the name, dimensions and position in the sequence. Scrub for large jumps or tap the arrows to step one picture at a time. A mint outline marks the current thumbnail. A coral outline means the current frame is excluded. Tap the upper-right preview icon to hide the controls for inspection. Tap it again to return.
@@ -49,7 +57,7 @@ The line above Preview and Export shows the selected count before stride and eit
 
 ## Before installing
 
-The [verified Studio 2.3 and 2.4 builds use different certificates](../BUILDING.md#studio-24-installation-compatibility). If you already use Studio, keep it installed to preserve projects. You can install Astro 2.4 separately if the Astro package is unused. It offers the same controls and requires a fresh folder grant. Save project writes app-private data that Android removes on uninstall.
+The [verified Studio 2.4 and 2.5 builds use different certificates](../BUILDING.md#studio-25-installation-compatibility). If you already use Studio, keep it installed to preserve projects. You can install Astro 2.5 separately if the Astro package is unused. It offers the same controls and requires a fresh folder grant. Save project writes app-private data that Android removes on uninstall.
 
 ## Make the first movie
 
