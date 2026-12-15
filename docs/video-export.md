@@ -6,6 +6,14 @@ In 2.0, Mode and Export were below import, presets and review controls in the sa
 
 The 2.1 changes affect the offline Studio screen and the shared video writer. They preserve the classic editor and the original application ID. Separate development variants allow independent installs when an earlier GitHub runner's signing key is unavailable.
 
+## Composition grouping in 2.4
+
+`Compositions.kt` scans one EXIF-oriented JPEG preview at a time on Studio's foreground worker with the existing cancellation, pause, memory and thermal checks. The long-edge target is 384 pixels. Native OpenCV converts the preview to grayscale and applies a median filter before resizing to a 48 × 48 grid and measuring gradients. `framing.hpp` uses the lower 32 rows and four signed edge directions. When there are few horizontal gradients, variation in edge height across the frame distinguishes a shallow ridge from a flat horizon. Weak and spatially sparse responses yield an empty fingerprint.
+
+`FramingIndex` compares packed bit sets against one fixed representative per framing of the same oriented pixel dimensions. The score is the intersection bit count divided by the geometric mean of the two bit counts. An existing group requires a score of at least 0.80 and a lead of at least 0.04 over the next anchor. Low-detail and tied views stay separate. A new distinct view becomes an anchor. The threshold is heuristic. Anchor order can affect results. Sorting after grouping retains assignments. Matching requires 768 bytes of signature data per anchor plus object overhead. The worst case for unrelated images is quadratic in the number of pictures. The picker decodes representative thumbnails on one thread with a bounded queue.
+
+The full sequence stays in the project. Element 8 (zero-based) of each frame array is an optional group ID. Missing IDs default to zero for older projects. The top-level group is the chosen view, with zero for all frames. The active meteor session uses the original sky field and other sessions are indexed by group in otherSkies. Selection, reordering and switching views operate on the same frame objects, preserving manual exclusions. Grouping uses metadata and preview pixels in memory and never writes to the source folder.
+
 ## Full HD+ layout in 2.2
 
 The window supplies the layout dimensions. Studio uses a two-pane layout when the available window is at least 600 dp wide and wider than it is tall. Otherwise the panes stack. Insets reserve space for system bars, the cutout and the on-screen keyboard. In narrow windows with the keyboard open, Studio temporarily prioritizes the editor. Expanding the preview intentionally hides the editor until the user collapses it. The mode, tabs and action row are outside the settings scroll area during ordinary editing.
@@ -67,6 +75,7 @@ Use a clean test runner with no other device connected. The script creates or re
 | screen-3.png | New session |
 | screen-4.png | Back in portrait |
 | screen-5.png | Meteor Finder after automatic screening |
+| screen-6.png | Group chooser for a mixed JPEG import |
 | movie-0.mp4 | Timelapse |
 | movie-1.mp4 | Progressive |
 | movie-2.mp4 | Comet |
@@ -79,6 +88,19 @@ Use a clean test runner with no other device connected. The script creates or re
 3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
+
+## Verified build b937ac84
+
+[Actions run 49498136074](https://github.com/remtoec/TimeLapse/actions/runs/49498136074) produced two ARM64 packages with the same grouping feature. GitHub requires sign-in. APK artifacts expire after 30 days. See [installation compatibility](../BUILDING.md#studio-24-installation-compatibility). The downloaded APKs matched the checksums below and passed signature verification, 16 KB ZIP alignment and load segment checks on all three libraries. Local debug lint reported 0 errors and 156 warnings.
+
+| Download | SHA-256 of extracted APK |
+| --- | --- |
+| [Studio](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859466503) | `27b7571b5428f8bc5f9a5bfda766cac6f434a7a4eb6047ae90da5aaa76c1021f` |
+| [Astro](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859566560) | `921a332ae023c1e729027c51df6329e3432e81af7f668ac17936dcd6f7c4ba09` |
+
+The Android 15 emulator test passed in 84.812 seconds. [See the group chooser](screens/framing.png) or download the [test evidence](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859397250) within 14 days. FFprobe counted 60 frames at 30 fps in each of four 360 × 480 AVC movies. FFmpeg decoded all four without errors. ADB collection now compares SHA-256 digests and retries interrupted transfers.
+
+The Android test uses six locally generated JPEGs. Two camera views alternate and one image has no foreground detail. After grouping, the test taps the first thumbnail row, verifies that the timeline contains three photos and the active set contains two, saves, reopens and uses Show all. The complete timeline has six photos and the original manual exclusion remains in effect. Inputs are provided directly to the activity. The actual Android document picker and real USB import remain device tests.
 
 ## Verified build 7afc9630
 

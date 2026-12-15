@@ -1,4 +1,4 @@
-# TimeLapse Studio 2.3
+# TimeLapse Studio 2.4
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md)
 
@@ -6,11 +6,22 @@ These screenshots come from the Android export test. The red square in the synth
 
 <img src="screens/timelapse.png" alt="Timelapse · 縮時攝影" width="300"> <img src="screens/trail-video.png" alt="Star Trails Video · 星軌影片" width="300">
 
+## Group a mixed folder by framing
+
+<img src="screens/framing.png" width="305" alt="Two camera positions and one single photo">
+
+1. In **Frames**, use **Folder** or **JPEG +** to import the whole batch. Sort first if you prefer capture order. Tap **Group by framing** under the import buttons. This optional scan runs offline and can be paused or cancelled.
+2. Look for your tripod position by thumbnail. The largest groups appear first. Each row shows the total photo count, endpoint filenames and resolution. The endpoints describe the first and last files in the current order. Matching photos can be interleaved with other shots.
+3. Tap one row. The timeline, range tools, Meteor Finder, previews and exports now use only that group. The selected count above the actions reflects manual exclusions. You can still exclude a bad frame without losing the group.
+4. Tap the group button again to switch views. **Show all** restores the full timeline and retains your exclusions. **Choose framing** reopens cached results. **Save project** stores the full import, grouping, current view and each view's meteor analysis. Reopening needs the original files. Importing a new selection starts over.
+
+Studio compares the position and direction of landscape edges in small, orientation-corrected previews. This works best with distinctive stationary features such as mountain ridges, buildings and trees. It ignores timestamps for matching, so two visits to the same viewpoint can appear together. Check the first and last times before making a timelapse. Different pixel dimensions are kept separate. Very dark or sky-only photos, heavy clouds, frost, unreadable previews and uncertain matches can appear as single photos. A single photo remains available in **Show all**. No originals are moved, duplicated or deleted.
+
 ## Screen for meteors before merging
 
 <img src="screens/meteor-finder.png" width="305" alt="Meteor Finder showing one synthetic streak in three JPEGs">
 
-1. Use **Frames → Folder** to load the night. Sort by capture time, remove poor frames and leave the ordinary sky photos selected. Finder needs at least two matching JPEGs, including a background.
+1. If you have already selected a framing, keep that timeline. Otherwise use **Frames → Folder** to load the night. Sort by capture time, remove poor frames and leave the ordinary sky photos selected. Finder needs at least two matching JPEGs, including a background.
 2. Choose **Meteor Finder** beside Studio. In **Settings**, start with **Auto best**, set **Sky %** from the top down to the horizon and try **Threshold 3**. A lower threshold such as 2 can recover faint trails and increase false positives. Tap **Scan**. You can pause or cancel. A rescan asks before replacing the review.
 3. **Photo list** groups streaks by source picture. The first number counts distinct candidate photos. The larger denominator counts included images from the scan, including the background and any unaligned photos. Likely and manually marked meteors come first, then uncertain streaks and persistent tracks. Line score measures the visibility and shape of a streak. It cannot establish that the streak was a meteor.
 4. Examine the yellow box. Try **Crop**, **Bright crop** and **Full frame**. **Keep** or **Skip** decides just that streak and advances to the next unreviewed one. Use the streak arrows to revisit decisions, including another line in the same JPEG. Skipping leaves the source selected. **Bulk ≥** accepts unreviewed possible meteors above the score cutoff. Check persistent tracks manually. Aircraft, satellites and actual meteor trains can all persist.
@@ -38,7 +49,7 @@ The line above Preview and Export shows the selected count before stride and eit
 
 ## Before installing
 
-The [verified Studio 2.1, 2.2 and 2.3 builds use different certificates](../BUILDING.md#studio-23-installation-compatibility). If you already use Studio, keep it installed to preserve projects. You can install Astro 2.3 separately if the Astro package is unused. It offers the same controls and requires a fresh folder grant. Save project writes app-private data that Android removes on uninstall.
+The [verified Studio 2.3 and 2.4 builds use different certificates](../BUILDING.md#studio-24-installation-compatibility). If you already use Studio, keep it installed to preserve projects. You can install Astro 2.4 separately if the Astro package is unused. It offers the same controls and requires a fresh folder grant. Save project writes app-private data that Android removes on uninstall.
 
 ## Make the first movie
 

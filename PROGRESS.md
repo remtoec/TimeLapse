@@ -1,5 +1,17 @@
 # TimeLapse development record
 
+## 2.4 Composition grouping / 按構圖分組
+
+In Frames, run Group by framing after bulk import. Pick a representative image to restrict the timeline to that view. Show all restores the original sequence with existing manual exclusions. [English guide](docs/studio.md#group-a-mixed-folder-by-framing) · [香港繁體中文](docs/studio-hk.md#先按構圖分組)
+
+* **IMPLEMENTED AND TESTED** — The [Android 15 emulator test](docs/video-export.md#verified-build-b937ac84) grouped six JPEGs into two repeated views and one single image, selected one group, retained a manual exclusion through save and reopen, and returned to the full sequence. The existing meteor and movie export checks passed. Five local JVM tests passed.
+* **IMPLEMENTED AND TESTED** — The host OpenCV framing test compared 20 synthetic variants of the same view with moving stars, brightness changes and noise, plus 20 shifted views. Minimum same-view score was 0.90503 and maximum shifted-view score was 0.111317. Flat fields and an unbroken horizontal band produced no usable signature.
+* **IMPLEMENTED AND TESTED** — The first detector rejected the shallow mountain profile on all 12 synthetic night JPEGs. Measuring changes in edge height across the image now groups 11 of 12 with the reference, including the two injected meteors. The heavy-cloud frame fell outside the group. Reproduce with `bash tests/run.sh`. Accuracy at other locations remains unmeasured.
+* **IMPLEMENTED AND TESTED** — JVM tests cover nonadjacent matches, image size and orientation boundaries, ambiguous ties, empty fingerprints and 3,000 assignments using compact synthetic signatures. Timing 3,000 JPEG decodes remains a separate benchmark.
+* **IMPLEMENTED AND TESTED** — With `FULL_FRAMING=1 bash tests/run.sh`, 11 of 12 synthetic 5184 × 3888 JPEGs matched the reference, including both meteor frames. This host check uses OpenCV reduced grayscale JPEG decode and area resizing to 324 × 243. The minimum matching score was 0.964757. The clouded image scored 0.476947. Android uses BitmapFactory and its exact sampling may differ.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Try a mixed OM-1 folder including repeated compositions and different nights. Check representative thumbnails, missed and incorrect matches, processing time, memory pressure, USB access and thermal behavior on the S25 Ultra. Similar framing can recur on different nights. Grouping does not measure sharpness or separate shooting sessions.
+* **Limitations** — One framing at a time or all photos. There is no manual group join or split. Project selection and review state persist. Switching views resets transient undo history. Group labels follow initial encounter order, while the chooser lists the largest sets first.
+
 ## 2.3 Meteor Finder / 流星篩選
 
 Choose **Meteor Finder → Scan** to screen a sequence before deciding on output. [English](docs/studio.md#screen-for-meteors-before-merging) and [香港繁體中文](docs/studio-hk.md) instructions cover review and export. [Implementation notes](docs/video-export.md#meteor-finder-in-23) cover the project format and reference check.

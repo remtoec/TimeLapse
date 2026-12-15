@@ -56,6 +56,12 @@ To reproduce, run `./gradlew :app:assembleAstro` then `bash scripts/verify-astro
 
 Hosted CI prefers the Google-hosted Maven Central mirror for Central dependencies to reduce shared-runner rate limiting. The build retains Google Maven and Maven Central. Local builds keep the existing repositories. The emulator job uses an isolated x86_64 test configuration. See [export tests](docs/video-export.md).
 
+## Studio 2.4 installation compatibility
+
+Both [Studio 2.4](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859466503) and [Astro 2.4](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859566560) include composition grouping. They use version code 12. The Actions signing certificate SHA-256 digest is `804fbd916b809913a68edd09b0ac1113c174035c6dadaddb744c33adbf01279d`. It differs from the Studio and Astro 2.3 build below. Those versions cannot be upgraded in place with this certificate.
+
+Use the package that is not already installed. For example, with Studio 2.3 and no Astro installation, extract the Astro ZIP and open app-astro.apk. Each app needs its own folder grant. Keep earlier installations that contain projects you need. Uninstalling loses their internal data. If both are occupied, a compatible retained key is needed to update either installation in place.
+
 ## Studio 2.3 installation compatibility
 
 Both ARM64 packages in [run 49494722892](https://github.com/remtoec/TimeLapse/actions/runs/49494722892) include Meteor Finder. The version code is 11. The signer certificate SHA-256 is `6d4478ad5149a29ab30071fe34521245383983fe1f3ec82c4491e25c92fccbf8`. The Studio 2.1 and 2.2 certificates below differ, so this build cannot update those packages in place.
