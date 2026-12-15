@@ -30,6 +30,11 @@ timeout 200 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\
 adb shell input keyevent 82
 adb shell wm size 1080x2340
 adb shell wm density 440
+adb shell wm dismiss-keyguard
+# Let the launcher settle after the density change on a cold software-rendered AVD.
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
+sleep 12
+adb shell input keyevent KEYCODE_BACK
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w -r com.dan.timelapse.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/test.log

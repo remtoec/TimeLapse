@@ -34,7 +34,7 @@ class StudioExportTest {
     private fun screen(studio:Studio,id:Int,wide:Boolean=false){
         val ui=instrumentation.uiAutomation
         assertTrue(ui.setRotation(if(wide)android.app.UiAutomation.ROTATION_FREEZE_90 else android.app.UiAutomation.ROTATION_FREEZE_0))
-        Thread.sleep(1100)
+        Thread.sleep(1600)
         instrumentation.waitForIdleSync()
         val shot=checkNotNull(ui.takeScreenshot())
         File(context.filesDir,"screen-$id.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG,100,it) }
@@ -44,7 +44,7 @@ class StudioExportTest {
         instrumentation.runOnMainSync {
             val button=studio.workspace.export
             val rect=Rect()
-            assertTrue(button.getGlobalVisibleRect(rect))
+            assertTrue("Export rect missing at screen $id, button ${button.width} x ${button.height}",button.getGlobalVisibleRect(rect))
             assertEquals(button.height,rect.height())
             assertEquals(button.width,rect.width())
             assertTrue(studio.movie.mode.isShown)

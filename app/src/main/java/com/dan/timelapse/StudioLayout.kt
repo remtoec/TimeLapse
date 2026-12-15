@@ -30,6 +30,7 @@ class StudioLayout(private val s:Studio):LinearLayout(s){
     fun restore(){ if(expanded)focus(false) }
 
     init {
+        orientation=VERTICAL
         setBackgroundColor(Ink.page)
         setOnApplyWindowInsetsListener { v,i ->
             val edges=if(Build.VERSION.SDK_INT>=30)i.getInsets(WindowInsets.Type.systemBars() or
