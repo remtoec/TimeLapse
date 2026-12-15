@@ -43,6 +43,18 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+      - name: Build and verify Studio
+        run: |
+          ./gradlew :app:assembleStudio
+          bash scripts/verify-astro.sh studio
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TimeLapse-Studio-${{ steps.commit.outputs.short }}
+          path: |
+            app/build/outputs/apk/studio/app-studio.apk
+            app/build/outputs/apk/studio/app-studio.apk.sha256
+          retention-days: 30
+          if-no-files-found: error
       - name: Build and verify independent Astro install
         run: |
           ./gradlew :app:assembleAstro
@@ -124,3 +136,34 @@ jobs:
             TimeLapse-private.apk.sha256
           retention-days: 30
           if-no-files-found: error
+
+  export-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Build x86_64 instrumentation APKs
+        run: |
+          manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          export ANDROID_HOME="$RUNNER_TEMP/sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          mkdir -p "$ANDROID_HOME"
+          (yes || true) | "$manager" --sdk_root="$ANDROID_HOME" platform-tools 'platforms;android-36' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+          ./gradlew -PemulatorTest :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Exercise all modes on Android 15
+        run: |
+          sudo chown "$USER" /dev/kvm
+          bash scripts/emulator-export.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Studio-emulator-results
+          path: evidence/
+          retention-days: 14
