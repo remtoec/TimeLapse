@@ -56,6 +56,14 @@ To reproduce, run `./gradlew :app:assembleAstro` then `bash scripts/verify-astro
 
 Hosted CI prefers the Google-hosted Maven Central mirror for Central dependencies to reduce shared-runner rate limiting. The build retains Google Maven and Maven Central. Local builds keep the existing repositories. The emulator job uses an isolated x86_64 test configuration. See [export tests](docs/video-export.md).
 
+## Studio 2.6 installation compatibility
+
+The [Studio ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16859869661) and [Astro ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16860074579) contain the same guide and editing features, version code 14. Both use the development certificate with SHA-256 digest `fa14f094f4ab236cb74c9c0b5a4f722e0c6f720d0f2c59e87380f895825fae38`. It differs from 2.5. Installing over the same 2.5 package fails signature verification.
+
+* With Studio installed and Astro unused, open **app-astro.apk** after extraction. With Astro installed and Studio unused, open **app-studio.apk**.
+* The original TimeLapse app has a separate package ID. Either new package can coexist with it. The new installation needs its own folder access and has separate saved projects.
+* If both packages are installed, preserve them if you need their private projects. A compatible signing key is needed for an in-place upgrade. Removing either package deletes its private project. These development artifacts do not solve signing continuity.
+
 ## Studio 2.5 installation compatibility
 
 [Studio 2.5](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16860126885) and [Astro 2.5](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16859549342) contain the same tripod detector, version code 13. Their signer certificate SHA-256 digest is `a8dd5c8e5d1e7b44361591693e34f119ef9b4dc4776728aeb573dd6e7f2ba81f`. The 2.4 Actions build used a different certificate. Android blocks a direct update between those builds.

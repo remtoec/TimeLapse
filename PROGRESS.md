@@ -1,5 +1,13 @@
 # TimeLapse development record
 
+## 2.6 Studio help and sky preview
+
+* **IMPLEMENTED AND TESTED** — 90 explanations in [English](docs/controls.md) and [Hong Kong Traditional Chinese](docs/controls-hk.md). All nine local JVM tests passed, including coverage of mode and field keys, nonempty English and Chinese text and translated topic titles. Debug lint completed with 0 errors and 152 warnings. The local Studio package and Android test sources built successfully.
+* **IMPLEMENTED AND TESTED** — [Both ARM64 APKs](docs/video-export.md#verified-build-69375109) passed checksum, signing, package and native alignment checks. The [2.6 development certificate](BUILDING.md#studio-26-installation-compatibility) differs from 2.5.
+* **IMPLEMENTED AND TESTED** — The Android 15 emulator displayed the [sky preview](docs/screens/sky.png) and [current guide](docs/screens/help.png), dismissed the guide and completed the scan, review and merge. The regression test covered both photo modes and four video outputs. All four MP4 files decoded to the expected 60 frames each.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Tap the help icon, tap a parameter label, or hold a Studio button. Menus explain modes and merge options. Review dialogs label the score, radius, opacity and classification. The pre-scan line follows the sky fraction in the viewer. Controls for decay, trail length, noise filtering and streak time depend on the selected effect.
+* **PARTIALLY IMPLEMENTED** — The new copy covers Studio. Some technical errors and the separate classic editor still use their original wording. The Android 17 physical phone, larger fonts, TalkBack, manual tracing, the Hong Kong layout and the 445-photo batch still need device checks. Verify that the line follows a zoomed photo, the help opens without starting work, and the sky limit matches the scan. A private, persistent signing configuration is still needed for future in-place updates.
+
 ## 2.5 Fixed-tripod meteor screening
 
 * **IMPLEMENTED AND TESTED** — The [Android emulator run](docs/video-export.md#verified-build-26ec1746) found the blue streak, excluded the stationary branch from the shortlist and verified the merged pixels. It also passed the existing grouping and video checks.

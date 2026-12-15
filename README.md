@@ -1,22 +1,26 @@
-# TimeLapse Studio 2.5
+# TimeLapse Studio 2.6
 
-[English guide](docs/studio.md) · [香港繁體中文操作指南](docs/studio-hk.md) · [Video implementation and tests](docs/video-export.md)
+[English guide](docs/studio.md) · [香港繁體中文操作指南](docs/studio-hk.md) · [Video implementation and tests](docs/video-export.md) · [Control reference](docs/controls.md) · [操作速查表](docs/controls-hk.md)
+
+**New in 2.6** · Tap **?** for the current screen, tap a setting label for a worked example or hold an action to see what it does. In Meteor Finder, move the sky line above the trees before the first scan. [See the guide](docs/screens/help.png) · [Preview the sky boundary](docs/screens/sky.png)
+
+**操作提示** · 按模式旁的 **？** 查看操作指南，按設定名稱查看例子，或長按按鈕了解用途。首次掃描前可拖動「天空比例」滑桿，將分界線移至樹梢上方。
 
 **Group by framing / 按構圖分組** sorts a mixed folder into sets based on fixed features like mountains and trees. After **Frames → Folder**, tap **Group by framing** and choose a thumbnail. Only that group enters the timeline and export. **Show all** restores the full batch with your exclusions intact. [View the group chooser](docs/screens/framing.png).
 
 **Meteor Finder / 流星篩選** screens a folder before you decide how to combine the photos. From your selected timeline, choose **Meteor Finder → Scan**. Review the yellow boxes, **Keep** or **Skip** each streak, then tap **Choose merge** for three photo blends or three animation styles. The candidate list is a starting point for human review.
 
-For fixed-tripod sequences, 2.5 compares both the aligned stars and the stationary landscape. **Show repeats / 顯示重複光跡** lets you recover recurring detections hidden from the main list. Use a fresh scan to run the updated detector. [Tripod tips](docs/studio.md#tripod-sequences-and-faint-streaks).
+For fixed-tripod sequences, Studio compares both the aligned stars and the stationary landscape. **Show repeats / 顯示重複光跡** lets you recover recurring detections hidden from the main list. Use a fresh scan to run the updated detector. [Tripod tips](docs/studio.md#tripod-sequences-and-faint-streaks).
 
 [See the Meteor Finder screen](docs/screens/meteor-finder.png)
 
-If you have an earlier Studio and no existing Astro installation, use the [Astro 2.5 ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16859549342) to keep Studio installed. The builds have separate projects and permissions. [Check installation compatibility](BUILDING.md#studio-25-installation-compatibility) before installing.
+If you have an earlier Studio and no existing Astro installation, use the [Astro 2.6 ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16860074579) to keep Studio installed. The builds have separate projects and permissions. [Check installation compatibility](BUILDING.md#studio-26-installation-compatibility) before installing.
 
 For an existing Astro installation, download **TimeLapse-Studio** and install **app-studio.apk** alongside it. The top picker selects the mode. Use **Frames → Folder**, then **Settings** and **Export MP4**. Timelapse is selected initially. MP4s appear in **Movies/TimeLapse** and can be played or shared from the completion dialog.
 
 [Offline astrophotography studio and test results](PROGRESS.md) • [Build and APK downloads](BUILDING.md)
 
-[Verified Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16860126885) · [Synthetic test videos and screenshots](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16860650911) · [Test results and retention](docs/video-export.md#verified-build-26ec1746)
+[Verified Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16859869661) · [Synthetic test videos and screenshots](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16862285351) · [Test results and retention](docs/video-export.md#verified-build-69375109)
 
 ## Full HD+ workspace
 

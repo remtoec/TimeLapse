@@ -1,0 +1,377 @@
+# Studio control reference
+
+[Workflow guide](studio.md) · [香港繁體中文](controls-hk.md)
+
+## Getting started
+
+**Frames**
+
+Choose a folder or a batch of JPEGs. Swipe the slider to inspect photos. A coral frame is excluded.
+
+**Settings**
+
+Tap a label with a question mark for an example. Press and hold an action to see what it does.
+
+**Presets**
+
+Pick a starting point, then tap Apply. You can change any setting before export.
+
+**Timelapse**
+
+Play your photos in sequence. At 30 fps, 300 photos make a 10-second clip.
+
+**Meteor Finder**
+
+Scan first. Check the yellow boxes and keep individual streaks before choosing a photo or movie.
+
+**Meteor Composite**
+
+Combine kept streaks on one fixed sky. Start in Meteor Finder if you haven't reviewed the photos.
+
+**Meteor Animation**
+
+Show the meteors you kept against a still sky. Use Meteor Finder first.
+
+**Star Trails**
+
+Build one photo from moving stars. The first selected photo supplies the landscape.
+
+**Star Trails Video**
+
+Watch trails grow or fade. The first selected photo supplies the landscape.
+
+## Choosing photos
+
+**Folder**
+
+Load JPEGs directly inside one folder. A new import replaces the timeline. Save the current project first.
+
+**Pick photos**
+
+Select individual JPEGs for a new timeline. This replaces the current selection.
+
+**Group by framing / Choose framing**
+
+Match mountains, buildings and other fixed details. Tap a thumbnail to work on just that group. Similar views from different nights may be grouped together.
+
+**Show all**
+
+Return to the full import. Your manual exclusions stay in place.
+
+**Exclude**
+
+Leave this photo out of scans and exports. The original stays on your device.
+
+**Restore**
+
+Include this photo in future scans and exports again.
+
+**Inspect**
+
+Load this original at full size. Pinch to check for blur or frost. Large photos need more memory.
+
+**Sort**
+
+Choose capture time, file name or last edit time, then tap Sort. Capture time falls back to file time when missing.
+
+**Reverse**
+
+Turn on and tap Sort to reverse the sequence.
+
+**Mark start**
+
+Mark one end of a range. Move to the other end and choose Exclude range or Restore range. Both ends are included.
+
+**Exclude range**
+
+Skip all photos between your marked start and this photo. The start defaults to the first photo.
+
+**Restore range**
+
+Include all photos from the marked start through this photo again.
+
+**Save project**
+
+Replace the single project saved inside this app, including groups and review choices. Keep originals in their folders. Uninstalling removes the project.
+
+**Reopen**
+
+Replace the timeline with your last saved project. Unsaved changes will be lost.
+
+**Classic editor**
+
+Open the original editor for video input and filters. It has a separate selection.
+
+## Video and trails
+
+**Resolution**
+
+1080p is a good first test. 4K retains more detail. The image keeps its shape and is never enlarged. The encoder may reduce the size.
+
+**Frame rate**
+
+Photos shown per second. 30 is a good starting point. At 60, the same timelapse plays twice as fast.
+
+**Codec**
+
+AVC (H.264) plays on more devices. HEVC (H.265) can give similar quality at a lower bitrate. Check playback before sharing.
+
+**Bitrate (Mbps)**
+
+Video bitrate, 1–500 Mbps. Higher values can retain detail and increase file size. At 40 Mbps, 10 seconds is about 50 MB. Device limits apply.
+
+**Every Nth photo**
+
+Use 1 for every photo. Use 5 to keep photos 1, 6, 11 and so on after exclusions. Larger steps shorten the clip but can leave gaps in trails. Range 1–1000.
+
+**End hold (s)**
+
+Keep the last frame on screen for 0–60 extra seconds. In Build and fade, this comes before the fade.
+
+**Smooth exposure**
+
+Smooth sudden brightness jumps between photos. Leave off if you want to preserve deliberate exposure changes.
+
+**Smooth colour**
+
+Smooth shifts in colour and brightness together. Try this if the sky changes between orange and blue.
+
+**Trail style**
+
+Progressive keeps earlier stars. Comet fades older light. Fixed window keeps roughly the most recent photos. Build and fade adds a two-second return to the first sky in video.
+
+**Tail (photos)**
+
+Set 1–5000 retained photos. A larger number gives a longer comet tail or a longer rolling window. The window length is approximate.
+
+**Trail blend**
+
+Noise aware ignores small changes. Lighten keeps brighter colour channels. Intensity compares the total brightness of each pixel.
+
+**Opacity %**
+
+Strength of the added light, 0–100%. Try 100 for full strength or 50 for a subtler result.
+
+**Noise filter**
+
+Minimum brightness increase for a trail, 0–100. Start at 6. Raise it to remove speckles or lower it to keep faint stars.
+
+**Linear decay**
+
+Fade the comet tail by a fixed amount each photo. Turn off for a fast initial fade followed by a softer tail.
+
+**Meteor style**
+
+Chronological follows capture order. Accumulation keeps all earlier meteors visible. Fade gradually dims each streak.
+
+**Duration (s)**
+
+Fit the sequence into 1–600 seconds before the final hold. Longer movies space the events further apart.
+
+**Each streak (ms)**
+
+How long each streak appears, 1–60000 milliseconds. 1000 means one second. Visibility ends at the last frame.
+
+## Sky and background
+
+**Base photo**
+
+Pick a sharp photo without a meteor. Its stars and landscape anchor the result. Current uses the photo on screen. The reference itself is never a candidate.
+
+**Sky area %**
+
+Measure from the top, 5–100%. At 75%, the bottom quarter is protected. Lower the line to include more sky by increasing the number. Reduce it to avoid trees.
+
+**Strictness**
+
+Start at 3. Try 2 for faint meteors or 4 for fewer false alarms. Higher values are stricter. Range 1–10. Scan again to apply.
+
+**Brightness %**
+
+Brightness of all kept meteors, 0–500%. 100 keeps the extracted brightness. Start there to protect highlights.
+
+**Blend**
+
+Add gives natural light trails. Screen softens bright highlights. Residual on black isolates just the streaks for further editing.
+
+**Background**
+
+Use the reference alone or average up to eight aligned photos to reduce sky noise. Sky + ground also averages the stationary foreground.
+
+**Format**
+
+JPEG is smaller and easy to share. PNG avoids extra compression loss and usually needs more space.
+
+## Finding and reviewing meteors
+
+**Scan / Analyze**
+
+Compare at least two same-size photos of one view. A new scan replaces the current alignment, traces and decisions.
+
+**Choose merge**
+
+Keep at least one streak. Choose a still photo or an animation, then preview and export separately.
+
+**Photo list**
+
+Each photo appears once. The score measures how clear a line looks. Aircraft and satellites can also score highly.
+
+**Unaligned**
+
+Photos with too few matching stars may still contain meteors. Select one and match four stars manually.
+
+**Show repeats / Hide repeats**
+
+Inspect lines that recur at the same camera position. Tree branches are common. Keep any real meteor train you find.
+
+**‹ Streak**
+
+Go back one candidate, including other lines in the same photo.
+
+**Streak ›**
+
+Inspect the next candidate without changing this decision.
+
+**Keep**
+
+Include just the highlighted streak in the merge and advance to an unreviewed line.
+
+**Skip**
+
+Leave this streak out. Other streaks on the same photo are still available.
+
+**Crop**
+
+Inspect the area around the streak. This only affects the preview.
+
+**Bright crop**
+
+Triple the brightness of the detail preview to check faint lines. Export brightness stays unchanged.
+
+**Full frame**
+
+Return from the detail view to the entire photo with the streak marked.
+
+**Trace**
+
+Choose an aligned photo other than the background and drag along the real streak. A manual trace is kept immediately.
+
+**Classification**
+
+Label a streak for your review. Only Keep or Accept adds it to your output.
+
+**Edit streak**
+
+Change the label, strength and width of one streak. Use Keep or Accept separately to include it.
+
+**Save details**
+
+Save analysis settings, file names, positions and decisions as JSON in Download/TimeLapse. Check file names before sharing.
+
+**Horizon**
+
+Draw left to right along the skyline. The area below the curve is protected in the result. The sky percentage still limits detection.
+
+**Aligned**
+
+Overlay this sky on the background at half strength. Double stars suggest a poor match.
+
+**Original**
+
+Return to the source photo and clear the selected streak. Review decisions stay saved in this session.
+
+**Manual alignment • match 4 stars**
+
+Tap four widely spaced stars here, then the same four on the background in the same order. Check the overlay before exporting.
+
+**Review**
+
+Select a line, inspect the crop, then accept or reject it. A high line score can also indicate an aircraft.
+
+**Accept**
+
+Add the selected line to the merge.
+
+**Reject**
+
+Remove this line from the merge without removing the photo.
+
+**Undo**
+
+Reverse the last streak edit in this review session.
+
+**Redo**
+
+Reapply the last streak edit you undid.
+
+**Keep by score**
+
+Keep unreviewed possible meteors at or above a line score you choose. This can include false positives.
+
+**Radius (pixels)**
+
+Distance from the line to each edge of the mask, 1–80 analysis pixels. A wider mask includes more glow and nearby stars.
+
+**Minimum score %**
+
+Only unreviewed possible meteors at this score or higher will be kept. Check bright aircraft tracks afterwards.
+
+**Save background**
+
+Save the selected background without adding kept streaks. Objects already in the reference remain.
+
+## Preview and export
+
+**Preview**
+
+Check a smaller version in the app. No file is saved.
+
+**Export MP4**
+
+Save a video in Movies/TimeLapse. Check the length above this button before exporting.
+
+**Export photo**
+
+Save one full-size photo in Pictures/TimeLapse. The original JPEGs stay untouched.
+
+**Pause / Resume**
+
+Pause at the next processing step. Tap again to continue. Heat protection can keep processing paused.
+
+**Cancel**
+
+Stop this task at the next processing check. Your source files are safe.
+
+## Presets and performance
+
+**Preset**
+
+Choose a starting setup. Selecting a name alone does not change your current settings.
+
+**Apply**
+
+Load the selected preset and its sorting order. Check the new mode and settings before export.
+
+**Save preset**
+
+Store the current settings under the selected preset name. Photo selections are saved separately with Save project.
+
+**Defaults**
+
+Apply the built-in settings for this preset. Your saved version remains available with Apply.
+
+**Performance**
+
+Balanced suits most runs. Battery saver limits CPU work. Maximum performance allows more workers. Maximum quality scans larger previews for faint lines and uses more memory.
+
+**Pause if hot**
+
+Pause processing automatically when the phone reports severe heat. Processing continues after cooling.
+
+**Red night mode**
+
+Dim the screen and tint the editor red to protect night vision. Saved colours stay unchanged.
+
+**Test JPEG speed**
+
+Time full-size JPEG decoding for selected photos and save a diagnostic report without images or GPS coordinates.

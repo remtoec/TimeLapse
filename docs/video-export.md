@@ -6,6 +6,14 @@ In 2.0, Mode and Export were below import, presets and review controls in the sa
 
 The 2.1 changes affect the offline Studio screen and the shared video writer. They preserve the classic editor and the original application ID. Separate development variants allow independent installs when an earlier GitHub runner's signing key is unavailable.
 
+## Studio controls in 2.6
+
+The mode selector, segmented tabs and processing strip share a context guide. Each Studio action registers its current topic key. The header collects topics from visible parts of the active tab and the action strip. A tap on a field label opens one topic. A long press on a registered button consumes the gesture to prevent starting that action. Guide text and option summaries live in `Guide.kt`, with display labels in `Language.kt`. Existing key strings and preset indices remain stable.
+
+The pre-scan slider writes to the same sky percentage field used by the analyzer. The numeric field, slider, explanation and display line stay together. The line is drawn in the image view's current zoom rectangle, outside bitmap storage. It is limited to the Settings tab in meteor modes before analysis. After analysis, the saved boundary belongs to that analysis. Save the project before running a replacement scan. The detector, native rendering and encoding paths are unchanged.
+
+To add a parameter, wrap it in `field`, add the English and Hong Kong labels and a bilingual explanation, then include its key in `GuideTest`. For an action with multiple states, refresh the key when its displayed label changes. Keep the existing indices when extending presets. Use the emulator export test to check screen 7 before scanning and screen 8 with the guide open.
+
 ## Tripod detection in 2.5
 
 Registration continues to use grayscale stars. The line detector uses the brighter of luminance and a 50/50 luminance-blue mix to improve cool streak visibility. No color enhancement is written into the final photograph. In source coordinates, the detector compares the positive residual against the warped sky with a second residual against the unwarped reference. The latter compares local bright detail relative to a 25-pixel box average, allowing a one-pixel neighborhood around reference details. Taking the minimum before Hough detection suppresses fixed foreground edges introduced by the stellar warp. A real line crossing a static bright object may lose some pixels. The procedure assumes a stable tripod.
@@ -96,6 +104,17 @@ Use a clean test runner with no other device connected. The script creates or re
 3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
+
+## Verified build 69375109
+
+[Actions run 49503971623](https://github.com/remtoec/TimeLapse/actions/runs/49503971623) produced both ARM64 packages. The downloaded checksums, APK signatures, version code 14, target API 37, package IDs, ZIP alignment and 16 KB ELF segment alignment for all three bundled libraries were verified independently. See the [signing limitations](../BUILDING.md#studio-26-installation-compatibility).
+
+| Variant | APK SHA-256 |
+| --- | --- |
+| [Studio](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16859869661) | `775c20caf3d5036715c77caa18435483fba33422100ad16935409acaa50e8911` |
+| [Astro](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16860074579) | `7390b6b3e6974cc58e1ed8c327379a0a2f690d1068466144f0d064c33e8f9180` |
+
+The [Android 15 emulator run](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16862285351) passed in 70.372 seconds. Screens 7 and 8 show the new sky line and context guide at 1080 × 2340. The test dismissed the guide, scanned three synthetic frames, checked the blue streak, made review decisions and exported the merged photo. The four MP4 files were independently read with ffprobe, each H.264 at 360 × 480, 60 frames, 30 fps and 2.000 seconds. The emulator uses a debug x86_64 package. Android 17 hardware encoding, Samsung layout and installation still require a physical phone. Download the artifacts before GitHub retention expires.
 
 ## Verified build 26ec1746
 
