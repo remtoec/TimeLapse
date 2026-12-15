@@ -1,4 +1,8 @@
-# Studio export implementation
+# TimeLapse Astro export implementation
+
+## Unified Android identity in 2.7
+
+All builds use the existing Astro application ID and one launcher. The Kotlin namespace stays `com.dan.timelapse` to preserve the existing classes and JNI symbols. `Studio` is the internal activity name. The test package and emulator file retrieval use the Astro ID. The optimized download, notification and launcher share the same product name. No image processing or export format changed.
 
 ## Problem and scope
 
@@ -68,8 +72,8 @@ The encoder drains output before and after submission, skips configuration buffe
 Use the toolchain in [BUILDING.md](../BUILDING.md). On an ARM64 build host or a cross-compiling workstation run the following from the repository root.
 
 ```sh
-./gradlew :app:assembleStudio :app:testDebugUnitTest :app:lintDebug
-bash scripts/verify-astro.sh studio
+./gradlew :app:assembleAstro :app:testDebugUnitTest :app:lintDebug
+bash scripts/verify-astro.sh
 ```
 
 For a disposable x86_64 emulator, Android API 35, with KVM and Android command-line tools on PATH, the CI job builds a separate ABI. Do not pass the emulator property to a phone build.
@@ -99,15 +103,19 @@ Use a clean test runner with no other device connected. The script creates or re
 
 ## Samsung acceptance test
 
-1. Keep the installed Astro app and install Studio. Select a small folder. Check that the mode picker and export button stay visible while scrolling each tab.
+1. Open TimeLapse Astro. Select a small folder. Check that the mode picker and export button stay visible while scrolling each tab.
 2. Export ten portrait JPEGs with AVC, 1080p and 30 fps. Play the saved file in Samsung Gallery, confirm orientation and inspect the first and last pictures. Try sharing the same file.
 3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 6543a9f0
+
+[GitHub Actions](https://github.com/remtoec/TimeLapse/actions/runs/49505629042) passed the Android 15 export suite and produced one Astro APK artifact. Local checks confirmed one launcher, the Astro package and label, ARM64, API 37 and 16 KB alignment.
+
 ## Verified build 69375109
 
-[Actions run 49503971623](https://github.com/remtoec/TimeLapse/actions/runs/49503971623) produced both ARM64 packages. The downloaded checksums, APK signatures, version code 14, target API 37, package IDs, ZIP alignment and 16 KB ELF segment alignment for all three bundled libraries were verified independently. See the [signing limitations](../BUILDING.md#studio-26-installation-compatibility).
+[Actions run 49503971623](https://github.com/remtoec/TimeLapse/actions/runs/49503971623) produced both ARM64 packages. The downloaded checksums, APK signatures, version code 14, target API 37, package IDs, ZIP alignment and 16 KB ELF segment alignment for all three bundled libraries were verified independently. See the [signing limitations](legacy-builds.md#studio-26-installation-compatibility).
 
 | Variant | APK SHA-256 |
 | --- | --- |
@@ -118,7 +126,7 @@ The [Android 15 emulator run](https://github.com/remtoec/TimeLapse/actions/runs/
 
 ## Verified build 26ec1746
 
-[Actions run 49501343742](https://github.com/remtoec/TimeLapse/actions/runs/49501343742) generated two ARM64 APKs. Both downloads passed checksum, signing, ZIP alignment and 16 KB ELF load segment checks. APK artifacts require GitHub sign-in and expire after 30 days. See [installation compatibility](../BUILDING.md#studio-25-installation-compatibility).
+[Actions run 49501343742](https://github.com/remtoec/TimeLapse/actions/runs/49501343742) generated two ARM64 APKs. Both downloads passed checksum, signing, ZIP alignment and 16 KB ELF load segment checks. APK artifacts require GitHub sign-in and expire after 30 days. See [installation compatibility](legacy-builds.md#studio-25-installation-compatibility).
 
 | Download | SHA-256 of extracted APK |
 | --- | --- |
@@ -129,7 +137,7 @@ The [Android 15 emulator test](https://github.com/remtoec/TimeLapse/actions/runs
 
 ## Verified build b937ac84
 
-[Actions run 49498136074](https://github.com/remtoec/TimeLapse/actions/runs/49498136074) produced two ARM64 packages with the same grouping feature. GitHub requires sign-in. APK artifacts expire after 30 days. See [installation compatibility](../BUILDING.md#studio-24-installation-compatibility). The downloaded APKs matched the checksums below and passed signature verification, 16 KB ZIP alignment and load segment checks on all three libraries. Local debug lint reported 0 errors and 156 warnings.
+[Actions run 49498136074](https://github.com/remtoec/TimeLapse/actions/runs/49498136074) produced two ARM64 packages with the same grouping feature. GitHub requires sign-in. APK artifacts expire after 30 days. See [installation compatibility](legacy-builds.md#studio-24-installation-compatibility). The downloaded APKs matched the checksums below and passed signature verification, 16 KB ZIP alignment and load segment checks on all three libraries. Local debug lint reported 0 errors and 156 warnings.
 
 | Download | SHA-256 of extracted APK |
 | --- | --- |
@@ -142,7 +150,7 @@ The Android test uses six locally generated JPEGs. Two camera views alternate an
 
 ## Verified build 7afc9630
 
-[Actions run 49494722892](https://github.com/remtoec/TimeLapse/actions/runs/49494722892) built both 2.3 ARM64 variants. After download, both extracted APKs matched their checksums and passed signature and 16 KB ZIP and native library alignment checks. The artifacts are retained for 30 days and require GitHub sign-in. [Installation compatibility](../BUILDING.md#studio-23-installation-compatibility) explains how to choose one.
+[Actions run 49494722892](https://github.com/remtoec/TimeLapse/actions/runs/49494722892) built both 2.3 ARM64 variants. After download, both extracted APKs matched their checksums and passed signature and 16 KB ZIP and native library alignment checks. The artifacts are retained for 30 days and require GitHub sign-in. [Installation compatibility](legacy-builds.md#studio-23-installation-compatibility) explains how to choose one.
 
 | Download | SHA-256 of the extracted APK |
 | --- | --- |
@@ -155,7 +163,7 @@ The test bypasses the Android folder picker. Only the Add merge choice goes thro
 
 ## Verified build e4b01396
 
-[Actions run 49459335430](https://github.com/remtoec/TimeLapse/actions/runs/49459335430) passed the build and Android 15 emulator jobs. Sign in to GitHub to download the [Studio ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16842331979) within 30 days and the [emulator evidence](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16841787315) within 14 days. See [installation compatibility](../BUILDING.md#studio-22-installation-compatibility) before updating. The extracted APK matched the checksum file and passed `bash tools/verify-apk.sh` including signature, ZIP alignment and ELF load segments for all three ARM64 libraries.
+[Actions run 49459335430](https://github.com/remtoec/TimeLapse/actions/runs/49459335430) passed the build and Android 15 emulator jobs. Sign in to GitHub to download the [Studio ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16842331979) within 30 days and the [emulator evidence](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16841787315) within 14 days. See [installation compatibility](legacy-builds.md#studio-22-installation-compatibility) before updating. The extracted APK matched the checksum file and passed `bash tools/verify-apk.sh` including signature, ZIP alignment and ELF load segments for all three ARM64 libraries.
 
 SHA-256 of app-studio.apk
 

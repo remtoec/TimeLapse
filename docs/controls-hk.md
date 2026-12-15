@@ -1,4 +1,4 @@
-# Studio 操作速查表
+# TimeLapse Astro 操作速查表
 
 [操作指南](studio-hk.md) · [English](controls.md)
 

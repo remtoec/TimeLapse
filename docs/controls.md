@@ -1,4 +1,4 @@
-# Studio control reference
+# TimeLapse Astro control reference
 
 [Workflow guide](studio.md) · [香港繁體中文](controls-hk.md)
 

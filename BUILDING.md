@@ -1,13 +1,16 @@
-# Build and download TimeLapse
+# TimeLapse Astro
 
-## From a phone
+## Install on a phone
 
-Sign in to GitHub and open [Android APK](https://github.com/remtoec/TimeLapse/actions/workflows/android-build.yml) on the codex/astro-arm64 branch. On a fork, open Actions and enable workflows if prompted. Check Settings → Actions → General if policies block GitHub-owned actions. Use the browser's desktop view if controls are hidden.
+1. Download the **TimeLapse-Astro** artifact from the [Android APK workflow](https://github.com/remtoec/TimeLapse/actions/workflows/android-build.yml?query=branch%3Acodex%2Fastro-arm64). GitHub requires sign-in. Choose a successful build on the development branch. APK artifacts expire after 30 days. Test evidence contains synthetic media and logs only.
+2. Extract the ZIP in My Files. Check the APK SHA-256 against the [verification record](docs/video-export.md#verified-build-6543a9f0). Open **app-astro.apk**. Only allow an installer you trust.
+3. Open **TimeLapse Astro**, select **Frames → Folder**, and grant access to your JPEG folder. All six modes are available in the top menu. The classic editor is on the Frames tab.
 
-1. Choose the latest successful push on codex/astro-arm64. Manual dispatch and optional persistent signing will be available after the workflow reaches master.
-2. Open the successful run and download **TimeLapse-Studio** under Artifacts within 30 days. PR builds use the tested merge commit.
-3. Extract the ZIP in My Files. Compare the APK SHA-256 with the checksum and build log using a trusted checksum tool. Open app-studio.apk. Allow this installer only if you trust the build. Samsung Auto Blocker or device policy may prevent sideloading.
-4. A new ephemeral signing key may prevent updating a previous install. Back up data before considering uninstall. Check the compatibility notes before large exports.
+## Existing installations
+
+The single application ID is `com.dan.timelapse.astro`. An earlier Astro installation can update in place only with a compatible signer and version code. Ordinary hosted CI runs generate temporary development certificates. If Android reports a conflict, keep the installed copy if it contains important projects. Check the signer before uninstalling anything. Uninstalling deletes private project data.
+
+Older Studio and original TimeLapse installations have separate private storage. Astro cannot read their saved projects or take over their file grants. Open the original JPEG folder in Astro to start a new project. An installation does not remove older apps. For historical certificates see the [archive](docs/legacy-builds.md).
 
 ## Cloud terminal
 
@@ -18,13 +21,14 @@ export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
 ./gradlew --no-daemon :app:assembleDebug --stacktrace
 ./gradlew --no-daemon :app:testDebugUnitTest --stacktrace
 scripts/verify-apk.sh
-./gradlew :app:assembleStudio :app:assembleAstro
-bash scripts/verify-astro.sh studio
-bash scripts/verify-astro.sh astro
+./gradlew :app:assembleAstro
+bash scripts/verify-astro.sh
 ./gradlew --no-daemon :app:lintDebug --stacktrace
 ```
 
-Studio is an ARM64 non-debuggable development build. Its APK and checksum are under app/build/outputs/apk/studio. This configuration targets API 37 and compiles against API 36. The Studio and Astro variants use development signing certificates. Never commit a private key. Debug builds go under app/build/outputs/apk/debug. Use the benchmark artifact for a non-debuggable build with native optimization. See [progress](PROGRESS.md) for tests and remaining device checks.
+The optimized ARM64 package and checksum are in `app/build/outputs/apk/astro`. The application targets API 37 and compiles against API 36. Debug, benchmark, release and Astro share one ID. CI tests debug and benchmark internally. Only the Astro APK is distributed. Keep developer builds on a separate test device to avoid signing conflicts.
+
+For local signing, configure the ignored `app/keystore.config` with storePath, storePassword, keyAlias and keyPassword. Keep the file and keystore private. Astro uses that configuration when present and otherwise uses the development key.
 
 ## Optional private update key
 
@@ -32,65 +36,4 @@ Use a dedicated testing certificate. Debug builds are debuggable. Keep productio
 
 Create the GitHub environment android-private, restrict deployments to the protected master branch and require trusted review. Add environment secrets ANDROID_KEYSTORE_BASE64 (single-line Base64 of the keystore), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. Base64 provides no encryption. Keep secrets out of repository files, logs and artifacts. Protect workflow edits before enabling signing.
 
-Manually run master with persistent signing checked. A separate runner downloads the built APK without checking out source, re-signs it and verifies the signature. Download TimeLapse-private-<commit>. Always use the same certificate, package ID and a nondecreasing version code for in-place updates. Switching from an unrelated debug certificate generally requires uninstalling and losing private data. Keep the key recoverable. No release is published.
-
-## Which download should I install?
-
-| Artifact | App ID | Purpose |
-| --- | --- | --- |
-| TimeLapse-Studio | com.dan.timelapse.studio | Recommended independent install for existing Astro users |
-| TimeLapse-Astro | com.dan.timelapse.astro | Alternative if only the original TimeLapse is installed |
-| TimeLapse-debug | com.dan.timelapse | Debuggable, original identity |
-| TimeLapse-benchmark | com.dan.timelapse | Non-debuggable benchmark |
-| Studio-emulator-results | None | Test media and logs only |
-
-Studio and Astro have the same processing features. Installing Studio preserves the earlier Astro app's local project and permissions. Android isolates app data, so select the source folder in Studio again. Keep old app installations if they contain projects you need. CI development keys can change between runs. In-place upgrades require the same app ID and a compatible certificate. The private signing path above is restricted to the original ID. Studio and Astro do not yet have a persistent private release signer.
-
-## Installing alongside the original app
-
-Use the TimeLapse-Astro artifact if an existing installation came from the original author or a build signed with another key. Extract the ZIP completely and open app-astro.apk. The launcher label is **TimeLapse Astro**. Its app ID is `com.dan.timelapse.astro`. It runs independently from `com.dan.timelapse` and requires its own folder grants. There is no need to remove the original app. The two apps use separate project storage. They can both access the same selected originals.
-
-For an in-place update Android requires a compatible signing certificate. Development builds from different CI runs may have different certificates even with the same application ID and version. Keep the original installation if its private data matters. The optional private signing job currently covers the original ID only.
-
-To reproduce, run `./gradlew :app:assembleAstro` then `bash scripts/verify-astro.sh`. The checks include the launcher, distinct startup provider authority, ARM64, signature and 16 KB alignment.
-
-Hosted CI prefers the Google-hosted Maven Central mirror for Central dependencies to reduce shared-runner rate limiting. The build retains Google Maven and Maven Central. Local builds keep the existing repositories. The emulator job uses an isolated x86_64 test configuration. See [export tests](docs/video-export.md).
-
-## Studio 2.6 installation compatibility
-
-The [Studio ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16859869661) and [Astro ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49503971623/artifacts/16860074579) contain the same guide and editing features, version code 14. Both use the development certificate with SHA-256 digest `fa14f094f4ab236cb74c9c0b5a4f722e0c6f720d0f2c59e87380f895825fae38`. It differs from 2.5. Installing over the same 2.5 package fails signature verification.
-
-* With Studio installed and Astro unused, open **app-astro.apk** after extraction. With Astro installed and Studio unused, open **app-studio.apk**.
-* The original TimeLapse app has a separate package ID. Either new package can coexist with it. The new installation needs its own folder access and has separate saved projects.
-* If both packages are installed, preserve them if you need their private projects. A compatible signing key is needed for an in-place upgrade. Removing either package deletes its private project. These development artifacts do not solve signing continuity.
-
-## Studio 2.5 installation compatibility
-
-[Studio 2.5](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16860126885) and [Astro 2.5](https://github.com/remtoec/TimeLapse/actions/runs/49501343742/artifacts/16859549342) contain the same tripod detector, version code 13. Their signer certificate SHA-256 digest is `a8dd5c8e5d1e7b44361591693e34f119ef9b4dc4776728aeb573dd6e7f2ba81f`. The 2.4 Actions build used a different certificate. Android blocks a direct update between those builds.
-
-If only Studio is installed, extract the Astro ZIP and open app-astro.apk. If only Astro or original TimeLapse is installed, use app-studio.apk. Each package needs its own JPEG folder grant. Keep installations containing projects you need. If both Studio and Astro are already occupied, an in-place upgrade needs a compatible signing key. Removing an app deletes its private project.
-
-## Studio 2.4 installation compatibility
-
-Both [Studio 2.4](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859466503) and [Astro 2.4](https://github.com/remtoec/TimeLapse/actions/runs/49498136074/artifacts/16859566560) include composition grouping. They use version code 12. The Actions signing certificate SHA-256 digest is `804fbd916b809913a68edd09b0ac1113c174035c6dadaddb744c33adbf01279d`. It differs from the Studio and Astro 2.3 build below. Those versions cannot be upgraded in place with this certificate.
-
-Use the package that is not already installed. For example, with Studio 2.3 and no Astro installation, extract the Astro ZIP and open app-astro.apk. Each app needs its own folder grant. Keep earlier installations that contain projects you need. Uninstalling loses their internal data. If both are occupied, a compatible retained key is needed to update either installation in place.
-
-## Studio 2.3 installation compatibility
-
-Both ARM64 packages in [run 49494722892](https://github.com/remtoec/TimeLapse/actions/runs/49494722892) include Meteor Finder. The version code is 11. The signer certificate SHA-256 is `6d4478ad5149a29ab30071fe34521245383983fe1f3ec82c4491e25c92fccbf8`. The Studio 2.1 and 2.2 certificates below differ, so this build cannot update those packages in place.
-
-* With only an original TimeLapse or Astro installation, extract and open [app-studio.apk](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857841972).
-* With Studio already installed and the Astro package unused, extract and open [app-astro.apk](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857567449).
-* If both packages contain important projects, keep both installed. Neither package can read the other's internal project data. A compatible retained signing key is required for a normal update. Do not remove an app to resolve a certificate mismatch without a recoverable backup.
-
-## Studio 2.2 installation compatibility
-
-The Studio 2.2 artifact built from e4b01396 uses package `com.dan.timelapse.studio`, version code 10. Original TimeLapse and Astro have other package names. They can remain installed. Grant Studio access to the JPEG folder separately. No automatic project migration takes place.
-
-The verified 2.1 and 2.2 Actions builds have different signer certificate SHA-256 digests. Android will refuse to replace the 2.1 Studio build below with the 2.2 Studio APK. Keep the old install if it contains needed projects or reviews. Uninstalling deletes private data. **Save project** is internal storage and does not protect against uninstall. Future production upgrades require a retained private signing key for that package.
-
-| Commit | Certificate SHA-256 from apksigner |
-| --- | --- |
-| 71be0582 | 7f8cfb83e0c46e0da9e7d5cd37bf3ba86aba6860a4313d774f7072f5eafb8d0a |
-| e4b01396 | b01d68e0c41cf036162bf1f57b3cfb9771368613a79b9f455baf5695e9483768 |
+Once the workflow reaches master, run it manually with persistent signing enabled. The isolated job receives the optimized Astro package as a short-lived signing input and signs it without checking out source. The final download is still **TimeLapse-Astro** containing **app-astro.apk** and its checksum. Keep the same signing certificate and increase version codes for updates. Private signing does not recover an earlier runner’s key. No public release is created.

@@ -1,9 +1,14 @@
 # TimeLapse development record
 
+## 2.7 Unified Astro
+
+* **IMPLEMENTED AND TESTED** — [One Astro package](docs/video-export.md#verified-build-6543a9f0) with six modes. The Android 15 test checks the installed name and package before export. The legacy Studio package is retired.
+* **BLOCKED** — Existing private projects cannot cross package boundaries automatically. Updates from differently signed builds require the original key.
+
 ## 2.6 Studio help and sky preview
 
 * **IMPLEMENTED AND TESTED** — 90 explanations in [English](docs/controls.md) and [Hong Kong Traditional Chinese](docs/controls-hk.md). All nine local JVM tests passed, including coverage of mode and field keys, nonempty English and Chinese text and translated topic titles. Debug lint completed with 0 errors and 152 warnings. The local Studio package and Android test sources built successfully.
-* **IMPLEMENTED AND TESTED** — [Both ARM64 APKs](docs/video-export.md#verified-build-69375109) passed checksum, signing, package and native alignment checks. The [2.6 development certificate](BUILDING.md#studio-26-installation-compatibility) differs from 2.5.
+* **IMPLEMENTED AND TESTED** — [Both ARM64 APKs](docs/video-export.md#verified-build-69375109) passed checksum, signing, package and native alignment checks. The [2.6 development certificate](docs/legacy-builds.md#studio-26-installation-compatibility) differs from 2.5.
 * **IMPLEMENTED AND TESTED** — The Android 15 emulator displayed the [sky preview](docs/screens/sky.png) and [current guide](docs/screens/help.png), dismissed the guide and completed the scan, review and merge. The regression test covered both photo modes and four video outputs. All four MP4 files decoded to the expected 60 frames each.
 * **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Tap the help icon, tap a parameter label, or hold a Studio button. Menus explain modes and merge options. Review dialogs label the score, radius, opacity and classification. The pre-scan line follows the sky fraction in the viewer. Controls for decay, trail length, noise filtering and streak time depend on the selected effect.
 * **PARTIALLY IMPLEMENTED** — The new copy covers Studio. Some technical errors and the separate classic editor still use their original wording. The Android 17 physical phone, larger fonts, TalkBack, manual tracing, the Hong Kong layout and the 445-photo batch still need device checks. Verify that the line follows a zoomed photo, the help opens without starting work, and the sky limit matches the scan. A private, persistent signing configuration is still needed for future in-place updates.
@@ -58,7 +63,7 @@ Studio now uses a stacked portrait workspace and a two-pane landscape workspace,
 | ARM64 build | IMPLEMENTED AND TESTED | Studio v10 targets API 37. Two local JVM tests passed. Debug lint reported 0 errors and 152 warnings. APK signature, checksum and 16 KB alignment checked. |
 | Full HD+ layout and export | IMPLEMENTED AND TESTED | Android 15 emulator at 440 dpi, portrait and landscape. Four H.264 videos and two photos decoded. |
 | Samsung display and controls | IMPLEMENTED BUT DEVICE TESTING REQUIRED | Check One UI display zoom, enlarged fonts, keyboard, cutout, gesture navigation and 3-button navigation on Android 17. |
-| Updating Studio from CI build 71be0582 | BLOCKED | The signing key changed. See [installation compatibility](BUILDING.md#studio-22-installation-compatibility). |
+| Updating Studio from CI build 71be0582 | BLOCKED | The signing key changed. See [installation compatibility](docs/legacy-builds.md#studio-22-installation-compatibility). |
 
 The first portrait check failed on 0240ed48. The screenshot showed a launcher error and code inspection found a horizontal LinearLayout default with vertical sizing. e4b01396 initializes the portrait layout explicitly and lets the emulator settle after changing display density. Use the [test record](docs/video-export.md) to reproduce the checks.
 
