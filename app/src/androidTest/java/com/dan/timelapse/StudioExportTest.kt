@@ -31,6 +31,80 @@ class StudioExportTest {
         return Frame(Uri.fromFile(file),file.name,i*1000L,0,360,480,1)
     }
 
+    // Identical star fields isolate the added line. No precomputed transforms or candidates.
+    private fun night(i:Int):Frame {
+        val b=Bitmap.createBitmap(360,480,Bitmap.Config.ARGB_8888)
+        val canvas=Canvas(b)
+        canvas.drawColor(Color.rgb(12,18,29))
+        val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+        val rng=java.util.Random(532)
+        repeat(180){
+            val v=rng.nextInt(140)+100
+            paint.color=Color.rgb(v,v,v)
+            canvas.drawCircle(rng.nextFloat()*344+8,rng.nextFloat()*340+8,1.35f,paint)
+        }
+        if(i==1){
+            paint.color=Color.rgb(245,221,172)
+            paint.strokeWidth=2.4f
+            canvas.drawLine(62f,110f,298f,190f,paint)
+        }
+        val file=File(context.cacheDir,"night-$i.jpg")
+        file.outputStream().use { assertTrue(b.compress(Bitmap.CompressFormat.JPEG,98,it)) }
+        b.recycle()
+        return Frame(Uri.fromFile(file),file.name,i*1000L,0,360,480,1)
+    }
+
+    private fun waitForJob(studio:Studio){
+        val deadline=SystemClock.elapsedRealtime()+90000
+        var running=true
+        while(running && SystemClock.elapsedRealtime()<deadline){
+            Thread.sleep(150)
+            instrumentation.runOnMainSync { running=studio.busy }
+        }
+        assertFalse("Processing timed out",running)
+    }
+
+    private fun findMeteor(studio:Studio){
+        val source=List(3,::night)
+        instrumentation.runOnMainSync {
+            studio.frames=source
+            studio.show(0)
+            studio.movie.mode.setSelection(OutputMode.FINDER.ordinal)
+        }
+        instrumentation.waitForIdleSync()
+        instrumentation.runOnMainSync {
+            assertEquals("Scan",studio.workspace.preview.text.toString())
+            studio.workspace.preview.performClick()
+        }
+        waitForJob(studio)
+        screen(studio,5)
+        instrumentation.runOnMainSync {
+            val sky=checkNotNull(studio.review.sky){ studio.status.text.toString() }
+            assertEquals(setOf(1),sky.candidates.map { it.frame }.toSet())
+            assertSame(source[1],studio.current)
+            assertEquals(0,studio.finder.accepted)
+            studio.finder.decide(false)
+            assertEquals(0,studio.finder.accepted)
+            studio.finder.decide(true)
+            assertEquals(1,studio.finder.accepted)
+            val saved=Sky.restore(sky.json(),source)
+            assertTrue(saved.candidates.any { it.accepted && it.reviewed })
+            assertTrue(source.none { it.excluded })
+            studio.workspace.export.performClick()
+        }
+        instrumentation.waitForIdleSync()
+        val ui=instrumentation.uiAutomation
+        val choice=checkNotNull((1..50).firstNotNullOfOrNull {
+            Thread.sleep(100)
+            ui.rootInActiveWindow?.findAccessibilityNodeInfosByText("Meteor Composite · Add")?.firstOrNull()
+        }){ "Merge options did not open" }
+        var clickable:android.view.accessibility.AccessibilityNodeInfo=choice
+        while(!clickable.isClickable)clickable=checkNotNull(clickable.parent)
+        assertTrue(clickable.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+        Thread.sleep(500)
+        instrumentation.waitForIdleSync()
+    }
+
     private fun screen(studio:Studio,id:Int,wide:Boolean=false){
         val ui=instrumentation.uiAutomation
         assertTrue(ui.setRotation(if(wide)android.app.UiAutomation.ROTATION_FREEZE_90 else android.app.UiAutomation.ROTATION_FREEZE_0))
@@ -60,8 +134,9 @@ class StudioExportTest {
             try {
                 instrumentation.waitForIdleSync()
                 if(j==0)screen(studio,3)
-                instrumentation.runOnMainSync {
-                    assertEquals(5,studio.movie.mode.count)
+                if(mode==OutputMode.COMPOSITE)findMeteor(studio)
+                else instrumentation.runOnMainSync {
+                    assertEquals(6,studio.movie.mode.count)
                     assertEquals(OutputMode.TIMELAPSE.ordinal,studio.movie.mode.selectedItemPosition)
                     studio.frames=frames
                     studio.show(15)
@@ -90,13 +165,7 @@ class StudioExportTest {
                     assertEquals(studio.local(if(mode.video)"Export MP4" else "Export photo"),studio.workspace.export.text.toString())
                     studio.workspace.export.performClick()
                 }
-                val deadline=SystemClock.elapsedRealtime()+90000
-                var running=true
-                while(running && SystemClock.elapsedRealtime()<deadline){
-                    Thread.sleep(150)
-                    instrumentation.runOnMainSync { running=studio.busy }
-                }
-                assertFalse("Export timed out",running)
+                waitForJob(studio)
                 val result=checkNotNull(studio.output){ "$mode failed: ${studio.status.text}" }
                 try {
                     if(mode.video){
@@ -118,6 +187,13 @@ class StudioExportTest {
                     }else{
                         val photo=context.contentResolver.openInputStream(result.uri)!!.use { BitmapFactory.decodeStream(it) }!!
                         assertEquals(480,photo.height)
+                        if(mode==OutputMode.COMPOSITE){
+                            val bright=(90..270).count { x->
+                                val y=110+(x-62)*80/236
+                                (y-2..y+2).any { Color.red(photo.getPixel(x,it))>100 }
+                            }
+                            assertTrue("Merged streak missing: $bright",bright>120)
+                        }
                         photo.recycle()
                     }
                 }finally{ context.contentResolver.delete(result.uri,null,null) }

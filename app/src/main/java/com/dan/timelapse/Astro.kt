@@ -11,7 +11,7 @@ object Astro {
     external fun blend(output:Bitmap,ref:Bitmap,src:Bitmap,values:DoubleArray,mode:Int)
 }
 data class Streak(val frame:Int,val line:DoubleArray,val score:Double,
-                  var label:String="Uncertain",var accepted:Boolean=false,var opacity:Double=1.0,var radius:Double=6.0)
+                  var label:String="Uncertain",var accepted:Boolean=false,var opacity:Double=1.0,var radius:Double=6.0,var reviewed:Boolean=accepted)
 class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
     var reference=0
     var width=0
@@ -43,6 +43,27 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
                 val b=reader.bitmap(frames[i],edge)
                 try { Astro.measure(b,null,horizon,threshold)[0] }finally { b.recycle() }
             }
+        }
+        // A bright streak can inflate the quality score. Compare in both directions
+        // before fixing the automatic background so that streak can be reviewed.
+        if(choice==0 && n>1){
+            val original=reader.bitmap(ref,edge)
+            try {
+                val neighbors=frames.indices.filter { it!=reference }.sortedBy { abs(it-reference) }
+                for(i in neighbors.take(4)){
+                    progress(n,total)
+                    val alt=reader.bitmap(frames[i],edge)
+                    try {
+                        val forward=Astro.measure(original,alt,horizon,threshold)
+                        if(forward.size<15)continue
+                        if(forward.size==15)break
+                        if(Astro.measure(alt,original,horizon,threshold).size==15){
+                            reference=i
+                            break
+                        }
+                    }finally { alt.recycle() }
+                }
+            }finally { original.recycle() }
         }
         val base=reader.bitmap(ref,edge)
         width=base.width
@@ -128,7 +149,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
         .put("boundary",JSONArray(boundary.map { JSONArray(listOf(it.x,it.y)) }))
         .put("frames",JSONArray(frames.map { it.uri.toString() }))
         .put("matches",JSONObject().apply { measurements.forEach { (i,m)->put(i.toString(),JSONArray(m.toList())) } })
-        .put("candidates",JSONArray(candidates.map { c-> JSONArray(listOf(c.frame,JSONArray(c.line.toList()),c.score,c.label,c.accepted,c.opacity,c.radius)) }))
+        .put("candidates",JSONArray(candidates.map { c-> JSONArray(listOf(c.frame,JSONArray(c.line.toList()),c.score,c.label,c.accepted,c.opacity,c.radius,c.reviewed)) }))
     companion object {
         fun restore(a:JSONObject,frames:List<Frame>):Sky{
             val lookup=frames.associateBy { it.uri.toString() }
@@ -142,7 +163,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
             val c=a.getJSONArray("candidates")
             repeat(c.length()){
                 val v=c.getJSONArray(it)
-                sky.candidates.add(Streak(v.getInt(0),numbers(v.getJSONArray(1)),v.getDouble(2),v.getString(3),v.getBoolean(4),v.getDouble(5),v.getDouble(6)))
+                sky.candidates.add(Streak(v.getInt(0),numbers(v.getJSONArray(1)),v.getDouble(2),v.getString(3),v.getBoolean(4),v.getDouble(5),v.getDouble(6),v.optBoolean(7,v.getBoolean(4))))
             }
             return sky
         }

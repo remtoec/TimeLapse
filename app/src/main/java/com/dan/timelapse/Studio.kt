@@ -14,6 +14,7 @@ class Studio:Activity() {
     lateinit var layout:StudioLayout
     lateinit var inclusion:Button
     val movie by lazy { MovieControls(this) }
+    val finder by lazy { MeteorFinder(this) }
     val review by lazy { Review(this) }
     val workspace by lazy { Workspace(this) }
     var output:SavedMedia?=null
@@ -182,6 +183,7 @@ class Studio:Activity() {
             if(review.selected?.frame!=it.frames.indexOf(f))review.selected=null
             if(review.selected==null)review.details.text=it.describe(it.frames.indexOf(f))+" • ${it.candidates.size} candidates"
         }
+        if(finder.enabled)finder.describe(review.selected)
         seek.max=frames.lastIndex;seek.progress=index
         layout.update()
         info.text="${f.name}    ·    ${f.width} × ${f.height}"
@@ -190,6 +192,7 @@ class Studio:Activity() {
             if(f.excluded)Ink.mint else Ink.rose)
         if(selectionChanged){
             selectionChanged=false
+            finder.rebuild()
             workspace.sequenceChanged()
             val selected=active
             val times=selected.map { it.time }.filter { it>0 }.sorted()

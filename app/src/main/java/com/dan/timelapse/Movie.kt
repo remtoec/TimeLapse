@@ -55,7 +55,7 @@ class MovieControls(val s:Studio){
         val bitrate=field("Mbps",rate)
         val ending=field("Hold (s)",hold)
         val stride=field("Frame stride",skip)
-        group({it!=OutputMode.COMPOSITE}){ row(bitrate,ending,stride) }
+        group({it!=OutputMode.COMPOSITE && it!=OutputMode.FINDER}){ row(bitrate,ending,stride) }
         trackView(bitrate){it.video}
         trackView(ending){it==OutputMode.TRAIL_VIDEO || it==OutputMode.METEORS}
         trackView(stride){it!=OutputMode.METEORS && it!=OutputMode.COMPOSITE}

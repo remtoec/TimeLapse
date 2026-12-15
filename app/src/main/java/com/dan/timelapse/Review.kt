@@ -22,34 +22,37 @@ class Review(val s:Studio){
     val redo=mutableListOf<List<Streak>>()
     fun reset(value:Sky?){
         sky=value;selected=null;undo.clear();redo.clear()
+        s.finder.rebuild()
         details.text=value?.let { "Reference ${it.ref.name} • ${it.candidates.size} candidates" } ?: ""
     }
     fun controls()=with(s){
+        finder.controls()
         val refField=field("Reference",reference)
         val noiseField=field("Threshold",noise)
         movie.group({ it!=OutputMode.TIMELAPSE }){ row(refField,field("Sky %",horizon),noiseField) }
         movie.trackView(refField){it.sky}
         movie.trackView(noiseField){it.sky}
-        val analyzeStart=panel.childCount
-        row(button("Analyze"){
-            val session=Sky(active,horizon.value(75,5,100)/100.0,if(profile.selectedItemPosition==3)4096 else 2048)
-            val choice=reference.selectedItemPosition
-            val frame=current
-            val threshold=noise.value(3,1,10).toDouble()
-            work(true){
-                session.analyze(reader,choice,frame,threshold,::progress)
-                runOnUiThread { reset(session);show(frames.indexOf(session.ref)) }
-            }
-        },button("Review"){ gallery() },button("Trace"){ trace() })
+        movie.group({ it.sky && it!=OutputMode.FINDER }){
+            row(button("Analyze"){ analyze(false) },button("Review"){ gallery() },button("Trace"){ trace() })
+        }
+        movie.group({ it==OutputMode.FINDER && sky!=null }){
+            row(button("Trace"){ trace() },button("Class / width"){ adjust() },button("Metadata"){ metadata() })
+        }
         panel.addView(details)
+        val analyzeStart=panel.childCount
+        movie.trackView(details){it.sky && (it!=OutputMode.FINDER || sky!=null)}
         row(button("Horizon"){ boundary() },button("Aligned"){ alignment() },button("Original"){ selected=null;show(index) })
         row(button("Manual alignment • match 4 stars"){ matchManually() })
+        movie.track(analyzeStart){ it.sky && (it!=OutputMode.FINDER || sky!=null) }
+        val normalStart=panel.childCount
         row(button("Crop"){ crop(false) },button("Bright crop"){ crop(true) },button("Metadata"){ metadata() })
-        row(button("Accept"){ edit { accepted=true } },button("Reject"){ edit { accepted=false } },
+        row(button("Accept"){ edit { accepted=true;reviewed=true } },button("Reject"){ edit { accepted=false;reviewed=true } },
             button("Class / width"){ adjust() })
+        movie.track(normalStart){ it.sky && it!=OutputMode.FINDER }
+        val historyStart=panel.childCount
         row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) },
             button("Bulk ≥"){ bulk() })
-        movie.track(analyzeStart){ it.sky }
+        movie.track(historyStart){ it.sky && (it!=OutputMode.FINDER || sky!=null) }
         movie.group({ it==OutputMode.COMPOSITE }){
             row(stack)
             row(button("Save background"){ render(true,true) })
@@ -57,10 +60,23 @@ class Review(val s:Studio){
         val brightness=field("Gain %",gain)
         val method=field("Blend",blend)
         val type=field("Format",format)
-        movie.group({ it.sky || it==OutputMode.TRAILS }){ row(brightness,method,type) }
+        movie.group({ (it.sky && it!=OutputMode.FINDER) || it==OutputMode.TRAILS }){ row(brightness,method,type) }
         movie.trackView(brightness){it.sky}
         movie.trackView(method){it==OutputMode.COMPOSITE}
         movie.trackView(type){!it.video}
+    }
+    fun analyze(finding:Boolean)=with(s){
+        val session=Sky(active,horizon.value(75,5,100)/100.0,if(profile.selectedItemPosition==3)4096 else 2048)
+        val choice=reference.selectedItemPosition
+        val frame=current
+        val threshold=noise.value(3,1,10).toDouble()
+        work(true,if(finding)"Scan complete" else "Done"){
+            session.analyze(reader,choice,frame,threshold,::progress)
+            runOnUiThread {
+                reset(session)
+                if(finding)finder.ready() else show(frames.indexOf(session.ref))
+            }
+        }
     }
     fun render(export:Boolean,clean:Boolean=false)=with(s){
         val session=sky ?: return@with message("Analyze first")
@@ -87,11 +103,11 @@ class Review(val s:Studio){
         val all=sky!!.candidates
         to.add(all.map { it.copy() })
         all.clear();all.addAll(from.removeAt(from.lastIndex))
-        selected=null;s.show(s.index);gallery()
+        selected=null;s.finder.rebuild();s.show(s.index);gallery()
     }
     fun edit(change:Streak.()->Unit){
         val c=selected ?: return gallery()
-        snapshot();c.change();select(c)
+        snapshot();c.change();s.finder.rebuild();select(c)
     }
     fun select(c:Streak){
         selected=c
@@ -219,6 +235,7 @@ class Review(val s:Studio){
                                             val values=FloatArray(9)
                                             transform.getValues(values)
                                             session.measurements[i]=doubleArrayOf(0.0,0.0,4.0,0.0,0.0,0.0)+DoubleArray(9){ values[it].toDouble() }
+                                            finder.rebuild()
                                             alignment()
                                         }.setNegativeButton("Cancel",null).show()
                                 }
@@ -232,6 +249,7 @@ class Review(val s:Studio){
         collect(false)
     }
     fun gallery(){
+        if(s.finder.enabled)return s.finder.photos()
         val session=sky ?: return s.message("Analyze first")
         if(session.candidates.isEmpty())return s.message("No candidates • trace on a registered frame")
         val list=session.candidates.map { c ->
@@ -246,7 +264,8 @@ class Review(val s:Studio){
         val t=s.number("Minimum %",90)
         AlertDialog.Builder(s).setTitle("Accept possible meteors").setView(t).setPositiveButton("Apply"){_,_->
             snapshot()
-            sky!!.candidates.filter { it.label=="Possible meteor" && it.score*100>=t.value(90,0,100) }.forEach { it.accepted=true }
+            sky!!.candidates.filter { !it.reviewed && it.label=="Possible meteor" && it.score*100>=t.value(90,0,100) }.forEach { it.accepted=true;it.reviewed=true }
+            s.finder.rebuild()
             gallery()
         }.show()
     }
@@ -283,7 +302,7 @@ class Review(val s:Studio){
                         if(kotlin.math.hypot(x-u,y-v)>2){
                             snapshot()
                             val c=Streak(i,doubleArrayOf(x,y,u,v),1.0,"Manual",true)
-                            session.candidates.add(c);select(c)
+                            session.candidates.add(c);s.finder.rebuild();select(c)
                         }
                     }
                     true

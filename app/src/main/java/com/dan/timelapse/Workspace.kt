@@ -13,7 +13,7 @@ import android.widget.*
 enum class OutputMode(val title:String, val video:Boolean, val sky:Boolean=false) {
     TRAILS("Star Trails",false), TRAIL_VIDEO("Star Trails Video",true),
     METEORS("Meteor Animation",true,true), TIMELAPSE("Timelapse",true),
-    COMPOSITE("Meteor Composite",false,true)
+    COMPOSITE("Meteor Composite",false,true), FINDER("Meteor Finder",false,true)
 }
 
 class Workspace(private val s:Studio) {
@@ -24,7 +24,7 @@ class Workspace(private val s:Studio) {
     private val progress=LinearLayout(s)
     val sequenceTools=mutableListOf<View>()
     private val sections=mutableListOf<LinearLayout>()
-    private val preview=s.button("Preview"){ start(true) }
+    val preview=s.button("Preview"){ start(true) }
     val export=s.button("Export MP4"){ start(false) }
     private val mode get()=OutputMode.entries[s.movie.mode.selectedItemPosition]
     private val estimate=s.label().apply { gravity=Gravity.CENTER;setTextColor(Ink.muted) }
@@ -59,7 +59,7 @@ class Workspace(private val s:Studio) {
         refresh()
     }
 
-    private fun refresh(){
+    fun refresh(){
         val m=mode
         val movie=s.movie
         val fps=movie.fps.selectedItem.toString().toIntOrNull() ?: 30
@@ -68,9 +68,11 @@ class Workspace(private val s:Studio) {
         val selection="$retained "+s.local("selected")
         estimate.text=when {
             s.frames.isEmpty()->s.local("Import JPEGs to begin")
+            m==OutputMode.FINDER->"$selection   ·   ${s.finder.accepted} "+s.local("kept streaks")
             !m.video->"$selection   ·   ${s.review.format.selectedItem}   ·   "+s.local("Full resolution")
             else->"$selection   ·   $fps fps   ·   %.2f s".format(frames.toDouble()/fps)
         }
+        export.alpha=if(m==OutputMode.FINDER && s.finder.accepted==0).55f else 1f
         preview.alpha=if(retained==0).55f else 1f
     }
 
@@ -156,7 +158,13 @@ class Workspace(private val s:Studio) {
 
     fun updateMode(open:Boolean=true){
         val m=mode
-        export.text=s.local(if(m.video)"Export MP4" else "Export photo")
+        val finding=m==OutputMode.FINDER
+        preview.text=s.local(if(finding)"Scan" else "Preview")
+        export.text=s.local(if(finding)"Choose merge" else if(m.video)"Export MP4" else "Export photo")
+        s.decorate(preview,if(finding)R.drawable.studio_star else R.drawable.studio_play)
+        s.decorate(export,if(finding)R.drawable.studio_right else R.drawable.studio_save,Ink.dark,Ink.mint)
+        export.typeface=Typeface.DEFAULT_BOLD
+        if(finding)s.finder.describe(s.review.selected)
         s.movie.updateGroups(m)
         refresh()
         if(open)select(1)
@@ -175,6 +183,7 @@ class Workspace(private val s:Studio) {
 
     private fun start(preview:Boolean) {
         if(s.active.isEmpty()){ select(0);s.message(s.local("Select JPEGs first"));return }
+        if(mode==OutputMode.FINDER){ if(preview)s.finder.scan() else s.finder.merge();return }
         if(mode.sky && s.review.sky==null){
             select(1);s.message(s.local("Analyze first"));return
         }

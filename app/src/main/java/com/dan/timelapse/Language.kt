@@ -3,6 +3,18 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Meteor Finder" to "流星篩選","Scan" to "掃描","Choose merge" to "選擇合成方式","Scan complete" to "掃描完成",
+    "Scan the sky, review streaks, then choose a merge." to "先掃描天空，再檢閱光跡及選擇合成方式。",
+    "candidate photos" to "張疑似流星相片","streaks" to "條光跡","kept streaks" to "條已保留光跡",
+    "Background" to "背景","unaligned" to "張未對齊","Photo list" to "候選相片","Unaligned" to "未對齊",
+    "‹ Streak" to "‹ 上一條","Streak ›" to "下一條 ›","Keep" to "保留","Skip" to "略過","Full frame" to "完整相片",
+    "Kept" to "已保留","Skipped" to "已略過","Unreviewed" to "待檢閱","Line score" to "光跡評分",
+    "Possible meteor" to "疑似流星","Persistent • satellite / train?" to "持續光跡（衛星或流星餘跡）","Manual" to "手動描繪",
+    "Select at least two JPEGs" to "請選擇最少兩張 JPEG 相片","Replace analysis and review decisions?" to "取代分析結果和檢閱記錄？",
+    "Scan first" to "請先掃描","No hits. Inspect frames or trace manually." to "未發現光跡，請檢查相片或手動描繪。",
+    "Candidate photos by line score" to "候選相片（按類別及光跡評分排序）","Restore the background or rescan" to "請還原背景相片或重新掃描",
+    "Keep a streak first" to "請先保留最少一條光跡","kept · choose merge" to "條已保留光跡 · 選擇合成方式",
+    "Ready to preview or export" to "可以預覽或匯出","Undo review" to "復原檢閱","Redo review" to "重做檢閱",
     "Expand preview" to "放大預覽","Restore controls" to "顯示控制項","Choose a sequence" to "選擇相片開始製作",
     "Previous frame" to "上一張","Next frame" to "下一張","Sequence order" to "相片排序","Range" to "範圍",
     "Project" to "專案","Saved recipes" to "已儲存的預設","Performance" to "效能","Restore" to "還原","Exclude" to "剔除",

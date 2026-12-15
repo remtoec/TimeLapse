@@ -39,7 +39,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w -r com.dan.timelapse.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/test.log
 adb logcat -d -s AndroidRuntime:E TestRunner:E >evidence/errors.log
-for i in 0 1 2 3 4; do adb exec-out run-as com.dan.timelapse cat "files/screen-$i.png" >"evidence/screen-$i.png" || true; done
+for i in 0 1 2 3 4 5; do adb exec-out run-as com.dan.timelapse cat "files/screen-$i.png" >"evidence/screen-$i.png" || true; done
 grep -q 'OK (1 test)' evidence/test.log
 for i in 0 1 2 3; do
     adb exec-out run-as com.dan.timelapse cat "files/movie-$i.mp4" > "evidence/movie-$i.mp4"
