@@ -4,7 +4,7 @@
 
 Sign in to GitHub and open [Android APK](https://github.com/remtoec/TimeLapse/actions/workflows/android-build.yml) on the codex/astro-arm64 branch. On a fork, open Actions and enable workflows if prompted. Check Settings → Actions → General if policies block GitHub-owned actions. Use the browser's desktop view if controls are hidden.
 
-1. Select Run workflow on master. Leave persistent signing unchecked for a normal debug APK. Pushes to master and pull requests also build automatically.
+1. Choose the latest successful push on codex/astro-arm64. Manual dispatch and optional persistent signing will be available after the workflow reaches master.
 2. Open the successful run and download TimeLapse-debug-<commit> under Artifacts within 30 days. PR builds use the tested merge commit.
 3. Extract the ZIP in My Files. Compare the APK SHA-256 with the checksum and build log using a trusted checksum tool. Open app-debug.apk. Allow this installer only if you trust the build. Samsung Auto Blocker or device policy may prevent sideloading.
 4. A new ephemeral signing key may prevent updating a previous install. Back up data before considering uninstall. Check the compatibility notes before large exports.

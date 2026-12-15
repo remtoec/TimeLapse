@@ -3,6 +3,8 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Crop" to "局部檢視","Bright crop" to "增亮檢視","Metadata" to "匯出資料","Save background" to "儲存背景",
+    "Reference background" to "參考背景","Denoise sky" to "天空降噪","Denoise sky + ground" to "天空及前景降噪",
     "Folder" to "選擇資料夾","JPEG +" to "選擇相片","Classic editor" to "傳統編輯器",
     "Filename" to "檔案名稱","Modified" to "修改時間","Sort" to "排序","Reverse" to "倒序",
     "Exclude ±" to "剔除／還原","Mark start" to "標記起點","Exclude range" to "剔除範圍","Restore range" to "還原範圍",

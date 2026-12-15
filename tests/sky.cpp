@@ -35,5 +35,10 @@ int main(){
     trail(dst,base,base,.7,.5,4,1,0);
     assert(dst.at<Vec4b>(120,100)[0]==100);
     assert(norm(dst.rowRange(210,300),base.rowRange(210,300))==0);
+    Mat counts=Mat::zeros(base.size(),CV_8U);
+    dst=base.clone();
+    Mat sample(base.size(),base.type(),Scalar(26,26,26,255));
+    denoise(dst,base,sample,counts,Mat::eye(3,3,CV_64F),.7,false);
+    assert(dst.at<Vec4b>(1,1)[0]==23 && dst.at<Vec4b>(290,1)[0]==20);
     assert(alignStars({},b,ref.size()).H.empty());
 }

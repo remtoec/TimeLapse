@@ -31,7 +31,7 @@ for lib in "$tmp"/*.so; do
     done <"$tmp/needed"
 done
 readelf --dyn-syms -W "$tmp/libtimelapse.so" >"$tmp/symbols"
-for method in measure blend trail; do grep "Java_com_dan_timelapse_Astro_${method}$" "$tmp/symbols"; done
+for method in measure blend trail stack; do grep "Java_com_dan_timelapse_Astro_${method}$" "$tmp/symbols"; done
 for method in Lightest Darkest; do
     grep "Java_com_dan_timelapse_images_ImageTools_00024Companion_merge${method}PixelsNative$" "$tmp/symbols"
 done

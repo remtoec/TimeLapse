@@ -1,5 +1,9 @@
 # TimeLapse
 
+[Offline astrophotography studio and test results](PROGRESS.md) • [Build and APK downloads](BUILDING.md)
+
+The original controls below are available under **Classic editor**.
+
 Create timelapse videos from another video or a series of photos (the photos will be sorted alphabetically).
 
 * [Main screen](#main-screen)

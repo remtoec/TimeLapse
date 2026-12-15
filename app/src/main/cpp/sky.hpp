@@ -244,3 +244,38 @@ inline void trail(Mat& acc,const Mat& base,const Mat& frame,double horizon,
     });
 }
 }
+
+namespace sky {
+// A bounded running average. Reject large departures from the reference and
+// use a one-byte sample count per pixel so a gap does not darken sky edges.
+inline void denoise(Mat& out,const Mat& base,const Mat& src,Mat& counts,
+                    const Mat& H,double horizon,bool ground){
+    Mat inverse=H.inv();
+    int limit=int(out.rows*horizon);
+    for(int y=0;y<out.rows;y+=128){
+        int height=min(128,out.rows-y);
+        Mat tile;
+        if(y<limit){
+            Mat T=(Mat_<double>(3,3)<<1,0,0,0,1,y,0,0,1);
+            warpPerspective(src,tile,inverse*T,Size(out.cols,height),INTER_LINEAR|WARP_INVERSE_MAP);
+        }
+        for(int j=0;j<height;j++){
+            bool sky=y+j<limit;
+            if(!sky && !ground)continue;
+            auto b=base.ptr<Vec4b>(y+j);
+            auto dst=out.ptr<Vec4b>(y+j);
+            auto f=sky?tile.ptr<Vec4b>(j):src.ptr<Vec4b>(y+j);
+            auto n=counts.ptr<uchar>(y+j);
+            for(int x=0;x<out.cols;x++){
+                if(f[x][3]<255)continue;
+                int delta=0;
+                for(int c=0;c<3;c++)delta=max(delta,abs(f[x][c]-b[x][c]));
+                if(delta>18)continue;
+                int weight=n[x]+1;
+                for(int c=0;c<3;c++)dst[x][c]=(dst[x][c]*weight+f[x][c]+(weight+1)/2)/(weight+1);
+                n[x]++;
+            }
+        }
+    }
+}
+}

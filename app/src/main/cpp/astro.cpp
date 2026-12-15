@@ -65,3 +65,17 @@ Java_com_dan_timelapse_Astro_trail(JNIEnv* e,jobject,jobject output,jobject refe
         trail(dst.mat,ref.mat,src.mat,horizon,decay,threshold,opacity,kind);
     }catch(const exception& ex){fail(e,ex.what());}
 }
+extern "C" JNIEXPORT void JNICALL
+Java_com_dan_timelapse_Astro_stack(JNIEnv* e,jobject,jobject output,jobject reference,jobject input,
+    jobject weights,jdoubleArray matrix,jdouble horizon,jboolean ground){
+    try{
+        Pixels dst(e,output),ref(e,reference),src(e,input);
+        if(src.mat.size()!=dst.mat.size() || dst.mat.size()!=ref.mat.size())throw runtime_error("Mismatched JPEG");
+        double v[9];
+        e->GetDoubleArrayRegion(matrix,0,9,v);
+        auto counts=static_cast<uchar*>(e->GetDirectBufferAddress(weights));
+        if(!counts || e->GetDirectBufferCapacity(weights)<jlong(dst.mat.total()))throw runtime_error("Invalid count buffer");
+        Mat n(dst.mat.size(),CV_8U,counts);
+        denoise(dst.mat,ref.mat,src.mat,n,Mat(3,3,CV_64F,v),horizon,ground);
+    }catch(const exception& ex){fail(e,ex.what());}
+}

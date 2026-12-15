@@ -35,7 +35,7 @@ class SequenceReader(private val resolver:ContentResolver) {
         val items = linkedMapOf<Uri,Pair<String,Long>>()
         val columns = arrayOf("document_id","_display_name","last_modified")
         for(uri in uris.distinct()){
-            runCatching { resolver.takePersistableUriPermission(uri,1) }
+            runCatching { resolver.takePersistableUriPermission(uri,android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             if(tree) {
                 val children = Docs.buildChildDocumentsUriUsingTree(uri,Docs.getTreeDocumentId(uri))
                 resolver.query(children,columns,null,null,null)?.use { c ->

@@ -15,6 +15,7 @@ class Review(val s:Studio){
     val noise=s.number("Threshold",3)
     val gain=s.number("Gain %",100)
     val blend=s.choices("Add","Screen","Residual on black")
+    val stack=s.choices("Reference background","Denoise sky","Denoise sky + ground")
     val format=s.choices("JPEG","PNG")
     val details=s.label()
     val undo=mutableListOf<List<Streak>>()
@@ -37,24 +38,28 @@ class Review(val s:Studio){
         },button("Review"){ gallery() },button("Trace"){ trace() })
         panel.addView(details)
         row(button("Horizon"){ boundary() },button("Aligned"){ alignment() },button("Original"){ selected=null;show(index) })
+        row(button("Manual alignment • match 4 stars"){ matchManually() })
+        row(button("Crop"){ crop(false) },button("Bright crop"){ crop(true) },button("Metadata"){ metadata() })
         row(button("Accept"){ edit { accepted=true } },button("Reject"){ edit { accepted=false } },
             button("Class / width"){ adjust() })
         row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) },
             button("Bulk ≥"){ bulk() })
         panel.addView(label().apply { text="Gain %   /   Blend   /   Photo type" })
+        row(stack,button("Save background"){ render(true,true) })
         row(gain,blend,format)
         row(button("Preview"){ render(false) },button("Export photo"){ render(true) })
     }
-    fun render(export:Boolean)=with(s){
+    fun render(export:Boolean,clean:Boolean=false)=with(s){
         val session=sky ?: return@with message("Analyze first")
-        val mode=blend.selectedItemPosition
+        val mode=if(clean)0 else blend.selectedItemPosition
+        val background=stack.selectedItemPosition
         val png=format.selectedItemPosition==1
         val brightness=gain.value(100,0,500)/100.0
         val input=active
         selected=null
         work(export){
             if(export)check(filesDir.usableSpace>session.ref.width.toLong()*session.ref.height*5)
-            val result=session.photo(reader,input,if(export)Int.MAX_VALUE else 2048,brightness,mode,::progress)
+            val result=session.photo(reader,input,if(export)Int.MAX_VALUE else 2048,brightness,mode,background,clean,::progress)
             if(export)try { publisher.photo(result,png) }finally { result.recycle() }
             else runOnUiThread { image.setBitmap(result);info.text="Meteor Composite • ${session.ref.name}" }
         }
@@ -127,6 +132,91 @@ class Review(val s:Studio){
             src.recycle();ref.recycle()
             runOnUiThread { image.setBitmap(dst);info.text="50% aligned overlay • "+session.describe(i) }
         }
+    }
+    fun crop(boost:Boolean)=with(s){
+        val session=sky ?: return@with message("Analyze first")
+        val c=selected ?: return@with gallery()
+        work {
+            val b=reader.bitmap(session.frames[c.frame],session.edge)
+            try {
+                val v=c.line.map { (it*b.width/session.width).toInt() }
+                val r=Rect(minOf(v[0],v[2])-36,minOf(v[1],v[3])-36,maxOf(v[0],v[2])+36,maxOf(v[1],v[3])+36)
+                check(r.intersect(0,0,b.width,b.height))
+                val detail=Bitmap.createBitmap(r.width(),r.height(),Bitmap.Config.ARGB_8888)
+                val paint=Paint()
+                if(boost)paint.colorFilter=ColorMatrixColorFilter(ColorMatrix().apply { setScale(3f,3f,3f,1f) })
+                Canvas(detail).drawBitmap(b,-r.left.toFloat(),-r.top.toFloat(),paint)
+                runOnUiThread { image.setBitmap(detail) }
+            }finally { b.recycle() }
+        }
+    }
+    fun metadata()=with(s){
+        val session=sky ?: return@with message("Analyze first")
+        val settings=org.json.JSONObject().put("type","Meteor Composite").put("gainPercent",gain.value(100,0,500))
+            .put("background",stack.selectedItem.toString()).put("blend",blend.selectedItem.toString())
+        work {
+            val data=session.json()
+            data.put("frames",org.json.JSONArray(session.frames.map { it.name }))
+            data.put("excluded",org.json.JSONArray(session.frames.map { it.excluded }))
+            data.put("settings",settings)
+            publisher.publish("json"){
+                java.io.FileOutputStream(it.fileDescriptor).use { out ->out.write(data.toString().toByteArray()) }
+            }
+        }
+    }
+    fun matchManually()=with(s){
+        val session=sky ?: return@with message("Analyze first")
+        val i=session.frames.indexOf(current)
+        if(i<0 || i==session.reference)return@with message("Choose a non-reference image")
+        val source=FloatArray(8)
+        val target=FloatArray(8)
+        fun collect(ref:Boolean){
+            val f=if(ref)session.ref else session.frames[i]
+            work {
+                val b=reader.bitmap(f,session.edge)
+                runOnUiThread {
+                    val points=if(ref)target else source
+                    var n=0
+                    val title=if(ref)"Reference • same order" else "Source • widely spaced stars"
+                    image.setBitmap(b)
+                    info.text="$title • tap star 1 of 4"
+                    image.setOnTouchListener { _,event ->
+                        val r=image.viewRect
+                        if(event.action==MotionEvent.ACTION_UP && r.contains(event.x,event.y)){
+                            points[n++]=(event.x-r.left)*session.width/r.width()
+                            points[n++]=(event.y-r.top)*session.width/r.width()
+                            if(n<8)info.text="$title • tap star ${n/2+1} of 4"
+                            else {
+                                image.setOnTouchListener(null)
+                                if(!ref)collect(true)
+                                else {
+                                    val transform=Matrix()
+                                    val corners=floatArrayOf(0f,0f,b.width.toFloat(),0f,b.width.toFloat(),b.height.toFloat(),0f,b.height.toFloat())
+                                    val ok=transform.setPolyToPoly(source,0,target,0,4)
+                                    transform.mapPoints(corners)
+                                    val area=(0..3).sumOf { k->
+                                        val j=(k+1)%4
+                                        (corners[2*k]*corners[2*j+1]-corners[2*k+1]*corners[2*j]).toDouble()
+                                    }/(2.0*b.width*b.height)
+                                    show(frames.indexOf(session.frames[i]))
+                                    if(!ok || area !in .55..1.8)message("Unreliable geometry • try again")
+                                    else AlertDialog.Builder(this@with).setTitle("Replace alignment?")
+                                        .setMessage("Four manual points. Verify the overlay before tracing or exporting.")
+                                        .setPositiveButton("Apply"){_,_->
+                                            val values=FloatArray(9)
+                                            transform.getValues(values)
+                                            session.measurements[i]=doubleArrayOf(0.0,0.0,4.0,0.0,0.0,0.0)+DoubleArray(9){ values[it].toDouble() }
+                                            alignment()
+                                        }.setNegativeButton("Cancel",null).show()
+                                }
+                            }
+                        }
+                        true
+                    }
+                }
+            }
+        }
+        collect(false)
     }
     fun gallery(){
         val session=sky ?: return s.message("Analyze first")
