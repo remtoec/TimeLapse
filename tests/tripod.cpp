@@ -48,4 +48,17 @@ int main(){
     }
     cout<<"Tripod: branch frames "<<branches<<"/8, meteor "<<hits<<"/1, other lines "<<extras<<endl;
     assert(branches==0 && hits==1 && extras==0);
+    Mat reference(480,640,CV_8U,Scalar(10)),cross=reference.clone();
+    line(cross,{235,150},{365,260},Scalar(185),2);
+    line(cross,{235,260},{365,150},Scalar(120),2);
+    auto both=detect(cross,reference,Mat::eye(3,3,CV_64F),.75,3.);
+    bool positive=false,negative=false;
+    for(const auto& l:both){
+        const auto d=l.b-l.a;
+        if(norm(d)>90){
+            positive|=d.x*d.y>0;
+            negative|=d.x*d.y<0;
+        }
+    }
+    assert(positive && negative);
 }

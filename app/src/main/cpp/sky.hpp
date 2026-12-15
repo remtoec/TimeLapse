@@ -168,7 +168,11 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
         for(auto& prev:out){
             auto d=prev.b-prev.a;
             Point2f direction=b-a;
-            if(abs(d.cross(direction))<.12*norm(d)*norm(direction) &&
+            // Short Hough fragments can tilt a few degrees on the same ridge.
+            // Merge contained fragments but retain lines crossing at a distinct angle.
+            const double minLength=min(norm(d),norm(direction));
+            const double angleTolerance=clamp(8./minLength,.12,.25);
+            if(abs(d.cross(direction))<angleTolerance*norm(d)*norm(direction) &&
                abs(d.cross(m-prev.a))/norm(d)<7 && norm(m-(prev.a+prev.b)*.5)<(norm(d)+norm(direction))*.55)
                 duplicate=true;
         }
