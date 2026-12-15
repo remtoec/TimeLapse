@@ -95,8 +95,15 @@ internal val tips=buildMap<String,Tip> {
         "每條流星顯示 1–60000 毫秒。1000 毫秒等於一秒，最遲於影片結尾停止。")
     explain("Reference","Pick a sharp photo without a meteor. Its stars and landscape anchor the result. Current uses the photo on screen. The reference itself is never a candidate.",
         "選一張清晰、沒有流星的相片做底圖，用來對齊星空和固定前景。「目前相片」指畫面上的相片。底圖本身不會列入候選。")
-    explain("Sky %","Measure from the top, 5–100%. At 75%, the bottom quarter is protected. Lower the line to include more sky by increasing the number. Reduce it to avoid trees.",
-        "由相片頂部向下計算，可填 5–100%。填 75 會保護底部四分之一。調高數值會把分界線移低，納入更多天空。調低數值可避開樹枝。")
+    explain("Sky %","Drag the solid dot to move the sky line. Drag a ring to tilt it. The percentage measures the centre from the top. Keep trees below it. Scan again to apply changes to meteor results.",
+        "拖動實心點可上下移動天空分界線，拖動兩端圓環可旋轉。百分比由相片頂部計至線的中心。樹梢應在線下，調整後請重新掃描流星。")
+    explain("Adjust sky","Edit the line on the photo for a new scan. Tap again to restore the scanned line. Save your reviewed project before replacing a scan.",
+        "在相片上調整下次掃描的分界線。再按一次可還原上次掃描的線。重新掃描前請先儲存已檢閱的專案。")
+    explain("Level line","Remove the tilt and keep the centre at the same height.","取消傾斜，保留中心高度。")
+    explain("Last scan","The last completed grouping or meteor scan is saved separately. Reopen replaces the timeline. Use Save project for later review edits. Keep the original JPEGs available.",
+        "程式會另外自動儲存最近一次完成的構圖分組或流星掃描。重新開啟會取代時間軸。檢閱後請按「儲存專案」保留修改。請保留原相片。")
+    explain("Temporary files","Clear leftover video files, inactive classic previews and unfinished saves. Original photos, exports, the last scan and your saved project are kept.",
+        "清除殘留的影片暫存檔、未使用的傳統編輯器預覽及未完成的儲存檔。原相片、匯出檔、上次掃描及已儲存專案會保留。")
     explain("Threshold","Start at 3. Try 2 for faint meteors or 4 for fewer false alarms. Higher values are stricter. Range 1–10. Scan again to apply.",
         "先試 3。找微弱流星可試 2，誤判太多可試 4。數值愈高愈嚴格，可填 1–10。更改後請重新掃描。")
     explain("Gain %","Brightness of all kept meteors, 0–500%. 100 keeps the extracted brightness. Start there to protect highlights.",

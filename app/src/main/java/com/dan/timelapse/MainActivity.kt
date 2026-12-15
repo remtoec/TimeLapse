@@ -56,7 +56,13 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        WorkingFiles.classicEditors++
         onPermissionsAllowed()
+    }
+
+    override fun onDestroy() {
+        WorkingFiles.classicEditors--
+        super.onDestroy()
     }
 
 

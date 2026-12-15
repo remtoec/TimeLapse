@@ -21,6 +21,8 @@ fun Studio.presets(movie:MovieControls){
         spinners.forEachIndexed { k,v->v.setSelection(if(custom)prefs.getInt("$i.s$k",values[k]) else values[k]) }
         val defaults=listOf(75,if(i==0)2 else 3,100,when(i){5->12;6->100;else->45},if(i==3)2 else 0,30,1,100,6,10,700)
         fields.forEachIndexed { k,v->v.setText((if(custom)prefs.getInt("$i.v$k",defaults[k]) else defaults[k]).toString()) }
+        val tilt=if(custom)prefs.getFloat("$i.skyTilt",0f).toDouble() else 0.0
+        review.updateLine(SkyLine(review.line.centre,tilt).rotate(1.0,0.0))
         checks.forEachIndexed { k,v->v.isChecked=custom && prefs.getBoolean("$i.c$k",false) }
         compositions.sort()
         workspace.updateMode()
@@ -32,6 +34,7 @@ fun Studio.presets(movie:MovieControls){
         prefs.edit().apply {
             spinners.forEachIndexed { k,v->putInt("$i.s$k",v.selectedItemPosition) }
             fields.forEachIndexed { k,v->putInt("$i.v$k",v.value(1,0,60000)) }
+            putFloat("$i.skyTilt",review.line.tilt.toFloat())
             checks.forEachIndexed { k,v->putBoolean("$i.c$k",v.isChecked) }
         }.apply()
         message(names[i])

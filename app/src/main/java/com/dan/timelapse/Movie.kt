@@ -7,7 +7,7 @@ import java.io.*
 import kotlin.math.*
 
 data class MovieOptions(val mode:Int,val style:Int,val fps:Int,val edge:Int,val bitrate:Int,val hevc:Boolean,
-    val hold:Int,val length:Int,val skip:Int,val horizon:Double,val opacity:Double,val threshold:Int,
+    val hold:Int,val length:Int,val skip:Int,val horizon:Double,val tilt:Double,val opacity:Double,val threshold:Int,
     val kind:Int,val linear:Boolean,val duration:Int,val visibility:Int,val gain:Double,val preview:Boolean,val deflicker:Boolean,val wb:Boolean)
 
 class MovieControls(val s:Studio){
@@ -77,7 +77,7 @@ class MovieControls(val s:Studio){
         val options=MovieOptions(m,if(m==2)meteor.selectedItemPosition else trails.selectedItemPosition,
             fps.selectedItem.toString().toInt(),listOf(1920,2560,3840,7680)[size.selectedItemPosition],
             rate.value(45,1,500)*1000000,codec.selectedItemPosition==0,hold.value(2,0,60),length.value(30,1,5000),
-            if(m==2)1 else skip.value(1,1,1000),s.review.horizon.value(75,5,100)/100.0,opacity.value(100,0,100)/100.0,
+            if(m==2)1 else skip.value(1,1,1000),s.review.line.centre,s.review.line.tilt,opacity.value(100,0,100)/100.0,
             if(kind.selectedItemPosition==0) threshold.value(6,0,100) else 0,kind.selectedItemPosition,
             linear.isChecked,duration.value(10,1,600),visible.value(700,1,60000),s.review.gain.value(100,0,500)/100.0,preview,smooth.isChecked,balance.isChecked)
         val frames=s.active.filterIndexed { i,_-> i%options.skip==0 }
@@ -116,7 +116,7 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
     fun run(png:Boolean){
         require(input.all { it.width==first.width && it.height==first.height }){ "Exclude mismatched frames" }
         if(o.mode==0 || o.preview){ render(png);return }
-        val file=File.createTempFile("movie",".mp4",s.cacheDir)
+        val file=WorkingFiles.startMovie(s.cacheDir)
         try {
             val seconds=if(o.mode==2)o.duration else input.size/o.fps+1
             check(s.filesDir.usableSpace>(seconds+o.hold+3L)*o.bitrate/4){ "Insufficient space" }
@@ -149,7 +149,7 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
                     }
                 }
             }
-        }finally { file.delete() }
+        }finally { WorkingFiles.finishMovie(file) }
     }
     fun render(png:Boolean){
         if(o.mode==2){ animate();return }
@@ -180,12 +180,12 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
                         acc=base.copy(Bitmap.Config.ARGB_8888,true)
                     }
                     val src=read(f)
-                    try { Astro.trail(acc,base,src,o.horizon,decay,o.threshold,o.opacity,if(o.kind==2)1 else 0) }
+                    try { Astro.trail(acc,base,src,o.horizon,decay,o.threshold,o.opacity,if(o.kind==2)1 else 0,o.tilt) }
                     finally { src.recycle() }
                 }
                 if(o.mode==1 || i==input.lastIndex){
                     val out=if(previous==null)acc else acc.copy(Bitmap.Config.ARGB_8888,true).apply {
-                        Astro.trail(this,base,previous!!,o.horizon,1.0,0,1.0,0)
+                        Astro.trail(this,base,previous!!,o.horizon,1.0,0,1.0,0,o.tilt)
                     }
                     sky?.protect(out,base)
                     if(o.mode==0){

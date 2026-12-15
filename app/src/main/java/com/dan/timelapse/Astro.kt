@@ -6,14 +6,14 @@ import kotlin.math.*
 
 object Astro {
     external fun framing(src:Bitmap):LongArray
-    external fun stack(dst:Bitmap,base:Bitmap,src:Bitmap,counts:java.nio.ByteBuffer,h:DoubleArray,horizon:Double,ground:Boolean)
-    external fun trail(dst:Bitmap,base:Bitmap,src:Bitmap,horizon:Double,decay:Double,noise:Int,opacity:Double,kind:Int)
-    external fun measure(src:Bitmap,ref:Bitmap?,horizon:Double,threshold:Double):DoubleArray
+    external fun stack(dst:Bitmap,base:Bitmap,src:Bitmap,counts:java.nio.ByteBuffer,h:DoubleArray,horizon:Double,ground:Boolean,tilt:Double)
+    external fun trail(dst:Bitmap,base:Bitmap,src:Bitmap,horizon:Double,decay:Double,noise:Int,opacity:Double,kind:Int,tilt:Double)
+    external fun measure(src:Bitmap,ref:Bitmap?,horizon:Double,threshold:Double,tilt:Double):DoubleArray
     external fun blend(output:Bitmap,ref:Bitmap,src:Bitmap,values:DoubleArray,mode:Int)
 }
 data class Streak(val frame:Int,val line:DoubleArray,val score:Double,
                   var label:String="Uncertain",var accepted:Boolean=false,var opacity:Double=1.0,var radius:Double=6.0,var reviewed:Boolean=accepted)
-class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
+class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double=0.0){
     var reference=0
     var width=0
     var boundary=mutableListOf<PointF>()
@@ -42,7 +42,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
             else->frames.indices.maxBy { i ->
                 progress(i,total)
                 val b=reader.bitmap(frames[i],edge)
-                try { Astro.measure(b,null,horizon,threshold)[0] }finally { b.recycle() }
+                try { Astro.measure(b,null,horizon,threshold,tilt)[0] }finally { b.recycle() }
             }
         }
         // A bright streak can inflate the quality score. Compare in both directions
@@ -55,10 +55,10 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
                     progress(n,total)
                     val alt=reader.bitmap(frames[i],edge)
                     try {
-                        val forward=Astro.measure(original,alt,horizon,threshold)
+                        val forward=Astro.measure(original,alt,horizon,threshold,tilt)
                         if(forward.size<15)continue
                         if(forward.size==15)break
-                        if(Astro.measure(alt,original,horizon,threshold).size==15){
+                        if(Astro.measure(alt,original,horizon,threshold,tilt).size==15){
                             reference=i
                             break
                         }
@@ -73,7 +73,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
                 progress(total-n+i,total)
                 if(i==reference)continue
                 val b=reader.bitmap(frames[i],edge)
-                val m=try { Astro.measure(b,base,horizon,threshold) }finally { b.recycle() }
+                val m=try { Astro.measure(b,base,horizon,threshold,tilt) }finally { b.recycle() }
                 measurements[i]=m
                 for(k in 15 until m.size step 5){
                     val c=Streak(i,m.copyOfRange(k,k+4),m[k+4])
@@ -127,7 +127,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
                 Bitmap.createScaledBitmap(b,dst.width,dst.height,true)
             try {
                 Astro.blend(dst,base,src,h+c.line.map { it*scale }.toDoubleArray()+
-                    doubleArrayOf(c.radius*scale,gain*c.opacity,horizon),mode)
+                    doubleArrayOf(c.radius*scale,gain*c.opacity,horizon,tilt),mode)
             }finally{ if(src!==b)src.recycle() }
         }finally{ b.recycle() }
     }
@@ -146,7 +146,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
                 samples.forEachIndexed { j,i->
                     progress(j,samples.size)
                     val b=reader.bitmap(frames[i],limit)
-                    try { Astro.stack(dst,base,b,counts,transform(i,dst.width),horizon,stack==2) }
+                    try { Astro.stack(dst,base,b,counts,transform(i,dst.width),horizon,stack==2,tilt) }
                     finally { b.recycle() }
                 }
             }
@@ -155,7 +155,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
             return dst
         }finally { base.recycle() }
     }
-    fun json()=JSONObject().put("edge",edge).put("reference",reference).put("horizon",horizon).put("width",width)
+    fun json()=JSONObject().put("edge",edge).put("reference",reference).put("horizon",horizon).put("tilt",tilt).put("width",width)
         .put("boundary",JSONArray(boundary.map { JSONArray(listOf(it.x,it.y)) }))
         .put("frames",JSONArray(frames.map { it.uri.toString() }))
         .put("matches",JSONObject().apply { measurements.forEach { (i,m)->put(i.toString(),JSONArray(m.toList())) } })
@@ -164,7 +164,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int){
         fun restore(a:JSONObject,frames:List<Frame>):Sky{
             val lookup=frames.associateBy { it.uri.toString() }
             val ids=a.getJSONArray("frames")
-            val sky=Sky(List(ids.length()){ lookup.getValue(ids.getString(it)) },a.getDouble("horizon"),a.optInt("edge",2048))
+            val sky=Sky(List(ids.length()){ lookup.getValue(ids.getString(it)) },a.getDouble("horizon"),a.optInt("edge",2048),a.optDouble("tilt",0.0))
             sky.reference=a.getInt("reference");sky.width=a.getInt("width")
             a.optJSONArray("boundary")?.let { path -> repeat(path.length()){ val p=path.getJSONArray(it);sky.boundary.add(PointF(p.getDouble(0).toFloat(),p.getDouble(1).toFloat())) } }
             fun numbers(j:JSONArray)=DoubleArray(j.length()){ j.getDouble(it) }

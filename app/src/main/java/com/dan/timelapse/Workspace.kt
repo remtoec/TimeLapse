@@ -36,7 +36,10 @@ class Workspace(private val s:Studio) {
     private var first=true
 
     private var selectedTab=0
-    val guidingSky get()=selectedTab==1 && mode.sky && s.review.sky==null && !s.busy
+    val viewingSky get()=mode.sky
+    val guidingSky get()=selectedTab==1 && !s.busy &&
+        ((mode.sky && (s.review.sky==null || s.review.adjusting)) ||
+            mode==OutputMode.TRAILS || mode==OutputMode.TRAIL_VIDEO)
     fun showGuide(){
         val keys=mutableListOf(mode.title,listOf("Frames","Settings","Presets")[selectedTab])
         fun collect(v:View){
@@ -198,6 +201,7 @@ class Workspace(private val s:Studio) {
     }
 
     fun busy(active:Boolean){
+        s.image.invalidate()
         estimate.visibility=if(active)View.GONE else View.VISIBLE
         bar.isIndeterminate=active
         bar.visibility=if(active)View.VISIBLE else View.GONE

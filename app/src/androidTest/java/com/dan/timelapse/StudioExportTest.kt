@@ -91,6 +91,8 @@ class StudioExportTest {
             studio.compositions.groupButton.performClick()
         }
         waitForJob(studio)
+        val auto=org.json.JSONObject(studio.latestScan.readText()).getJSONArray("sequence")
+        assertEquals(listOf(1,2,1,2,1,3),List(auto.length()){auto.getJSONArray(it).getInt(8)})
         screen(studio,6)
         instrumentation.runOnMainSync {
             assertEquals(listOf(1,2,1,2,1,3),input.map { it.group })
@@ -134,6 +136,26 @@ class StudioExportTest {
             studio.movie.mode.setSelection(OutputMode.FINDER.ordinal)
         }
         instrumentation.waitForIdleSync()
+        Thread.sleep(600)
+        instrumentation.runOnMainSync {
+            val image=studio.image
+            val rect=image.viewRect
+            assertTrue(studio.workspace.guidingSky && rect.width()>0)
+            fun drag(x:Float,dy:Float){
+                val down=SystemClock.uptimeMillis()
+                val y=rect.top+studio.review.line.height(x.toDouble()).toFloat()*rect.height()
+                for(action in listOf(0,2,1)){
+                    val event=android.view.MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,
+                        rect.left+x*rect.width(),y+if(action==0)0f else dy*rect.height(),0)
+                    image.dispatchTouchEvent(event)
+                    event.recycle()
+                }
+            }
+            drag(.5f,-.02f)
+            assertEquals(.73,studio.review.line.centre,.001)
+            drag(.91f,.04f)
+            assertTrue(studio.review.line.tilt>.09)
+        }
         screen(studio,7)
         instrumentation.runOnMainSync { studio.workspace.showGuide() }
         screen(studio,8)
@@ -143,12 +165,22 @@ class StudioExportTest {
             studio.workspace.preview.performClick()
         }
         waitForJob(studio)
+        val manual=studio.project.readText()
+        instrumentation.runOnMainSync {
+            assertNotNull(studio.review.sky)
+            studio.review.reset(null)
+            studio.open(studio.latestScan)
+        }
+        waitForJob(studio)
+        assertEquals(manual,studio.project.readText())
         screen(studio,5)
         instrumentation.runOnMainSync {
             val sky=checkNotNull(studio.review.sky){ studio.status.text.toString() }
             assertEquals(setOf(1),sky.candidates.map { it.frame }.toSet())
             assertTrue(sky.candidates.all { it.line[0]<220 && it.line[2]<220 })
-            assertSame(source[1],studio.current)
+            assertEquals(source[1],studio.current)
+            assertTrue(sky.tilt>.09)
+            assertEquals(sky.tilt,studio.review.line.tilt,.0001)
             assertEquals(0,studio.finder.accepted)
             studio.finder.decide(false)
             assertEquals(0,studio.finder.accepted)

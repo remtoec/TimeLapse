@@ -16,21 +16,54 @@ inline Mat luminance(const Mat& src){
     return g;
 }
 
+// Height at image centre and signed right-minus-left height, in image fractions.
+// Reuse column limits across rows and avoid a full-resolution mask on export.
+struct SkyCut {
+    vector<int> bottom;
+    int rows=0;
+    SkyCut(Size size,double centre,double tilt):bottom(size.width){
+        for(int x=0;x<size.width;x++){
+            double h=clamp(centre+tilt*((x+.5)/size.width-.5),0.,1.);
+            bottom[x]=int(h*size.height);
+            rows=max(rows,bottom[x]);
+        }
+    }
+    void clearGround(Mat& gray) const {
+        int top=*min_element(bottom.begin(),bottom.end());
+        for(int y=top;y<rows;y++){
+            auto row=gray.ptr<uchar>(y);
+            for(int x=0;x<gray.cols;x++)if(y>=bottom[x])row[x]=0;
+        }
+        if(rows<gray.rows)gray.rowRange(rows,gray.rows).setTo(0);
+    }
+    void stats(const Mat& gray,Scalar& avg,Scalar& sd) const {
+        if(!rows){avg=sd=Scalar();return;}
+        auto area=gray.rowRange(0,rows);
+        if(bottom.front()==bottom.back())meanStdDev(area,avg,sd);
+        else{
+            Mat mask(area.size(),CV_8U,Scalar(255));
+            clearGround(mask);
+            meanStdDev(area,avg,sd,mask);
+        }
+    }
+};
+
 // Background-subtracted local maxima with intensity-weighted subpixel centres.
-inline Stars stars(const Mat& gray, double horizon){
+inline Stars stars(const Mat& gray, double horizon,double tilt=0){
     Mat smooth,bg,peak;
     GaussianBlur(gray,smooth,Size(3,3),.7);
     GaussianBlur(gray,bg,Size(13,13),3);
     subtract(smooth,bg,smooth);
     dilate(smooth,peak,Mat());
     Scalar avg,sd;
-    int rows=int(gray.rows*horizon);
-    meanStdDev(smooth.rowRange(0,rows),avg,sd);
+    SkyCut cut(gray.size(),horizon,tilt);
+    int rows=cut.rows;
+    cut.stats(smooth,avg,sd);
     double threshold=max(5.,avg[0]+sd[0]*2);
     vector<pair<float,Point2f>> found;
     for(int y=3;y<rows-3;y++) for(int x=3;x<gray.cols-3;x++){
         int value=smooth.at<uchar>(y,x);
-        if(value<threshold || peak.at<uchar>(y,x)!=value)continue;
+        if(value<threshold || y+3>=cut.bottom[x] || peak.at<uchar>(y,x)!=value)continue;
         double sx=0,sy=0,w=0,xx=0,yy=0,xy=0;
         int count=0;
         for(int j=-3;j<=3;j++) for(int i=-3;i<=3;i++){
@@ -133,7 +166,7 @@ inline Mat streakLight(const Mat& rgba){
 }
 
 struct Line { Point2f a,b;double score; };
-inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double horizon,double sensitivity){
+inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double horizon,double sensitivity,double tilt=0){
     Mat base,res,low,mask;
     warpPerspective(ref,base,H,src.size(),INTER_LINEAR|WARP_INVERSE_MAP,BORDER_CONSTANT,Scalar(255));
     subtract(src,base,res);
@@ -154,7 +187,7 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
     GaussianBlur(residual,low,Size(3,3),.65);
     res=low;
     mask=base;
-    res.rowRange(int(src.rows*horizon),src.rows).setTo(0);
+    SkyCut(src.size(),horizon,tilt).clearGround(res);
     Scalar avg,sd;meanStdDev(res,avg,sd);
     double limit=max(clamp(sensitivity,2.,6.),avg[0]+sensitivity*sd[0]);
     threshold(res,mask,limit,255,THRESH_BINARY);
@@ -206,7 +239,8 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
 namespace sky {
 // H maps source to reference. Only pixels near the selected segment can change.
 inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
-                      Point2f a,Point2f b,double radius,double gain,double horizon,int blend){
+                      Point2f a,Point2f b,double radius,double gain,double horizon,int blend,double tilt=0){
+    SkyCut cut(src.size(),horizon,tilt);
     Point2f d=b-a;
     if(d.dot(d)<1)return;
     Stars corners={{a.x-float(radius),a.y-float(radius)},{a.x+float(radius),a.y+float(radius)},
@@ -223,7 +257,7 @@ inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
     for(int c=0;c<3;c++)offset[c]=clamp(offset[c],-12.,12.);
     for(int y=0;y<region.height;y++)for(int x=0;x<region.width;x++){
         Point2f p(x+region.x,y+region.y);
-        if(p.y>=src.rows*horizon)continue;
+        if(p.y>=cut.bottom[int(p.x)])continue;
         auto projection=a+d*clamp((p-a).dot(d)/d.dot(d),0.f,1.f);
         double distance=norm(p-projection)/radius;
         if(distance>=1)continue;
@@ -234,12 +268,13 @@ inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
     }
     Stars warped;
     perspectiveTransform(corners,warped,H);
-    Rect box=boundingRect(warped)&Rect(0,0,dst.cols,int(dst.rows*horizon));
+    Rect box=boundingRect(warped)&Rect(0,0,dst.cols,cut.rows);
     if(box.empty())return;
     T.at<double>(0,2)=-box.x;T.at<double>(1,2)=-box.y;
     Mat layer;
     warpPerspective(signal,layer,T*local,box.size());
     for(int y=0;y<box.height;y++)for(int x=0;x<box.width;x++){
+        if(y+box.y>=cut.bottom[x+box.x])continue;
         auto& out=dst.at<Vec4b>(y+box.y,x+box.x);
         auto s=layer.at<Vec4b>(y,x);
         for(int c=0;c<3;c++){
@@ -253,14 +288,16 @@ inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
 namespace sky {
 // Decay the excess above the stationary photo. Never fade the landscape.
 inline void trail(Mat& acc,const Mat& base,const Mat& frame,double horizon,
-                  double decay,int threshold,double opacity,int kind){
-    int end=int(acc.rows*horizon);
+                  double decay,int threshold,double opacity,int kind,double tilt=0){
+    SkyCut cut(acc.size(),horizon,tilt);
+    int end=cut.rows;
     parallel_for_(Range(0,end),[&](Range range){
         for(int y=range.start;y<range.end;y++){
             auto row=acc.ptr<Vec4b>(y);
             auto original=base.ptr<Vec4b>(y);
             auto src=frame.ptr<Vec4b>(y);
             for(int x=0;x<acc.cols;x++){
+                if(y>=cut.bottom[x])continue;
                 auto b=original[x],f=src[x];
                 int signal=0,prev=0;
                 for(int c=0;c<3;c++){
@@ -283,9 +320,10 @@ namespace sky {
 // A bounded running average. Reject large departures from the reference and
 // use a one-byte sample count per pixel so a gap does not darken sky edges.
 inline void denoise(Mat& out,const Mat& base,const Mat& src,Mat& counts,
-                    const Mat& H,double horizon,bool ground){
+                    const Mat& H,double horizon,bool ground,double tilt=0){
     Mat inverse=H.inv();
-    int limit=int(out.rows*horizon);
+    SkyCut cut(out.size(),horizon,tilt);
+    int limit=cut.rows;
     for(int y=0;y<out.rows;y+=128){
         int height=min(128,out.rows-y);
         Mat tile;
@@ -298,9 +336,13 @@ inline void denoise(Mat& out,const Mat& base,const Mat& src,Mat& counts,
             if(!sky && !ground)continue;
             auto b=base.ptr<Vec4b>(y+j);
             auto dst=out.ptr<Vec4b>(y+j);
-            auto f=sky?tile.ptr<Vec4b>(j):src.ptr<Vec4b>(y+j);
+            auto aligned=sky?tile.ptr<Vec4b>(j):nullptr;
+            auto fixed=src.ptr<Vec4b>(y+j);
             auto n=counts.ptr<uchar>(y+j);
             for(int x=0;x<out.cols;x++){
+                bool celestial=y+j<cut.bottom[x];
+                if(!celestial && !ground)continue;
+                auto f=celestial?aligned:fixed;
                 if(f[x][3]<255)continue;
                 int delta=0;
                 for(int c=0;c<3;c++)delta=max(delta,abs(f[x][c]-b[x][c]));

@@ -81,6 +81,7 @@ class Compositions(private val s:Studio) {
             }
             check(decoded>0){ s.local("Cannot read photos") }
             s.progress(frames.size,frames.size)
+            s.saveScan(s.review.sky,assignments)
             s.runOnUiThread {
                 if(!s.isDestroyed && !s.isFinishing && !s.cancelled){
                     frames.forEachIndexed { i,f->f.group=assignments[i] }
@@ -137,10 +138,14 @@ class Compositions(private val s:Studio) {
             .show()
     }
 
-    fun project():JSONObject=JSONObject()
-        .put("sequence",JSONArray(source.ifEmpty { s.frames }.map { it.json() }))
+    fun project(analysis:Sky?=s.review.sky,groups:IntArray?=null):JSONObject=JSONObject()
+        .put("sequence",JSONArray(source.ifEmpty { s.frames }.mapIndexed { i,f->
+            f.json().also { if(groups!=null)it.put(8,groups[i]) }
+        }))
         .put("group",chosen)
-        .put("sky",s.review.sky?.json())
+        .put("sky",analysis?.json())
+        .put("centre",analysis?.horizon ?: s.review.line.centre)
+        .put("tilt",analysis?.tilt ?: s.review.line.tilt)
         .put("otherSkies",JSONObject().apply { otherSkies.forEach { (id,sky)->put(id.toString(),sky.json()) } })
 
     fun restore(data:JSONObject){
@@ -151,6 +156,14 @@ class Compositions(private val s:Studio) {
         data.optJSONObject("otherSkies")?.let { saved->
             saved.keys().forEach { key->others[key.toInt()]=Sky.restore(saved.getJSONObject(key),frames) }
         }
-        s.runOnUiThread { replace(frames,sky,data.optInt("group"),others) }
+        s.runOnUiThread {
+            replace(frames,sky,data.optInt("group"),others)
+            if(sky==null)s.review.updateLine(SkyLine(data.optDouble("centre",.75),data.optDouble("tilt",0.0)))
+            if(sky!=null){
+                s.movie.mode.setSelection(OutputMode.FINDER.ordinal)
+                s.workspace.updateMode()
+                s.finder.ready()
+            }else s.workspace.select(0)
+        }
     }
 }

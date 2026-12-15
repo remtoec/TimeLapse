@@ -35,6 +35,7 @@ class Studio:Activity() {
     private var selectionChanged=true
     var frames=listOf<Frame>()
         set(value){ field=value;selectionChanged=true }
+    private var sourcePreview=java.lang.ref.WeakReference<Bitmap>(null)
     var index=0
     var mark=0
     val current get()=frames.getOrNull(index)
@@ -98,13 +99,18 @@ class Studio:Activity() {
         if(Build.VERSION.SDK_INT>=30)window.setDecorFitsSystemWindows(false)
         layout=StudioLayout(this)
         image=object:TouchImageView(this@Studio){
-            private val edge=Paint().apply { color=Ink.mint;strokeWidth=dp(2).toFloat() }
+            private val editor=SkyEditor(this@Studio)
             override fun onDraw(canvas:Canvas){
                 super.onDraw(canvas)
-                if(getBitmap()!=null && workspace.guidingSky){
-                    val y=viewRect.top+viewRect.height()*review.horizon.value(75,5,100)/100f
-                    canvas.drawLine(viewRect.left,y,viewRect.right,y,edge)
+                val bitmap=getBitmap() ?: return
+                if(workspace.guidingSky)editor.draw(canvas,viewRect)
+                else if(workspace.viewingSky && sourcePreview.get()===bitmap){
+                    review.sky?.let { editor.draw(canvas,viewRect,SkyLine(it.horizon,it.tilt)) }
                 }
+            }
+            override fun onTouchEvent(event:MotionEvent):Boolean {
+                if(getBitmap()!=null && workspace.guidingSky && editor.drag(event,viewRect))return true
+                return super.onTouchEvent(event)
             }
         }
         info=label()
@@ -140,6 +146,7 @@ class Studio:Activity() {
             for(i in sequenceStart until panel.childCount)workspace.sequenceTools.add(panel.getChildAt(i))
             heading("Project")
             row(button("Save project"){ save() },button("Reopen"){ open() })
+            row(button("Last scan"){ scanDialog() },button("Temporary files"){ cleanupDialog() })
             row(button("Classic editor"){ startActivity(Intent(this,MainActivity::class.java)) })
             summary=label()
             panel.addView(summary)
@@ -235,7 +242,10 @@ class Studio:Activity() {
         previews.execute {
             try {
                 val b=review.overlay(f,reader.bitmap(f,edge))
-                runOnUiThread { if(current===f && !isDestroyed) image.setBitmap(b) else b.recycle() }
+                runOnUiThread { if(current===f && !isDestroyed){
+                    sourcePreview=java.lang.ref.WeakReference(b)
+                    image.setBitmap(b)
+                } else b.recycle() }
                 around.forEachIndexed { j,item ->
                     if(current===f && item!=null){
                         val thumb=runCatching { reader.bitmap(item,256) }.getOrNull()
@@ -290,12 +300,12 @@ class Studio:Activity() {
         runOnUiThread { status.text=message;workspace.progress(i,n) }
     }
     fun save()=work {
-        val temp=File(filesDir,"sequence.tmp")
-        temp.writeText(compositions.project().toString())
-        check(temp.renameTo(project))
+        require(frames.isNotEmpty()){ local("Select JPEGs first") }
+        WorkingFiles.write(project,compositions.project())
     }
-    fun open()=work {
-        compositions.restore(JSONObject(project.readText()))
+    fun open(file:File=project)=work {
+        check(file.isFile){ say("No saved project yet.","尚未儲存專案。") }
+        compositions.restore(JSONObject(file.readText()))
     }
     override fun onDestroy(){
         cancelled=true;pool.shutdown();previews.shutdownNow();super.onDestroy()

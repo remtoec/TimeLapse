@@ -2,10 +2,11 @@
 set -euo pipefail
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
-for name in sky jpeg framing tripod; do
+for name in sky jpeg framing tripod tilt; do
     g++ -std=c++17 -O2 tests/$name.cpp -I/usr/include/opencv4 -lopencv_calib3d -lopencv_imgproc -lopencv_core -o "$d/$name"
 done
 "$d/sky"
+"$d/tilt"
 "$d/tripod"
 "$d/tripod" --generate | python3 tests/tripod_jpeg.py | "$d/tripod" --verify-jpegs
 "$d/framing"

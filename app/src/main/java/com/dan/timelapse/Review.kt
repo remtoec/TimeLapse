@@ -13,6 +13,20 @@ class Review(val s:Studio){
     var selected:Streak?=null
     val reference=s.choices("Auto best","First","Middle","Last","Current")
     val horizon=s.number("Sky %",75)
+    var line=SkyLine()
+        private set
+    var adjusting=false
+    private var syncing=false
+    private var showLine:()->Unit={}
+    fun updateLine(value:SkyLine){
+        line=value
+        syncing=true
+        try {
+            val pct=Math.round(value.centre*100).toString()
+            if(horizon.text.toString()!=pct)horizon.setText(pct)
+        }finally { syncing=false }
+        showLine()
+    }
     val noise=s.number("Threshold",3)
     val gain=s.number("Gain %",100)
     val blend=s.choices("Add","Screen","Residual on black")
@@ -22,7 +36,9 @@ class Review(val s:Studio){
     val undo=mutableListOf<List<Streak>>()
     val redo=mutableListOf<List<Streak>>()
     fun reset(value:Sky?){
-        sky=value;selected=null;undo.clear();redo.clear()
+        sky=value;adjusting=false
+        if(value!=null)updateLine(SkyLine(value.horizon,value.tilt))
+        selected=null;undo.clear();redo.clear()
         s.finder.resetFilter()
         s.finder.rebuild()
         details.text=value?.let { s.local("Reference")+" · "+it.ref.name+" • "+s.streakCount(it.candidates.size) } ?: ""
@@ -32,7 +48,15 @@ class Review(val s:Studio){
         val refField=field("Reference",reference)
         val noiseField=field("Threshold",noise)
         movie.group({ it!=OutputMode.TIMELAPSE }){ row(refField,field("Sky %",horizon),noiseField) }
-        movie.group({it.sky && sky==null}){
+        movie.group({it.sky && sky!=null}){
+            row(button("Adjust sky"){
+                adjusting=!adjusting
+                sky?.let { updateLine(SkyLine(it.horizon,it.tilt)) }
+                workspace.updateMode()
+                show(index)
+            })
+        }
+        movie.group({(it.sky && (sky==null || adjusting)) || it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){
             val caption=label().apply { setTextColor(Ink.mint) }
             val slider=SeekBar(s).apply {
                 min=5;max=100;minimumHeight=dp(40)
@@ -40,20 +64,28 @@ class Review(val s:Studio){
                     override fun onStartTrackingTouch(v:SeekBar){}
                     override fun onStopTrackingTouch(v:SeekBar){}
                     override fun onProgressChanged(v:SeekBar,n:Int,user:Boolean){
-                        if(user)horizon.setText(n.toString())
+                        if(user)updateLine(line.move(n/100.0-line.centre))
                     }
                 })
             }
-            fun update(){
-                val pct=horizon.value(75,5,100)
-                slider.progress=pct
-                caption.text=say("Scan top $pct% · protect bottom ${100-pct}%\nMove the line above trees. Try strictness 2 for faint streaks.",
-                    "掃描頂部 $pct% · 保護底部 ${100-pct}%\n將分界線移至樹梢上方。找微弱流星可試嚴格度 2。")
+            showLine={
+                val a=Math.round(line.height(0.0)*100)
+                val b=Math.round(line.height(1.0)*100)
+                slider.progress=Math.round(line.centre*100).toInt()
+                caption.text=say("Left $a% · Right $b%   Drag centre to move, ends to tilt.",
+                    "左 $a% · 右 $b%　拖動中間可移動，兩端可旋轉。")+
+                    if(adjusting)say(" Scan again to apply."," 請重新掃描以套用。") else ""
                 image.invalidate()
             }
-            horizon.doAfterTextChanged { update() }
-            update()
-            panel.addView(slider,-1,dp(48))
+            horizon.doAfterTextChanged {
+                if(!syncing){
+                    val centre=horizon.value(75,5,100)/100.0
+                    line=SkyLine(centre,line.tilt).rotate(1.0,0.0)
+                    showLine()
+                }
+            }
+            showLine()
+            row(slider,button("Level line"){ updateLine(line.copy(tilt=0.0)) })
             panel.addView(caption)
         }
         movie.trackView(refField){it.sky}
@@ -92,12 +124,15 @@ class Review(val s:Studio){
         movie.trackView(type){!it.video}
     }
     fun analyze(finding:Boolean)=with(s){
-        val session=Sky(active,horizon.value(75,5,100)/100.0,if(profile.selectedItemPosition==3)4096 else 2048)
+        val session=Sky(active,line.centre,if(profile.selectedItemPosition==3)4096 else 2048,line.tilt)
         val choice=reference.selectedItemPosition
         val frame=current
         val threshold=noise.value(3,1,10).toDouble()
         work(true,if(finding)"Scan complete" else "Done"){
             session.analyze(reader,choice,frame,threshold,::progress)
+            check(!cancelled)
+            saveScan(session)
+            check(!cancelled)
             runOnUiThread {
                 reset(session)
                 if(finding)finder.ready() else show(frames.indexOf(session.ref))
@@ -181,7 +216,7 @@ class Review(val s:Studio){
             val dst=ref.copy(Bitmap.Config.ARGB_8888,true)
             val matrix=Matrix().apply { setValues(FloatArray(9){ m[6+it].toFloat() }) }
             Canvas(dst).apply {
-                clipRect(0,0,src.width,(src.height*session.horizon).toInt())
+                clipPath(SkyLine(session.horizon,session.tilt).clip(src.width,src.height))
                 drawBitmap(src,matrix,Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha=128 })
             }
             session.protect(dst,ref)
@@ -354,8 +389,6 @@ class Review(val s:Studio){
         b.recycle()
         val p=Paint().apply { color=Color.CYAN;strokeWidth=2f;style=Paint.Style.STROKE }
         val canvas=Canvas(out)
-        val y=(session.horizon*out.height).toFloat()
-        canvas.drawLine(0f,y,out.width.toFloat(),y,p)
         session.boundary.zipWithNext { a,b->canvas.drawLine(a.x*out.width,a.y*out.height,b.x*out.width,b.y*out.height,p) }
         if(c!=null && c.frame==i){
             val v=c.line.map { (it*out.width/session.width).toFloat() }

@@ -26,22 +26,22 @@ static jdoubleArray resultArray(JNIEnv* e,const vector<double>& v){
     return out;
 }
 extern "C" JNIEXPORT jdoubleArray JNICALL
-Java_com_dan_timelapse_Astro_measure(JNIEnv* e,jobject,jobject input,jobject reference,jdouble horizon,jdouble threshold){
+Java_com_dan_timelapse_Astro_measure(JNIEnv* e,jobject,jobject input,jobject reference,jdouble horizon,jdouble threshold,jdouble tilt){
     try {
         Pixels src(e,input);
         Mat g=luminance(src.mat);
-        auto points=stars(g,horizon);
-        Scalar avg,sd;meanStdDev(g.rowRange(0,int(g.rows*horizon)),avg,sd);
+        auto points=stars(g,horizon,tilt);
+        Scalar avg,sd;SkyCut(g.size(),horizon,tilt).stats(g,avg,sd);
         vector<double> out={points.size()*sd[0]/(20+avg[0]),double(points.size())};
         if(reference){
             Pixels base(e,reference);
             Mat r=luminance(base.mat);
-            auto m=alignStars(points,stars(r,horizon),g.size());
+            auto m=alignStars(points,stars(r,horizon,tilt),g.size());
             if(!m.H.empty()){
                 out.insert(out.end(),{double(m.inliers),m.fraction,m.error,m.overlap});
                 out.insert(out.end(),m.H.ptr<double>(),m.H.ptr<double>()+9);
                 g.release();r.release();
-                for(auto l:detect(streakLight(src.mat),streakLight(base.mat),m.H,horizon,threshold))
+                for(auto l:detect(streakLight(src.mat),streakLight(base.mat),m.H,horizon,threshold,tilt))
                     out.insert(out.end(),{l.a.x,l.a.y,l.b.x,l.b.y,l.score});
             }
         }
@@ -51,25 +51,25 @@ Java_com_dan_timelapse_Astro_measure(JNIEnv* e,jobject,jobject input,jobject ref
 extern "C" JNIEXPORT void JNICALL
 Java_com_dan_timelapse_Astro_blend(JNIEnv* e,jobject,jobject output,jobject reference,jobject input,jdoubleArray values,jint mode){
     try{
-        double v[16];
-        if(e->GetArrayLength(values)!=16)throw runtime_error("Invalid layer");
-        e->GetDoubleArrayRegion(values,0,16,v);
+        double v[17];
+        if(e->GetArrayLength(values)!=17)throw runtime_error("Invalid layer");
+        e->GetDoubleArrayRegion(values,0,17,v);
         Pixels dst(e,output),ref(e,reference),src(e,input);
-        composite(dst.mat,ref.mat,src.mat,Mat(3,3,CV_64F,v),Point2f(v[9],v[10]),Point2f(v[11],v[12]),v[13],v[14],v[15],mode);
+        composite(dst.mat,ref.mat,src.mat,Mat(3,3,CV_64F,v),Point2f(v[9],v[10]),Point2f(v[11],v[12]),v[13],v[14],v[15],mode,v[16]);
     }catch(const exception& ex){fail(e,ex.what());}
 }
 extern "C" JNIEXPORT void JNICALL
 Java_com_dan_timelapse_Astro_trail(JNIEnv* e,jobject,jobject output,jobject reference,jobject input,
-    jdouble horizon,jdouble decay,jint threshold,jdouble opacity,jint kind){
+    jdouble horizon,jdouble decay,jint threshold,jdouble opacity,jint kind,jdouble tilt){
     try {
         Pixels dst(e,output),ref(e,reference),src(e,input);
         if(dst.mat.size()!=src.mat.size() || dst.mat.size()!=ref.mat.size())throw runtime_error("Frame mismatch");
-        trail(dst.mat,ref.mat,src.mat,horizon,decay,threshold,opacity,kind);
+        trail(dst.mat,ref.mat,src.mat,horizon,decay,threshold,opacity,kind,tilt);
     }catch(const exception& ex){fail(e,ex.what());}
 }
 extern "C" JNIEXPORT void JNICALL
 Java_com_dan_timelapse_Astro_stack(JNIEnv* e,jobject,jobject output,jobject reference,jobject input,
-    jobject weights,jdoubleArray matrix,jdouble horizon,jboolean ground){
+    jobject weights,jdoubleArray matrix,jdouble horizon,jboolean ground,jdouble tilt){
     try{
         Pixels dst(e,output),ref(e,reference),src(e,input);
         if(src.mat.size()!=dst.mat.size() || dst.mat.size()!=ref.mat.size())throw runtime_error("Mismatched JPEG");
@@ -78,7 +78,7 @@ Java_com_dan_timelapse_Astro_stack(JNIEnv* e,jobject,jobject output,jobject refe
         auto counts=static_cast<uchar*>(e->GetDirectBufferAddress(weights));
         if(!counts || e->GetDirectBufferCapacity(weights)<jlong(dst.mat.total()))throw runtime_error("Invalid count buffer");
         Mat n(dst.mat.size(),CV_8U,counts);
-        denoise(dst.mat,ref.mat,src.mat,n,Mat(3,3,CV_64F,v),horizon,ground);
+        denoise(dst.mat,ref.mat,src.mat,n,Mat(3,3,CV_64F,v),horizon,ground,tilt);
     }catch(const exception& ex){fail(e,ex.what());}
 }
 
