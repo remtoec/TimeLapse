@@ -7,6 +7,7 @@ for name in sky jpeg framing tripod; do
 done
 "$d/sky"
 "$d/tripod"
+"$d/tripod" --generate | python3 tests/tripod_jpeg.py | "$d/tripod" --verify-jpegs
 "$d/framing"
 python3 tests/sequence.py "$d/images"
 python3 -c 'import cv2,sys,glob

@@ -20,7 +20,31 @@ static Mat frame(const Mat& stars,double offset,bool meteor,double brightness){
     image.convertTo(image,-1,brightness);
     return image;
 }
-int main(){
+// Read the JPEG round trip from tripod_jpeg.py and estimate the actual
+// transform from the stars rather than providing the injected motion.
+static void verifyCompressed(){
+    Mat image(1280,960,CV_8UC4),reference;
+    for(int quality:{100,98,95,90,85,80}){
+        int aligned=0,hits=0,extras=0;
+        for(int i=0;i<=8;i++){
+            cin.read(reinterpret_cast<char*>(image.data),image.total()*image.elemSize());
+            assert(cin.good());
+            if(i==0){reference=image.clone();continue;}
+            auto match=alignStars(stars(luminance(image),.75),stars(luminance(reference),.75),image.size());
+            if(match.H.empty())continue;
+            ++aligned;
+            for(auto l:detect(streakLight(image),streakLight(reference),match.H,.75,3.)){
+                auto mid=(l.a+l.b)*.5f;
+                if(i==4 && norm(mid-Point2f(496,636))<24 && norm(l.a-l.b)>25)++hits;
+                else ++extras;
+            }
+        }
+        cout<<"JPEG "<<quality<<" aligned "<<aligned<<", meteor "<<hits<<", extras "<<extras<<endl;
+        if(quality>=95)assert(aligned==8 && hits==1 && extras==0);
+    }
+}
+
+int main(int argc,char** argv){
     setNumThreads(2);
     Mat stars(1280,960,CV_8UC4,Scalar(5,7,13,255));
     RNG rng(74321);
@@ -29,6 +53,17 @@ int main(){
         circle(stars,{rng.uniform(1,958),rng.uniform(1,950)},1,Scalar(v,v,v,255),-1,LINE_AA);
     }
     circle(stars,{495,666},1,Scalar(170,210,248,255),-1,LINE_AA);
+    if(argc==2 && string(argv[1])=="--verify-jpegs"){
+        verifyCompressed();
+        return 0;
+    }
+    if(argc==2 && string(argv[1])=="--generate"){
+        for(int i=0;i<=8;i++){
+            Mat b=frame(stars,3.5*i,i==4,1.+.05*sin(i));
+            cout.write(reinterpret_cast<const char*>(b.data),b.total()*b.elemSize());
+        }
+        return 0;
+    }
     auto base=frame(stars,0,false,1.);
     int branches=0,hits=0,extras=0;
     for(int i=1;i<=8;i++){
