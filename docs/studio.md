@@ -2,6 +2,10 @@
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md)
 
+These screenshots come from the Android export test. The red square in the synthetic picture checks portrait orientation.
+
+<img src="screens/timelapse.png" alt="Timelapse · 縮時攝影" width="300"> <img src="screens/trail-video.png" alt="Star Trails Video · 星軌影片" width="300">
+
 ## Make the first movie
 
 1. Choose the **TimeLapse-Studio** ZIP from the [Android APK workflow](https://github.com/remtoec/TimeLapse/actions?query=branch%3Acodex%2Fastro-arm64). Extract it and open **app-studio.apk**. Start **TimeLapse Studio**. You can leave both TimeLapse and TimeLapse Astro installed. Studio has a separate project file and needs its own folder grant.

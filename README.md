@@ -6,6 +6,8 @@ For an existing Astro installation, download **TimeLapse-Studio** and install **
 
 [Offline astrophotography studio and test results](PROGRESS.md) • [Build and APK downloads](BUILDING.md)
 
+[Verified Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49457175058/artifacts/16840459733) · [Synthetic test videos and screenshots](https://github.com/remtoec/TimeLapse/actions/runs/49457175058/artifacts/16840741836) · [Test results and retention](docs/video-export.md#verified-build-71be0582)
+
 ## Classic editor
 
 The original controls below are available under **Classic editor**.

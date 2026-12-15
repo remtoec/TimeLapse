@@ -59,3 +59,7 @@ Additional x86 host stress test with Python OpenCV 5.1 and one OpenCV thread. Ea
 No test has yet loaded thousands of distinct originals. The application benchmark should be used to collect phone measurements.
 
 The local unsigned release build completed R8 and resource shrinking. The release APK passed 16 KB ZIP and ELF checks. No release was published. Debug, benchmark and release share the original application ID. Astro and Studio each use independent IDs. Use the same development certificate for updates.
+
+## Studio build 71be0582 verification
+
+The first hosted build encountered Maven Central rate limiting. CI now uses a Google-hosted Central mirror first. An initial emulator launch failed to find the AVD. The script now specifies its directory and checks for the AVD before starting. [The final run](https://github.com/remtoec/TimeLapse/actions/runs/49457175058) succeeded. Studio's visible export action produced two stills and four verified MP4s from synthetic portrait inputs on Android 15. Each movie decoded to 60 frames at 30 fps. Local debug lint finished with 0 errors and 138 warnings. See [verified APK, test artifacts and limitations](docs/video-export.md#verified-build-71be0582). The next verification step is a real S25 Ultra portrait export and playback in Gallery.

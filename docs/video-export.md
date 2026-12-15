@@ -56,3 +56,17 @@ Use a clean test runner with no other device connected. The script creates or re
 3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
+
+## Verified build 71be0582
+
+[Actions run 49457175058](https://github.com/remtoec/TimeLapse/actions/runs/49457175058) passed both the ARM64 build and x86_64 emulator job. GitHub requires sign-in for artifact downloads. The [Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49457175058/artifacts/16840459733) has a 30-day retention period. The [emulator evidence ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49457175058/artifacts/16840741836) has a 14-day retention period. When an artifact expires, use a newer successful build or rebuild from the commit hash above. A different development certificate can prevent in-place updates.
+
+The extracted app-studio.apk checksum was independently verified against the runner's checksum file. The APK signature, ARM64 packaging and 16 KB alignment were also checked after download. SHA-256 of the APK inside the ZIP follows.
+
+```text
+f2f65c764a2003a5ee90366b9da825a0871540ce23cf33999061e223f0650464
+```
+
+The emulator test passed in 47.672 seconds on Android 15. Both still outputs decoded. FFprobe independently counted 60 H.264 frames in each of the four MP4s, 360 × 480, 30 fps, 2.000 seconds. FFmpeg decoded all four files to the null output without errors. [Timelapse screen](screens/timelapse.png) and [trail settings](screens/trail-video.png) were captured from the emulator with synthetic inputs.
+
+The test loaded fixture metadata directly, including one exclusion. It bypassed the document picker and automated meteor analysis. The emulator was running a debug build with the same Studio code. This validates real Android file creation and decoding in that configuration. Physical S25 Ultra hardware encoding, Samsung Gallery, real OM-1 data, 4K, HEVC and sustained 435-frame exports remain device checks.

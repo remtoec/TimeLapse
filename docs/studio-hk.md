@@ -2,6 +2,10 @@
 
 [English guide](studio.md) · [安裝及建置](../BUILDING.md)
 
+以下是 Android 模擬器的實際操作畫面。測試相片左上角的紅色方塊用於檢查直幅影片方向。
+
+<img src="screens/timelapse.png" alt="Timelapse · 縮時攝影" width="300"> <img src="screens/trail-video.png" alt="Star Trails Video · 星軌影片" width="300">
+
 ## 首次匯出縮時影片
 
 1. 在 [GitHub Actions](https://github.com/remtoec/TimeLapse/actions?query=branch%3Acodex%2Fastro-arm64) 下載 **TimeLapse-Studio** ZIP，用「我的檔案」解壓縮，再開啟 **app-studio.apk**。請保留舊版 TimeLapse 和 TimeLapse Astro。新程式有獨立的專案儲存空間，需要重新選擇相片資料夾。
