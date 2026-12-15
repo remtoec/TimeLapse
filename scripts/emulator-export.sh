@@ -37,15 +37,15 @@ sleep 12
 adb shell input keyevent KEYCODE_BACK
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w -r com.dan.timelapse.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/test.log
+adb shell am instrument -w -r com.dan.timelapse.astro.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/test.log
 adb logcat -d -s AndroidRuntime:E TestRunner:E >evidence/errors.log
 # ADB occasionally disconnects after instrumentation. Never upload a partial copy.
 copy_evidence() {
     local name=$1 expected actual attempt
     for attempt in 1 2 3; do
         if timeout 15 adb wait-for-device &&
-            expected=$(timeout 15 adb shell run-as com.dan.timelapse sha256sum "files/$name") &&
-            timeout 30 adb exec-out run-as com.dan.timelapse cat "files/$name" >"evidence/$name.part" &&
+            expected=$(timeout 15 adb shell run-as com.dan.timelapse.astro sha256sum "files/$name") &&
+            timeout 30 adb exec-out run-as com.dan.timelapse.astro cat "files/$name" >"evidence/$name.part" &&
             [[ -s "evidence/$name.part" ]]; then
             actual=$(sha256sum "evidence/$name.part")
             if [[ ${expected%% *} == "${actual%% *}" ]]; then
@@ -61,7 +61,7 @@ copy_evidence() {
 }
 if ! grep -q 'OK (1 test)' evidence/test.log; then
     for i in 0 1 2 3 4 5 6 7 8; do
-        adb exec-out run-as com.dan.timelapse cat "files/screen-$i.png" >"evidence/screen-$i.png" || true
+        adb exec-out run-as com.dan.timelapse.astro cat "files/screen-$i.png" >"evidence/screen-$i.png" || true
     done
     exit 1
 fi

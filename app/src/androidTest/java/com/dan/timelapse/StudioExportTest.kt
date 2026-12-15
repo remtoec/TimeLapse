@@ -197,6 +197,8 @@ class StudioExportTest {
     }
 
     @Test fun exportPortraitMovies(){
+        assertEquals("com.dan.timelapse.astro",context.packageName)
+        assertEquals("TimeLapse Astro",context.getString(R.string.app_name))
         val frames=List(61,::fixture).also { it[30].excluded=true }
         val modes=listOf(OutputMode.TIMELAPSE,OutputMode.TRAIL_VIDEO,OutputMode.TRAIL_VIDEO,OutputMode.METEORS,OutputMode.TRAILS,OutputMode.COMPOSITE)
         for((j,mode) in modes.withIndex()){

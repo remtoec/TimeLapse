@@ -19,13 +19,13 @@ class ProcessingService:Service(){
         }
         val channel="processing"
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(channel,"TimeLapse",NotificationManager.IMPORTANCE_LOW))
+            NotificationChannel(channel,getString(R.string.app_name),NotificationManager.IMPORTANCE_LOW))
         val notification=Notification.Builder(this,channel)
-            .setContentTitle("TimeLapse • Processing")
+            .setContentTitle(getString(R.string.app_name)+" • "+say("Processing","處理中"))
             .setSmallIcon(android.R.drawable.stat_sys_upload)
             .setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(this,0,Intent(this,Studio::class.java),PendingIntent.FLAG_IMMUTABLE))
-            .addAction(Notification.Action.Builder(null,"Cancel",PendingIntent.getService(this,1,
+            .addAction(Notification.Action.Builder(null,local("Cancel"),PendingIntent.getService(this,1,
                 Intent(this,ProcessingService::class.java).setAction("cancel"),PendingIntent.FLAG_IMMUTABLE)).build())
             .build()
         startForeground(10,notification,if(Build.VERSION.SDK_INT>=35)ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING

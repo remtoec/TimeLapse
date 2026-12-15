@@ -26,12 +26,12 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.dan.timelapse"
+        applicationId "com.dan.timelapse.astro"
         ndk { abiFilters targetAbi }
         minSdkVersion 29
         targetSdk 37
-        versionCode 14
-        versionName '2.6-dev'
+        versionCode 15
+        versionName '2.7-dev'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
@@ -57,19 +57,11 @@ android {
             signingConfig signingConfigs.debug
             matchingFallbacks = ["release"]
         }
-        // Independent app storage and identity for diagnosing install conflicts.
+        // All variants share Astro's identity. Only this optimized build is distributed.
         astro {
             initWith benchmark
-            applicationIdSuffix ".astro"
-            versionNameSuffix "-astro"
+            if (file("keystore.config").exists()) signingConfig signingConfigs."default"
             matchingFallbacks = ["release"]
-        }
-        // The older Astro CI key was ephemeral. Allow an independent install
-        // without requiring deletion of its project or persisted URI grants.
-        studio {
-            initWith astro
-            applicationIdSuffix ".studio"
-            versionNameSuffix "-studio"
         }
         release {
             if (file("keystore.config").exists()) signingConfig signingConfigs."default"

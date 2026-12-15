@@ -54,7 +54,7 @@ class Workspace(private val s:Studio) {
         val header=LinearLayout(s).apply {
             gravity=android.view.Gravity.CENTER_VERTICAL
             addView(s.label().apply {
-                text="Studio"
+                text="Astro"
                 typeface=Typeface.DEFAULT_BOLD
                 textSize=20f
                 setTextColor(Ink.text)

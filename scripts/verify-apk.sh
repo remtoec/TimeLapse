@@ -10,7 +10,7 @@ zipalign -c 4 "$apk"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 aapt dump badging "$apk" >"$tmp/info"
-grep "^package: name='com.dan.timelapse' versionCode=" "$tmp/info"
+grep "^package: name='com.dan.timelapse.astro' versionCode=" "$tmp/info"
 grep -Fx "sdkVersion:'29'" "$tmp/info"
 grep -Fx "targetSdkVersion:'37'" "$tmp/info"
 grep -Fx "native-code: 'arm64-v8a'" "$tmp/info"

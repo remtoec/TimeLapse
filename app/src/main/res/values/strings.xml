@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">TimeLapse</string>
+    <string name="app_name">TimeLapse Astro</string>
     <string-array name="effect">
         <item>None</item>
         <item>Average</item>
