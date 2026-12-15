@@ -8,6 +8,19 @@ Extract **app-astro.apk**. All six modes and the classic editor are in this one 
 
 [English guide](docs/studio.md) · [香港繁體中文操作指南](docs/studio-hk.md) · [Video implementation and tests](docs/video-export.md) · [Control reference](docs/controls.md) · [操作速查表](docs/controls-hk.md)
 
+## Start with your photos
+
+| Goal | Steps |
+| --- | --- |
+| Find meteors in a mixed folder | **Frames → Folder → Group by framing**. Choose the tripod view. Keep the ordinary sky frames for comparison. |
+| Make a meteor photo | Choose **Meteor Finder**, adjust the sky line and **Scan**. Check each streak with **Bright crop**. **Keep** the real ones, then **Choose merge → Meteor Composite · Add → Preview → Export photo**. |
+| Make star trails | Choose **Star Trails** for a still or **Star Trails Video** for a movie. Pick Progressive or Comet and check the preview. |
+| Make a timelapse | Import, sort and exclude unwanted photos. Choose **Timelapse → Settings → Export MP4**. At 30 fps, 435 photos produce 14.5 seconds with every photo included. |
+
+**北海道流星相片** · 在「相片」選擇資料夾，按構圖分組後選取同一機位。保留沒有流星的相片作比較。選「流星篩選」，調整分界線並掃描。逐條檢閱後按「保留」，再選「選擇合成方式 → 流星合成 · 相加」，預覽後匯出相片。
+
+## Working safely
+
 **Sky boundary** · On the photo, drag the solid centre dot up or down. Drag an outer ring to tilt the line. **Frames → Last scan** reopens the latest completed grouping or meteor analysis. Save later decisions with **Save project**. **Temporary files** shows the amount of removable working data.
 
 **天空分界線** · 在相片上拖動中間實心點可上下移動，拖動兩端的圓環可旋轉。「相片 → 上次掃描」可重開最近完成的構圖分組或流星分析。檢閱後請按「儲存專案」。按「暫存檔案」可查看能夠清除的容量。
@@ -33,6 +46,10 @@ For your first timelapse, choose **Frames → Folder**, then **Settings** and **
 <img src="docs/screens/start.png" width="245" alt="Astro import"> <img src="docs/screens/timelapse.png" width="245" alt="Frame review"> <img src="docs/screens/trail-video.png" width="245" alt="Video settings">
 
 Choose a mode beside **Astro** at the top. With 435 photos selected, the default 30 fps timelapse runs for 14.5 seconds. The estimate above **Export MP4** changes with your settings. Turn the phone sideways to keep the preview on the left and controls on the right. [See the landscape layout](docs/screens/landscape.png).
+
+## Development
+
+Read the [engineering handover](docs/HANDOVER.md) for the code map, current risks, UI priorities and acceptance checks. [Build instructions](BUILDING.md) cover signing and verification. [Progress](PROGRESS.md) distinguishes emulator results from outstanding phone tests.
 
 ## Classic editor
 
