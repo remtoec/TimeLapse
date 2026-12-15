@@ -12,10 +12,27 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
-      - run: ./gradlew testDebugUnitTest assembleDebug
+      - name: Use isolated SDK packages for AGP 8
+        run: |
+          echo "ANDROID_HOME=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/sdk"
+          cp -r "$ANDROID_HOME/licenses" "$RUNNER_TEMP/sdk/"
+      - run: sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+      - name: Restore optional stable development signer
+        env:
+          SIGNER: ${{ secrets.TIMELAPSE_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$SIGNER" ]; then
+            mkdir -p ~/.android
+            printf "%s" "$SIGNER" | base64 -d > ~/.android/debug.keystore
+          fi
+      - run: ./gradlew testDebugUnitTest assembleDebug assembleBenchmark
       - run: bash tools/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk
+      - run: bash tools/verify-apk.sh app/build/outputs/apk/benchmark/app-benchmark.apk
       - uses: actions/upload-artifact@v4
         with:
           name: TimeLapse-arm64
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/benchmark/*.apk

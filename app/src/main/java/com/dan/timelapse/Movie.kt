@@ -8,7 +8,7 @@ import kotlin.math.*
 
 data class MovieOptions(val mode:Int,val style:Int,val fps:Int,val edge:Int,val bitrate:Int,val hevc:Boolean,
     val hold:Int,val length:Int,val skip:Int,val horizon:Double,val opacity:Double,val threshold:Int,
-    val kind:Int,val linear:Boolean,val duration:Int,val visibility:Int,val gain:Double,val preview:Boolean)
+    val kind:Int,val linear:Boolean,val duration:Int,val visibility:Int,val gain:Double,val preview:Boolean,val deflicker:Boolean,val wb:Boolean)
 
 class MovieControls(val s:Studio){
     val mode=s.choices("Star Trails 星軌合成","Star Trails Video 星軌影片","Meteor Animation 流星動畫","Timelapse 縮時攝影")
@@ -24,21 +24,24 @@ class MovieControls(val s:Studio){
     val opacity=s.number("Opacity",100)
     val threshold=s.number("Noise",6)
     val kind=s.choices("Noise aware","Lighten","Intensity")
-    val linear=CheckBox(s).apply { text="Linear decay" }
+    val linear=CheckBox(s).apply { text=s.local("Linear decay") }
     val duration=s.number("Seconds",10)
     val visible=s.number("Visible ms",700)
+    val smooth=CheckBox(s).apply { text=s.local("Deflicker") }
+    val balance=CheckBox(s).apply { text=s.local("Smooth WB") }
     fun controls()=with(s){
-        panel.addView(label().apply { text="Trails   /   Motion" })
+        panel.addView(label().apply { text=local("Trails   /   Motion") })
         row(mode)
         row(trails,meteor)
         row(size,fps,codec)
-        panel.addView(label().apply { text="Mbps   /   Final hold (s)   /   Frame stride" })
+        panel.addView(label().apply { text=local("Mbps   /   Final hold (s)   /   Frame stride") })
         row(rate,hold,skip)
-        panel.addView(label().apply { text="Trail length (frames)   /   Opacity %   /   Noise" })
+        panel.addView(label().apply { text=local("Trail length (frames)   /   Opacity %   /   Noise") })
         row(length,opacity,threshold)
         row(kind,linear)
-        panel.addView(label().apply { text="Meteor movie (s)   /   Visibility (ms)" })
+        panel.addView(label().apply { text=local("Meteor movie (s)   /   Visibility (ms)") })
         row(duration,visible)
+        row(smooth,balance)
         row(button("Preview"){ launch(true) },button("Export"){ launch(false) })
     }
     fun launch(preview:Boolean){
@@ -48,7 +51,7 @@ class MovieControls(val s:Studio){
             rate.value(45,1,500)*1000000,codec.selectedItemPosition==0,hold.value(2,0,60),length.value(30,1,5000),
             skip.value(1,1,1000),s.review.horizon.value(75,5,100)/100.0,opacity.value(100,0,100)/100.0,
             if(kind.selectedItemPosition==0) threshold.value(6,0,100) else 0,kind.selectedItemPosition,
-            linear.isChecked,duration.value(10,1,600),visible.value(700,1,60000),s.review.gain.value(100,0,500)/100.0,preview)
+            linear.isChecked,duration.value(10,1,600),visible.value(700,1,60000),s.review.gain.value(100,0,500)/100.0,preview,smooth.isChecked,balance.isChecked)
         val frames=s.active.filterIndexed { i,_-> i%options.skip==0 }
         val png=s.review.format.selectedItemPosition==1
         s.work(true){ Renderer(s,frames,options).run(png) }
@@ -58,7 +61,9 @@ class MovieControls(val s:Studio){
 class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
     val first=input.firstOrNull() ?: error("Import JPEGs first")
     val sky=s.review.sky
-    val ratio=if(o.mode==0 && !o.preview)1.0 else min(1.0,(if(o.preview)960 else o.edge).toDouble()/max(first.width,first.height))
+    val edge=if(o.preview)960 else o.edge
+    val ratio=if(o.mode==0 && !o.preview)1.0 else minOf(1.0,edge.toDouble()/max(first.width,first.height),
+        edge*9.0/16/min(first.width,first.height))
     val w=if(o.mode==0 && !o.preview)first.width else (first.width*ratio).toInt()/2*2
     val h=if(o.mode==0 && !o.preview)first.height else (first.height*ratio).toInt()/2*2
     val hold=o.hold*o.fps
@@ -68,7 +73,9 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
         if(b.width==w && b.height==h)return b
         return Bitmap.createScaledBitmap(b,w,h,true).also { b.recycle() }
     }
+    var emitted=0
     fun emit(b:Bitmap){
+        emitted++
         check(!s.cancelled){ "Cancelled" }
         if(o.preview){
             val copy=b.copy(Bitmap.Config.ARGB_8888,false)
@@ -87,6 +94,18 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
             check(s.filesDir.usableSpace>(seconds+o.hold+3L)*o.bitrate/4){ "Insufficient space" }
             encoder=VideoEncoder.create(file.path,o.fps,w,h,o.bitrate,o.hevc)
             try { render(png) }finally { encoder!!.release() }
+            val checkFile=android.media.MediaExtractor()
+            try {
+                checkFile.setDataSource(file.path)
+                check(checkFile.trackCount==1)
+                checkFile.selectTrack(0)
+                var count=0
+                while(checkFile.sampleTime>=0){
+                    checkFile.advance();count++
+                    check(!s.cancelled){ "Cancelled" }
+                }
+                check(count==emitted){ "Incomplete MP4 • $count / $emitted" }
+            }finally{ checkFile.release() }
             s.publisher.publish("mp4"){ fd ->
                 file.inputStream().use { source -> FileOutputStream(fd.fileDescriptor).use { source.copyTo(it) } }
             }
@@ -95,10 +114,14 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
     fun render(png:Boolean){
         if(o.mode==2){ animate();return }
         if(o.mode==3){
+            val filter=Deflicker(o.wb)
             input.forEachIndexed { i,f->
                 s.progress(i,input.size)
                 val b=read(f)
-                try { emit(b) }finally{ b.recycle() }
+                try {
+                    val frame=if(o.deflicker || o.wb)filter.correct(b) else b
+                    try { emit(frame) }finally { if(frame!==b)frame.recycle() }
+                }finally{ b.recycle() }
             }
             return
         }

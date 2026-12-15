@@ -48,7 +48,16 @@ android {
                 signingConfig signingConfigs.'default'
             }
         }
+        benchmark {
+            initWith release
+            minifyEnabled false
+            externalNativeBuild { cmake { arguments "-DCMAKE_BUILD_TYPE=Release" } }
+            debuggable false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ["release"]
+        }
         release {
+            if (file("keystore.config").exists()) signingConfig signingConfigs."default"
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

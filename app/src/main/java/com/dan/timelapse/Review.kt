@@ -41,6 +41,7 @@ class Review(val s:Studio){
             button("Class / width"){ adjust() })
         row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) },
             button("Bulk ≥"){ bulk() })
+        panel.addView(label().apply { text="Gain %   /   Blend   /   Photo type" })
         row(gain,blend,format)
         row(button("Preview"){ render(false) },button("Export photo"){ render(true) })
     }

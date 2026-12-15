@@ -11,6 +11,7 @@ import java.io.File
 import java.util.concurrent.*
 
 class Studio:Activity() {
+    val movie by lazy { MovieControls(this) }
     val review by lazy { Review(this) }
     val publisher by lazy { Export(contentResolver){ check(!cancelled){ "Cancelled" } } }
     fun message(text:String){ status.text=text }
@@ -51,11 +52,11 @@ class Studio:Activity() {
         })
     }
     fun button(name:String, action:()->Unit)=Button(this).apply {
-        text=name;isAllCaps=false;textSize=14f
+        text=local(name);isAllCaps=false;textSize=14f
         setOnClickListener { if(!busy) action() }
     }
     fun choices(vararg items:String)=Spinner(this).apply {
-        adapter=ArrayAdapter(this@Studio,android.R.layout.simple_spinner_dropdown_item,items)
+        adapter=ArrayAdapter(this@Studio,android.R.layout.simple_spinner_dropdown_item,items.map { local(it) })
     }
     fun label()=TextView(this).apply { textSize=15f;setPadding(dp(6),dp(5),0,dp(5)) }
     override fun onCreate(state:Bundle?){
@@ -71,7 +72,7 @@ class Studio:Activity() {
         }
         image=TouchImageView(this)
         root.addView(image,LinearLayout.LayoutParams(-1,0,1f))
-        info=label().apply { text="TimeLapse   /   JPEG • Offline" }
+        info=label().apply { text=local("TimeLapse   /   JPEG • Offline") }
         root.addView(info)
         seek=SeekBar(this)
         root.addView(seek,-1,dp(40))
@@ -88,7 +89,7 @@ class Studio:Activity() {
             startActivity(Intent(this,MainActivity::class.java))
         })
         sort=choices("EXIF","Filename","Modified")
-        reverse=CheckBox(this).apply { text="Reverse" }
+        reverse=CheckBox(this).apply { text=local("Reverse") }
         row(sort,reverse,button("Sort"){ frames=frames.ordered(sort.selectedItemPosition,reverse.isChecked);mark=0;show(0) })
         row(button("‹"){ show(index-1) },button("Exclude ±"){ current?.let { it.excluded=!it.excluded;show(index) } },button("›"){ show(index+1) })
         row(button("Mark start"){ mark=index;status.text="Start #${mark+1}" },
@@ -96,12 +97,14 @@ class Studio:Activity() {
         row(button("Save project"){ save() },button("Reopen"){ open() },button("Inspect"){ show(index,Int.MAX_VALUE) })
         profile=choices("Battery saver","Balanced","Maximum performance","Maximum quality")
         profile.setSelection(1)
-        cool=CheckBox(this).apply { text="Pause if hot";isChecked=true }
+        cool=CheckBox(this).apply { text=local("Pause if hot");isChecked=true }
         row(profile,cool)
-        panel.addView(label().apply { text="Meteor Composite   •   流星合成" })
-        panel.addView(label().apply { text="Reference   /   Sky %   /   Noise threshold" })
+        presets(movie)
+        night(root)
+        panel.addView(label().apply { text=local("Meteor Composite   •   流星合成") })
+        panel.addView(label().apply { text=local("Reference   /   Sky %   /   Noise threshold") })
         review.controls()
-        MovieControls(this).controls()
+        movie.controls()
         summary=label()
         panel.addView(summary)
         row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })
@@ -190,12 +193,12 @@ class Studio:Activity() {
         performance=profile.selectedItemPosition
         autoPause=cool.isChecked
         busy=true;cancelled=false;paused=false;start=SystemClock.elapsedRealtime()
-        status.text="Working…"
+        status.text=local("Working…")
         pool.execute {
             val result=try { task();"Done" }catch(e:Throwable){ e.message ?: e.toString() }
             runOnUiThread {
                 if(foreground){ stopService(Intent(this,ProcessingService::class.java));ProcessingService.cancel=null }
-                busy=false;status.text=result;seek.progress=index
+                busy=false;status.text=local(result);seek.progress=index
             }
         }
     }

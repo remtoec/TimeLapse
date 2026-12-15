@@ -1,133 +1,125 @@
 package com.dan.timelapse.video
 
 import android.graphics.Bitmap
-import android.graphics.Rect
-import android.media.MediaCodec
-import android.media.MediaCodecInfo
-import android.media.MediaFormat
-import android.media.MediaMuxer
+import android.media.*
+import android.os.SystemClock
 import android.view.Surface
 import org.opencv.android.Utils
 import org.opencv.core.Mat
-import org.opencv.core.Range
 
-class VideoEncoder(
-    private val frameRate: Int,
-    width: Int,
-    height: Int,
-    private val encoder: MediaCodec,
-    private val muxer: MediaMuxer,
-    private val surface: Surface
+class VideoEncoder private constructor(
+    val fps:Int, val width:Int, val height:Int,
+    private val encoder:MediaCodec, private val muxer:MediaMuxer,
+    private val surface:Surface
 ) {
     companion object {
-        private const val TIMEOUT = 100L
-        private const val MIME_TYPE_H264 = "video/avc"
-        private const val MIME_TYPE_H265 = "video/hevc"
+        fun create(path:String,fps:Int,width:Int,height:Int,bitRate:Int,h265:Boolean):VideoEncoder{
+            val codecs=MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+                .filter { it.isEncoder && !it.isAlias }.sortedByDescending { it.isHardwareAccelerated }
+            val formats=if(h265)listOf("video/hevc","video/avc") else listOf("video/avc")
+            var failure:Exception?=null
+            for(info in codecs)for(mime in formats){
+                if(mime !in info.supportedTypes)continue
+                var encoder:MediaCodec?=null
+                var surface:Surface?=null
+                try{
+                    val caps=info.getCapabilitiesForType(mime)
+                    if(MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface !in caps.colorFormats)continue
+                    val vc=caps.videoCapabilities ?: continue
+                    val w=width/ vc.widthAlignment*vc.widthAlignment
+                    val h=height/ vc.heightAlignment*vc.heightAlignment
+                    if(!vc.areSizeAndRateSupported(w,h,fps.toDouble()))continue
+                    val rate=vc.bitrateRange.clamp(if(bitRate>0)bitRate else (w.toLong()*h*fps/6).toInt())
+                    val format=MediaFormat.createVideoFormat(mime,w,h).apply {
+                        setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
+                        setInteger(MediaFormat.KEY_BIT_RATE,rate)
+                        setInteger(MediaFormat.KEY_FRAME_RATE,fps)
+                        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
+                        setInteger(MediaFormat.KEY_MAX_B_FRAMES,0)
+                    }
+                    encoder=MediaCodec.createByCodecName(info.name)
+                    encoder.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
+                    surface=encoder.createInputSurface()
+                    encoder.start()
+                    val muxer=MediaMuxer(path,MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                    return VideoEncoder(fps,w,h,encoder,muxer,surface)
+                }catch(e:Exception){
+                    failure=e
+                    surface?.release()
+                    encoder?.release()
+                }
+            }
+            error("No encoder for ${width}×$height at $fps fps. Try lower settings. ${failure?.message.orEmpty()}")
+        }
+    }
+    private var track=-1
+    private val info=MediaCodec.BufferInfo()
+    private var sent=0
+    private var received=0
+    private var legacy:Bitmap?=null
+    var isOpened=true
+        private set
 
-        //ref ranges for 1080p / 30 fps
-        private val BITRATE_REF_H264 = Range(3000000, 6000000)
-        private val BITRATE_REF_H265 = Range(BITRATE_REF_H264.start / 2, BITRATE_REF_H264.end / 2)
-
-        private fun getBitRate(refValue: Int, refRange: Range, width: Int, height: Int, fps_: Int): Int {
-            val fps = if (fps_ < 30) 30 else fps_
-            val alpha = (width.toDouble() * height * fps) / (1920.0 * 1080.0 * 30)
-            val range = Range( (refRange.start * alpha).toInt(), (refRange.end * alpha).toInt())
-
-            return when {
-                0 == refValue || refValue > range.end -> range.end
-                refValue < range.start -> range.start
-                else -> refValue
+    private fun drain(end:Boolean){
+        if(end)encoder.signalEndOfInputStream()
+        var last=SystemClock.elapsedRealtime()
+        while(true){
+            when(val index=encoder.dequeueOutputBuffer(info,if(end)10000L else 0L)){
+                MediaCodec.INFO_TRY_AGAIN_LATER->{
+                    if(!end)return
+                    check(SystemClock.elapsedRealtime()-last<15000){ "Encoder timeout" }
+                }
+                MediaCodec.INFO_OUTPUT_FORMAT_CHANGED->{
+                    check(track<0)
+                    track=muxer.addTrack(encoder.outputFormat)
+                    muxer.start()
+                }
+                else->if(index>=0){
+                    last=SystemClock.elapsedRealtime()
+                    try {
+                        if(info.size>0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG==0){
+                            check(track>=0)
+                            info.presentationTimeUs=received*1000000L/fps
+                            muxer.writeSampleData(track,checkNotNull(encoder.getOutputBuffer(index)),info)
+                            if(info.flags and MediaCodec.BUFFER_FLAG_PARTIAL_FRAME==0)received++
+                        }
+                    }finally { encoder.releaseOutputBuffer(index,false) }
+                    if(info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM!=0)return
+                }
             }
         }
-
-        fun create(path: String, fps: Int, width: Int, height: Int, bitRate_: Int, h265: Boolean): VideoEncoder {
-            val mimeType = if (h265) MIME_TYPE_H265 else MIME_TYPE_H264
-            val bitRateRange = if (h265) BITRATE_REF_H265 else BITRATE_REF_H264
-            val bitRate = getBitRate(bitRate_, bitRateRange, width, height, fps)
-            val format = MediaFormat.createVideoFormat(mimeType, width, height)
-
-            format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-            format.setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
-            format.setInteger(MediaFormat.KEY_FRAME_RATE, fps)
-            format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 5)
-            format.setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_FULL)
-            format.setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
-
-            val encoder = MediaCodec.createEncoderByType(mimeType)
-            encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-            val surface = encoder.createInputSurface()
-            encoder.start()
-
-            val muxer = MediaMuxer(path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-
-            return VideoEncoder(fps, width, height, encoder, muxer, surface)
-        }
     }
 
-    private val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    private val bitmapRect = Rect(0,0, width - 1, height - 1)
-    private var frameIndex = 0
-    private var open = true
-    private var videoTrackIndex = -1
-    private val bufferInfo = MediaCodec.BufferInfo()
-
-    val isOpened: Boolean
-        get() = open
-
-    private fun drainEncoder(end: Boolean) {
-        if (end) encoder.signalEndOfInputStream()
-
-        while (true) {
-            val outBufferId = encoder.dequeueOutputBuffer(bufferInfo, TIMEOUT)
-            if (outBufferId >= 0) {
-                val encodedBuffer = encoder.getOutputBuffer(outBufferId) ?: break
-                bufferInfo.presentationTimeUs = frameIndex.toLong() * 1000000L / frameRate.toLong()
-                muxer.writeSampleData(videoTrackIndex, encodedBuffer, bufferInfo)
-                encoder.releaseOutputBuffer(outBufferId, false)
-                if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break
-                if ((bufferInfo.flags and (MediaCodec.BUFFER_FLAG_CODEC_CONFIG or MediaCodec.BUFFER_FLAG_PARTIAL_FRAME)) == 0) frameIndex += 1
-            } else if (MediaCodec.INFO_TRY_AGAIN_LATER == outBufferId) {
-                if (!end) break
-            } else if (MediaCodec.INFO_OUTPUT_FORMAT_CHANGED == outBufferId) {
-                videoTrackIndex = muxer.addTrack(encoder.outputFormat)
-                muxer.start()
-            }
-
-        }
-    }
-
-    fun release() {
-        if (!open) return
-
-        drainEncoder(true)
-
-        open = false
-        encoder.stop()
-        encoder.release()
-
-        if (videoTrackIndex >= 0) muxer.stop()
-        muxer.release()
-        surface.release()
-    }
-
-    fun submit(frame: Bitmap) {
-        check(open)
-        drainEncoder(false)
+    fun submit(frame:Bitmap){
+        check(isOpened)
+        drain(false)
         val canvas=surface.lockHardwareCanvas()
-        try { canvas.drawBitmap(frame,null,Rect(0,0,canvas.width,canvas.height),null) }
-        finally { surface.unlockCanvasAndPost(canvas) }
-        drainEncoder(false)
+        try {
+            canvas.drawBitmap(frame,null,android.graphics.Rect(0,0,width,height),
+                android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        }finally { surface.unlockCanvasAndPost(canvas) }
+        sent++
+        drain(false)
     }
-
-    fun write(frame: Mat) {
-        if (!open) return
-
-        Utils.matToBitmap(frame, bitmap)
-
-        val canvas = surface.lockCanvas(null) ?: return
-        canvas.drawBitmap(bitmap, null, bitmapRect, null)
-        surface.unlockCanvasAndPost(canvas)
-
-        drainEncoder(false)
+    fun write(frame:Mat){
+        val b=legacy ?: Bitmap.createBitmap(frame.cols(),frame.rows(),Bitmap.Config.ARGB_8888).also { legacy=it }
+        Utils.matToBitmap(frame,b)
+        submit(b)
+    }
+    fun release(){
+        if(!isOpened)return
+        isOpened=false
+        try {
+            if(sent>0){
+                drain(true)
+                check(received==sent){ "Encoder produced $received of $sent frames" }
+            }
+        } finally {
+            runCatching { encoder.stop() }
+            encoder.release()
+            legacy?.recycle()
+            surface.release()
+            try { if(track>=0)muxer.stop() }finally { muxer.release() }
+        }
     }
 }
