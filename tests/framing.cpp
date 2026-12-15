@@ -36,5 +36,8 @@ int main(){
     }
     cout<<"Same framing min "<<low<<" shifted max "<<high<<endl;
     assert(low>=.80 && high<.80);
-    assert(framing::fingerprint(Mat(216,288,CV_8U,Scalar(5))).empty());
+    Mat flat(216,288,CV_8U,Scalar(5));
+    assert(framing::fingerprint(flat).empty());
+    flat.rowRange(0,165).setTo(Scalar(90));
+    assert(framing::fingerprint(flat).empty());
 }

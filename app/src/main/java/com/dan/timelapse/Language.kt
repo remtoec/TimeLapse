@@ -4,6 +4,7 @@ import android.content.Context
 
 private val hk=mapOf(
     "Group by framing" to "按構圖分組","Choose framing" to "選擇構圖","Show all" to "顯示全部",
+    "group" to "組相片","single" to "張獨立相片","photos" to "張相片",
     "Group" to "組別","Single photo" to "單張相片","groups" to "組相片","singles" to "張獨立相片",
     "Grouping complete" to "構圖分組完成","All photos" to "全部相片","Cannot read photos" to "無法讀取相片",
     "Meteor Finder" to "流星篩選","Scan" to "掃描","Choose merge" to "選擇合成方式","Scan complete" to "掃描完成",

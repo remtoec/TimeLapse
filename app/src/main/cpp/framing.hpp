@@ -26,12 +26,15 @@ inline std::vector<int64_t> fingerprint(const cv::Mat& gray) {
     float cutoff=std::max(1.25f,strength[cells/9]);
     std::vector<int64_t> bits(4*words);
     int edges=0,columns=0,horizontal=0;
+    float mass[6]={},height[6]={};
     for(int k=0;k<cells;k++){
         int i=k%48,j=16+k/48;
         float dx=x.at<float>(j,i),dy=y.at<float>(j,i);
         float mag=std::hypot(dx,dy);
         if(mag<cutoff)continue;
         columns|=1<<(i/8);
+        mass[i/8]+=mag;
+        height[i/8]+=mag*j;
         ++edges;
         if(std::abs(dx)>.38f*mag)++horizontal;
         float planes[]={dx,-dx,dy,-dy};
@@ -39,7 +42,19 @@ inline std::vector<int64_t> fingerprint(const cv::Mat& gray) {
             bits[p*words+k/64]|=uint64_t(1)<<(k%64);
     }
     // Dark sky, isolated lights and a featureless horizontal band are ambiguous.
-    if(edges<56 || horizontal<12 || __builtin_popcount(columns)<3)return {};
+    if(edges<56 || __builtin_popcount(columns)<3)return {};
+    if(horizontal<12){
+        // Gently sloping ridges can have only near-vertical gradients. Look
+        // for a change in edge height across well-supported image strips.
+        float top=48,bottom=0;
+        int supported=0;
+        for(int i=0;i<6;i++)if(mass[i]>=8*cutoff){
+            top=std::min(top,height[i]/mass[i]);
+            bottom=std::max(bottom,height[i]/mass[i]);
+            ++supported;
+        }
+        if(supported<3 || bottom-top<1.2f)return {};
+    }
     return bits;
 }
 }

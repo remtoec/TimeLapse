@@ -25,7 +25,7 @@ class Compositions(private val s:Studio) {
         groupButton.text=when {
             chosen!=0 -> s.local("Group")+" $chosen · ${s.frames.size}"
             source.isEmpty() -> s.local("Group by framing")
-            else -> s.local("Choose framing")+" · "+source.map { it.group }.distinct().size
+            else -> s.local("Choose framing")
         }
         s.decorate(groupButton,R.drawable.studio_frames,Ink.mint)
     }
@@ -110,7 +110,7 @@ class Compositions(private val s:Studio) {
                 }
                 val group=rows[i]
                 val first=group.first()
-                val title=if(group.size==1)s.local("Single photo") else s.local("Group")+" ${first.group}  ·  ${group.size}"
+                val title=if(group.size==1)s.local("Single photo") else s.local("Group")+" ${first.group}  ·  ${group.size} "+s.local("photos")
                 val names=if(group.size==1)first.name else first.name+" → "+group.last().name
                 (row.getChildAt(1) as TextView).text=(if(chosen==first.group)"✓ " else "")+title+"\n"+names+"\n${first.width} × ${first.height}"
                 val image=row.getChildAt(0) as ImageView
@@ -126,7 +126,9 @@ class Compositions(private val s:Studio) {
                 return row
             }
         }
-        val title="${rows.size-singles} "+s.local("groups")+" · $singles "+s.local("singles")
+        val groups=rows.size-singles
+        val title="$groups "+s.local(if(groups==1)"group" else "groups")+" · $singles "+
+            s.local(if(singles==1)"single" else "singles")
         AlertDialog.Builder(s).setTitle(title)
             .setAdapter(adapter){_,i->choose(rows[i].first().group)}
             .setNeutralButton(s.local("Show all")){_,_->choose(0)}
