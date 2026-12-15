@@ -42,7 +42,7 @@ open class TouchImageView @JvmOverloads constructor(
     private val widgetRect = Rect()
 
     init {
-        bgPaint.color = Color.WHITE
+        bgPaint.color = Color.BLACK
         bgPaint.style = Paint.Style.FILL
     }
 
@@ -60,7 +60,7 @@ open class TouchImageView @JvmOverloads constructor(
         }
 
     private val scaleGestureDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.OnScaleGestureListener {
-        override fun onScale(detector: ScaleGestureDetector?): Boolean {
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
             if (null == detector) return true
             action = max(action, ACTION_SCALE)
             actionScale = detector.scaleFactor
@@ -68,21 +68,21 @@ open class TouchImageView @JvmOverloads constructor(
             return true
         }
 
-        override fun onScaleBegin(p0: ScaleGestureDetector?): Boolean {
+        override fun onScaleBegin(p0: ScaleGestureDetector): Boolean {
             return true
         }
 
-        override fun onScaleEnd(p0: ScaleGestureDetector?) {
+        override fun onScaleEnd(p0: ScaleGestureDetector) {
         }
     })
 
     private val gestureDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-        override fun onDoubleTap(e: MotionEvent?): Boolean {
+        override fun onDoubleTap(e: MotionEvent): Boolean {
             action = max(action, ACTION_DOUBLE_TAP)
             return true
         }
 
-        override fun onScroll(e1: MotionEvent?, e2: MotionEvent?, distanceX: Float, distanceY: Float): Boolean {
+        override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
             action = max(action, ACTION_MOVE)
             actionMove.set(distanceX, distanceY)
             return true
@@ -210,7 +210,7 @@ open class TouchImageView @JvmOverloads constructor(
         }
     }
 
-    override fun onTouchEvent(event: MotionEvent?): Boolean {
+    override fun onTouchEvent(event: MotionEvent): Boolean {
         if (null == event) return true
         val bitmap = this._bitmap ?: return true
 
@@ -259,7 +259,7 @@ open class TouchImageView @JvmOverloads constructor(
         return true
     }
 
-    override fun onDraw(canvas: Canvas?) {
+    override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (null == canvas) return
 

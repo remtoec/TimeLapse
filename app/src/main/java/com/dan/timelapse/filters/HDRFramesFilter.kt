@@ -7,22 +7,20 @@ class HDRFramesFilter(private val size: Int, nextConsumer: FramesConsumer)
     : MultiFramesFilter(size, true, nextConsumer) {
     private val hdrFrame = Mat()
     private val outputFrame = Mat()
-    private val mergeMertens = Photo.createMergeMertensForPipeline()
+    private val mergeMertens = Photo.createMergeMertens()
 
     override fun stopFilter() {
         hdrFrame.release()
         outputFrame.release()
-        mergeMertens.release()
+        mergeMertens.clear()
         super.stopFilter()
     }
 
     override fun consume(index: Int, removedFrame: Mat, frames: List<Mat>) {
-        mergeMertens.push(frames.last())
-        if (!removedFrame.empty()) mergeMertens.pop()
 
         if (frames.size < size) return
 
-        mergeMertens.process(hdrFrame)
+        mergeMertens.process(frames,hdrFrame)
 
         if (!hdrFrame.empty()) {
             hdrFrame.convertTo(outputFrame, frames[0].type(), 255.0)

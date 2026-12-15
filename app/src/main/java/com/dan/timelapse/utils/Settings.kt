@@ -18,7 +18,7 @@ class Settings( private val activity: Activity) {
         val VIDEO_SAVE_FOLDER = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "TimeLapse")
         val PHOTO_SAVE_FOLDER = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "TimeLapse")
 
-        val FPS_VALUES = arrayOf( 5, 10, 15, 20, 25, 30, 60, 120, 240 )
+        val FPS_VALUES = arrayOf( 5, 10, 15, 20, 24, 25, 30, 50, 60, 120, 240 )
 
         const val EXT_VIDEO = "mp4"
         const val EXT_PHOTO = "jpg"
