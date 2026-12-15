@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <android/bitmap.h>
 #include "sky.hpp"
+#include "framing.hpp"
 
 using namespace sky;
 struct Pixels {
@@ -78,4 +79,16 @@ Java_com_dan_timelapse_Astro_stack(JNIEnv* e,jobject,jobject output,jobject refe
         Mat n(dst.mat.size(),CV_8U,counts);
         denoise(dst.mat,ref.mat,src.mat,n,Mat(3,3,CV_64F,v),horizon,ground);
     }catch(const exception& ex){fail(e,ex.what());}
+}
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_com_dan_timelapse_Astro_framing(JNIEnv* e,jobject,jobject input){
+    try {
+        Pixels src(e,input);
+        auto values=framing::fingerprint(luminance(src.mat));
+        static_assert(sizeof(jlong)==sizeof(int64_t));
+        auto out=e->NewLongArray(values.size());
+        if(out && !values.empty())e->SetLongArrayRegion(out,0,values.size(),reinterpret_cast<const jlong*>(values.data()));
+        return out;
+    }catch(const exception& ex){fail(e,ex.what());return nullptr;}
 }

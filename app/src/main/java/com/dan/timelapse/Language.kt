@@ -3,6 +3,9 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Group by framing" to "按構圖分組","Choose framing" to "選擇構圖","Show all" to "顯示全部",
+    "Group" to "組別","Single photo" to "單張相片","groups" to "組相片","singles" to "張獨立相片",
+    "Grouping complete" to "構圖分組完成","All photos" to "全部相片","Cannot read photos" to "無法讀取相片",
     "Meteor Finder" to "流星篩選","Scan" to "掃描","Choose merge" to "選擇合成方式","Scan complete" to "掃描完成",
     "Scan the sky, review streaks, then choose a merge." to "先掃描天空，再檢閱光跡及選擇合成方式。",
     "candidate photos" to "張疑似流星相片","streaks" to "條光跡","kept streaks" to "條已保留光跡",

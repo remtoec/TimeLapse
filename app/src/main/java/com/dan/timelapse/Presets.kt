@@ -22,8 +22,7 @@ fun Studio.presets(movie:MovieControls){
         val defaults=listOf(75,if(i==0)2 else 3,100,when(i){5->12;6->100;else->45},if(i==3)2 else 0,30,1,100,6,10,700)
         fields.forEachIndexed { k,v->v.setText((if(custom)prefs.getInt("$i.v$k",defaults[k]) else defaults[k]).toString()) }
         checks.forEachIndexed { k,v->v.isChecked=custom && prefs.getBoolean("$i.c$k",false) }
-        frames=frames.ordered(sort.selectedItemPosition,reverse.isChecked)
-        mark=0;show(0)
+        compositions.sort()
         workspace.updateMode()
         message(if(i==0)"Meteor Composite • Analyze, review, export photo" else movie.mode.selectedItem.toString())
     }

@@ -5,6 +5,7 @@ import org.json.*
 import kotlin.math.*
 
 object Astro {
+    external fun framing(src:Bitmap):LongArray
     external fun stack(dst:Bitmap,base:Bitmap,src:Bitmap,counts:java.nio.ByteBuffer,h:DoubleArray,horizon:Double,ground:Boolean)
     external fun trail(dst:Bitmap,base:Bitmap,src:Bitmap,horizon:Double,decay:Double,noise:Int,opacity:Double,kind:Int)
     external fun measure(src:Bitmap,ref:Bitmap?,horizon:Double,threshold:Double):DoubleArray

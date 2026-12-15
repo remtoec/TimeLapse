@@ -13,6 +13,7 @@ import java.util.concurrent.*
 class Studio:Activity() {
     lateinit var layout:StudioLayout
     lateinit var inclusion:Button
+    val compositions by lazy { Compositions(this) }
     val movie by lazy { MovieControls(this) }
     val finder by lazy { MeteorFinder(this) }
     val review by lazy { Review(this) }
@@ -102,6 +103,7 @@ class Studio:Activity() {
             row(button("Folder"){ pick(true) }.also { decorate(it,R.drawable.studio_folder,Ink.mint,0xff153632.toInt()) },
                 button("JPEG +"){ pick(false) }.also { decorate(it,R.drawable.studio_photo) })
             val sequenceStart=panel.childCount
+            compositions.controls()
             row(*thumbnails.toTypedArray())
             thumbnails.forEach {
                 it.layoutParams.height=dp(56)
@@ -114,7 +116,7 @@ class Studio:Activity() {
             heading("Sequence order")
             sort=choices("EXIF","Filename","Modified")
             reverse=CheckBox(this).apply { text=local("Reverse") }
-            row(sort,reverse,button("Sort"){ frames=frames.ordered(sort.selectedItemPosition,reverse.isChecked);mark=0;show(0) })
+            row(sort,reverse,button("Sort"){ compositions.sort() })
             heading("Range")
             row(button("Mark start"){ mark=index;status.text="Start #${mark+1}" },
                 button("Exclude range"){ range(true) },button("Restore range"){ range(false) })
@@ -165,7 +167,7 @@ class Studio:Activity() {
         work(true,local("Imported • choose a mode or export")) {
             val scanned=reader.scan(list,code==1,::progress).ordered(order,rev)
             require(scanned.isNotEmpty()){ "No readable JPEG" }
-            runOnUiThread { review.reset(null);frames=scanned;mark=0;show(0) }
+            runOnUiThread { compositions.replace(scanned) }
         }
     }
     fun range(value:Boolean){
@@ -272,15 +274,11 @@ class Studio:Activity() {
     }
     fun save()=work {
         val temp=File(filesDir,"sequence.tmp")
-        temp.writeText(JSONObject().put("sequence",JSONArray(frames.map { it.json() })).put("sky",review.sky?.json()).toString())
+        temp.writeText(compositions.project().toString())
         check(temp.renameTo(project))
     }
     fun open()=work {
-        val data=JSONObject(project.readText())
-        val a=data.getJSONArray("sequence")
-        val restored=List(a.length()){ Frame(a.getJSONArray(it)) }
-        val sky=data.optJSONObject("sky")?.let { Sky.restore(it,restored) }
-        runOnUiThread { review.reset(sky);frames=restored;mark=0;show(0) }
+        compositions.restore(JSONObject(project.readText()))
     }
     override fun onDestroy(){
         cancelled=true;pool.shutdown();previews.shutdownNow();super.onDestroy()

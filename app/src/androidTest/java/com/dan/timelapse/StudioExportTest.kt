@@ -54,6 +54,64 @@ class StudioExportTest {
         return Frame(Uri.fromFile(file),file.name,i*1000L,0,360,480,1)
     }
 
+    private fun landscape(i:Int):Frame {
+        val b=Bitmap.createBitmap(288,216,Bitmap.Config.ARGB_8888)
+        val c=Canvas(b)
+        c.drawColor(Color.rgb(28,45,68))
+        val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+        val rng=java.util.Random(867L+i)
+        if(i!=5){
+            paint.color=Color.WHITE
+            repeat(90){ c.drawCircle(rng.nextFloat()*288,rng.nextFloat()*130,.8f,paint) }
+            val shift=if(i%2==0)0f else 44f
+            paint.color=Color.rgb(7,12,20)
+            c.drawPath(Path().apply {
+                moveTo(0f,170f);lineTo(50f+shift,123f);lineTo(102f+shift,169f)
+                lineTo(172f+shift,138f);lineTo(235f+shift,178f);lineTo(288f,140f)
+                lineTo(288f,216f);lineTo(0f,216f);close()
+            },paint)
+            paint.color=Color.rgb(110+i*4,120,140)
+            c.drawRect(90f+shift,165f,136f+shift,193f,paint)
+        }
+        val file=File(context.cacheDir,"view-$i.jpg")
+        file.outputStream().use { assertTrue(b.compress(Bitmap.CompressFormat.JPEG,97,it)) }
+        b.recycle()
+        return Frame(Uri.fromFile(file),file.name,i*1000L,0,288,216,1)
+    }
+
+    private fun groupImport(studio:Studio){
+        val input=List(6,::landscape)
+        input[2].excluded=true
+        instrumentation.runOnMainSync {
+            studio.compositions.replace(input)
+            studio.compositions.groupButton.performClick()
+        }
+        waitForJob(studio)
+        screen(studio,6)
+        instrumentation.runOnMainSync {
+            assertEquals(listOf(1,2,1,2,1,3),input.map { it.group })
+        }
+        clickOption("view-0.jpg")
+        instrumentation.runOnMainSync {
+            assertEquals(listOf(input[0],input[2],input[4]),studio.frames)
+            assertEquals(listOf(input[0],input[4]),studio.active)
+            studio.save()
+        }
+        waitForJob(studio)
+        instrumentation.runOnMainSync { studio.compositions.replace(listOf(input[5]));studio.open() }
+        waitForJob(studio)
+        instrumentation.runOnMainSync {
+            assertEquals(listOf("view-0.jpg","view-4.jpg"),studio.active.map { it.name })
+            studio.compositions.groupButton.performClick()
+        }
+        clickOption("Show all")
+        instrumentation.runOnMainSync {
+            assertEquals(6,studio.frames.size)
+            assertEquals(5,studio.active.size)
+            assertTrue(studio.frames[2].excluded)
+        }
+    }
+
     private fun waitForJob(studio:Studio){
         val deadline=SystemClock.elapsedRealtime()+90000
         var running=true
@@ -93,11 +151,15 @@ class StudioExportTest {
             studio.workspace.export.performClick()
         }
         instrumentation.waitForIdleSync()
+        clickOption("Meteor Composite · Add")
+    }
+
+    private fun clickOption(label:String){
         val ui=instrumentation.uiAutomation
         val choice=checkNotNull((1..50).firstNotNullOfOrNull {
             Thread.sleep(100)
-            ui.rootInActiveWindow?.findAccessibilityNodeInfosByText("Meteor Composite · Add")?.firstOrNull()
-        }){ "Merge options did not open" }
+            ui.rootInActiveWindow?.findAccessibilityNodeInfosByText(label)?.firstOrNull()
+        }){ "Missing option $label" }
         var clickable:android.view.accessibility.AccessibilityNodeInfo=choice
         while(!clickable.isClickable)clickable=checkNotNull(clickable.parent)
         assertTrue(clickable.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
@@ -133,12 +195,12 @@ class StudioExportTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
             try {
                 instrumentation.waitForIdleSync()
-                if(j==0)screen(studio,3)
+                if(j==0){screen(studio,3);groupImport(studio)}
                 if(mode==OutputMode.COMPOSITE)findMeteor(studio)
                 else instrumentation.runOnMainSync {
                     assertEquals(6,studio.movie.mode.count)
                     assertEquals(OutputMode.TIMELAPSE.ordinal,studio.movie.mode.selectedItemPosition)
-                    studio.frames=frames
+                    studio.compositions.replace(frames)
                     studio.show(15)
                     studio.movie.mode.setSelection(mode.ordinal)
                     studio.movie.trails.setSelection(if(j==2)1 else 0)

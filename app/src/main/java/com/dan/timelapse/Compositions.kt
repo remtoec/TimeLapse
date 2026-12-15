@@ -1,0 +1,154 @@
+package com.dan.timelapse
+
+import android.app.AlertDialog
+import android.view.*
+import android.widget.*
+import java.util.concurrent.*
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** The timeline is a view of the import. Exclusion flags remain on the original frames. */
+class Compositions(private val s:Studio) {
+    private var source=emptyList<Frame>()
+    private var chosen=0
+    private val otherSkies=mutableMapOf<Int,Sky>()
+    val groupButton=s.button("Group by framing"){ browse() }
+    private val allButton=s.button("Show all"){ choose(0) }
+
+    fun controls(){
+        s.row(groupButton,allButton)
+        updateLabel()
+    }
+
+    private fun updateLabel(){
+        allButton.visibility=if(chosen==0)View.GONE else View.VISIBLE
+        groupButton.text=when {
+            chosen!=0 -> s.local("Group")+" $chosen · ${s.frames.size}"
+            source.isEmpty() -> s.local("Group by framing")
+            else -> s.local("Choose framing")+" · "+source.map { it.group }.distinct().size
+        }
+        s.decorate(groupButton,R.drawable.studio_frames,Ink.mint)
+    }
+
+    fun replace(frames:List<Frame>,sky:Sky?=null,group:Int=0,others:Map<Int,Sky> = emptyMap()){
+        source=if(frames.all { it.group>0 })frames else emptyList()
+        chosen=if(source.any { it.group==group })group else 0
+        otherSkies.clear()
+        otherSkies.putAll(others)
+        display(frames,sky)
+    }
+
+    private fun display(frames:List<Frame>,sky:Sky?){
+        s.frames=if(chosen==0)frames else frames.filter { it.group==chosen }
+        s.mark=0
+        s.review.reset(sky)
+        updateLabel()
+        s.show(0)
+    }
+
+    fun sort(){
+        val ordered=source.ifEmpty { s.frames }.ordered(s.sort.selectedItemPosition,s.reverse.isChecked)
+        if(source.isNotEmpty())source=ordered
+        s.frames=if(chosen==0)ordered else ordered.filter { it.group==chosen }
+        s.mark=0
+        s.show(0)
+    }
+
+    private fun choose(id:Int){
+        if(id==chosen)return
+        s.review.sky?.let { otherSkies[chosen]=it }
+        chosen=id
+        display(source,otherSkies.remove(id))
+        s.message(if(id==0)s.local("All photos") else s.local("Group")+" $id · ${s.frames.size} / ${source.size}")
+    }
+
+    private fun browse(){
+        if(source.isNotEmpty()){ picker();return }
+        val frames=s.frames
+        if(frames.isEmpty())return
+        s.work(true,"Grouping complete"){
+            val index=FramingIndex()
+            val assignments=IntArray(frames.size)
+            var decoded=0
+            frames.forEachIndexed { i,f->
+                s.progress(i,frames.size)
+                val image=try { s.reader.bitmap(f,384) }catch(_:Exception){ null }
+                val signature=if(image==null)longArrayOf() else try {
+                    decoded++
+                    Astro.framing(image)
+                }finally { image.recycle() }
+                assignments[i]=index.assign(f.width,f.height,signature)
+            }
+            check(decoded>0){ s.local("Cannot read photos") }
+            s.progress(frames.size,frames.size)
+            s.runOnUiThread {
+                if(!s.isDestroyed && !s.isFinishing && !s.cancelled){
+                    frames.forEachIndexed { i,f->f.group=assignments[i] }
+                    source=frames
+                    updateLabel()
+                    picker()
+                }
+            }
+        }
+    }
+
+    private fun picker(){
+        val rows=source.groupBy { it.group }.values.sortedByDescending { it.size }
+        val singles=rows.count { it.size==1 }
+        // Decode only representatives in visible rows. Bound pending work during fast scrolling.
+        val loader=ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,ArrayBlockingQueue(24),ThreadPoolExecutor.DiscardOldestPolicy())
+        val adapter=object:BaseAdapter(){
+            override fun getCount()=rows.size
+            override fun getItem(i:Int)=rows[i]
+            override fun getItemId(i:Int)=rows[i].first().group.toLong()
+            override fun getView(i:Int,old:View?,parent:ViewGroup):View{
+                val row=old as? LinearLayout ?: LinearLayout(s).apply {
+                    gravity=Gravity.CENTER_VERTICAL
+                    setPadding(s.dp(14),s.dp(6),s.dp(14),s.dp(6))
+                    addView(ImageView(s).apply { scaleType=ImageView.ScaleType.FIT_CENTER },s.dp(94),s.dp(74))
+                    addView(s.label().apply { setPadding(s.dp(12),0,0,0);setTextColor(Ink.text) },LinearLayout.LayoutParams(0,-2,1f))
+                }
+                val group=rows[i]
+                val first=group.first()
+                val title=if(group.size==1)s.local("Single photo") else s.local("Group")+" ${first.group}  ·  ${group.size}"
+                val names=if(group.size==1)first.name else first.name+" → "+group.last().name
+                (row.getChildAt(1) as TextView).text=(if(chosen==first.group)"✓ " else "")+title+"\n"+names+"\n${first.width} × ${first.height}"
+                val image=row.getChildAt(0) as ImageView
+                image.setImageDrawable(null)
+                val token=Any()
+                image.tag=token
+                if(!loader.isShutdown)loader.execute {
+                    val thumb=try { s.reader.bitmap(first,320) }catch(_:Exception){ return@execute }
+                    s.runOnUiThread {
+                        if(!loader.isShutdown && image.tag===token)image.setImageBitmap(thumb) else thumb.recycle()
+                    }
+                }
+                return row
+            }
+        }
+        val title="${rows.size-singles} "+s.local("groups")+" · $singles "+s.local("singles")
+        AlertDialog.Builder(s).setTitle(title)
+            .setAdapter(adapter){_,i->choose(rows[i].first().group)}
+            .setNeutralButton(s.local("Show all")){_,_->choose(0)}
+            .setNegativeButton(android.R.string.cancel,null)
+            .setOnDismissListener { loader.shutdownNow() }
+            .show()
+    }
+
+    fun project():JSONObject=JSONObject()
+        .put("sequence",JSONArray(source.ifEmpty { s.frames }.map { it.json() }))
+        .put("group",chosen)
+        .put("sky",s.review.sky?.json())
+        .put("otherSkies",JSONObject().apply { otherSkies.forEach { (id,sky)->put(id.toString(),sky.json()) } })
+
+    fun restore(data:JSONObject){
+        val a=data.getJSONArray("sequence")
+        val frames=List(a.length()){ Frame(a.getJSONArray(it)) }
+        val sky=data.optJSONObject("sky")?.let { Sky.restore(it,frames) }
+        val others=mutableMapOf<Int,Sky>()
+        data.optJSONObject("otherSkies")?.let { saved->
+            saved.keys().forEach { key->others[key.toInt()]=Sky.restore(saved.getJSONObject(key),frames) }
+        }
+        s.runOnUiThread { replace(frames,sky,data.optInt("group"),others) }
+    }
+}

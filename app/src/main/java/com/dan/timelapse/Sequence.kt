@@ -11,9 +11,10 @@ import org.json.JSONArray
 
 data class Frame(val uri:Uri, val name:String, val time:Long, val modified:Long,
                  val width:Int, val height:Int, val orientation:Int, var excluded:Boolean=false) {
-    fun json() = JSONArray(listOf(uri.toString(),name,time,modified,width,height,orientation,excluded))
+    var group=0
+    fun json() = JSONArray(listOf(uri.toString(),name,time,modified,width,height,orientation,excluded,group))
     constructor(a:JSONArray):this(Uri.parse(a.getString(0)),a.getString(1),a.getLong(2),a.getLong(3),
-        a.getInt(4),a.getInt(5),a.getInt(6),a.getBoolean(7))
+        a.getInt(4),a.getInt(5),a.getInt(6),a.getBoolean(7)){ group=a.optInt(8) }
 }
 
 private val digits = Regex("[0-9]+")

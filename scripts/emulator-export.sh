@@ -39,9 +39,31 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w -r com.dan.timelapse.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/test.log
 adb logcat -d -s AndroidRuntime:E TestRunner:E >evidence/errors.log
-for i in 0 1 2 3 4 5; do adb exec-out run-as com.dan.timelapse cat "files/screen-$i.png" >"evidence/screen-$i.png" || true; done
-grep -q 'OK (1 test)' evidence/test.log
-for i in 0 1 2 3; do
-    adb exec-out run-as com.dan.timelapse cat "files/movie-$i.mp4" > "evidence/movie-$i.mp4"
-    test -s "evidence/movie-$i.mp4"
-done
+# ADB occasionally disconnects after instrumentation. Never upload a partial copy.
+copy_evidence() {
+    local name=$1 expected actual attempt
+    for attempt in 1 2 3; do
+        if timeout 15 adb wait-for-device &&
+            expected=$(timeout 15 adb shell run-as com.dan.timelapse sha256sum "files/$name") &&
+            timeout 30 adb exec-out run-as com.dan.timelapse cat "files/$name" >"evidence/$name.part" &&
+            [[ -s "evidence/$name.part" ]]; then
+            actual=$(sha256sum "evidence/$name.part")
+            if [[ ${expected%% *} == "${actual%% *}" ]]; then
+                mv "evidence/$name.part" "evidence/$name"
+                return 0
+            fi
+        fi
+        adb reconnect offline || true
+        sleep 2
+    done
+    rm -f "evidence/$name.part"
+    return 1
+}
+if ! grep -q 'OK (1 test)' evidence/test.log; then
+    for i in 0 1 2 3 4 5 6; do
+        adb exec-out run-as com.dan.timelapse cat "files/screen-$i.png" >"evidence/screen-$i.png" || true
+    done
+    exit 1
+fi
+for i in 0 1 2 3 4 5 6; do copy_evidence "screen-$i.png"; done
+for i in 0 1 2 3; do copy_evidence "movie-$i.mp4"; done
