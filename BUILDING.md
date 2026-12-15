@@ -56,6 +56,14 @@ To reproduce, run `./gradlew :app:assembleAstro` then `bash scripts/verify-astro
 
 Hosted CI prefers the Google-hosted Maven Central mirror for Central dependencies to reduce shared-runner rate limiting. The build retains Google Maven and Maven Central. Local builds keep the existing repositories. The emulator job uses an isolated x86_64 test configuration. See [export tests](docs/video-export.md).
 
+## Studio 2.3 installation compatibility
+
+Both ARM64 packages in [run 49494722892](https://github.com/remtoec/TimeLapse/actions/runs/49494722892) include Meteor Finder. The version code is 11. The signer certificate SHA-256 is `6d4478ad5149a29ab30071fe34521245383983fe1f3ec82c4491e25c92fccbf8`. The Studio 2.1 and 2.2 certificates below differ, so this build cannot update those packages in place.
+
+* With only an original TimeLapse or Astro installation, extract and open [app-studio.apk](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857841972).
+* With Studio already installed and the Astro package unused, extract and open [app-astro.apk](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857567449).
+* If both packages contain important projects, keep both installed. Neither package can read the other's internal project data. A compatible retained signing key is required for a normal update. Do not remove an app to resolve a certificate mismatch without a recoverable backup.
+
 ## Studio 2.2 installation compatibility
 
 The Studio 2.2 artifact built from e4b01396 uses package `com.dan.timelapse.studio`, version code 10. Original TimeLapse and Astro have other package names. They can remain installed. Grant Studio access to the JPEG folder separately. No automatic project migration takes place.

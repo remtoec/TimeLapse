@@ -1,12 +1,18 @@
-# TimeLapse Studio 2.2
+# TimeLapse Studio 2.3
 
 [English guide](docs/studio.md) · [香港繁體中文操作指南](docs/studio-hk.md) · [Video implementation and tests](docs/video-export.md)
+
+**Meteor Finder / 流星篩選** screens a folder before you decide how to combine the photos. Choose **Frames → Folder**, then **Meteor Finder → Scan**. Review the yellow boxes, **Keep** or **Skip** each streak, then tap **Choose merge** for three photo blends or three animation styles. The candidate list is a starting point for human review.
+
+[See the Meteor Finder screen](docs/screens/meteor-finder.png)
+
+If you have Studio 2.2 and no existing Astro installation, use the [Astro 2.3 ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857567449) to keep Studio installed. The builds have separate projects and permissions. [Check installation compatibility](BUILDING.md#studio-23-installation-compatibility) before installing.
 
 For an existing Astro installation, download **TimeLapse-Studio** and install **app-studio.apk** alongside it. The top picker selects the mode. Use **Frames → Folder**, then **Settings** and **Export MP4**. Timelapse is selected initially. MP4s appear in **Movies/TimeLapse** and can be played or shared from the completion dialog.
 
 [Offline astrophotography studio and test results](PROGRESS.md) • [Build and APK downloads](BUILDING.md)
 
-[Verified Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16842331979) · [Synthetic test videos and screenshots](https://github.com/remtoec/TimeLapse/actions/runs/49459335430/artifacts/16841787315) · [Test results and retention](docs/video-export.md#verified-build-e4b01396)
+[Verified Studio APK ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857841972) · [Synthetic test videos and screenshots](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857697241) · [Test results and retention](docs/video-export.md#verified-build-7afc9630)
 
 ## Full HD+ workspace
 

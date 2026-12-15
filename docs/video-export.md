@@ -15,9 +15,17 @@ The window supplies the layout dimensions. Studio uses a two-pane layout when th
 * `OutputPlan.kt` computes playback frame counts with the same stride, hold and fade rules as the renderer. Keep `OutputPlanTest` in sync with changes to movie timing. The estimate assumes a successful export and does not predict processing speed.
 * The emulator script requests 1080 × 2340 at 440 dpi. The instrumentation test checks screenshot dimensions, the mode selector and the full visible rectangle of the export button on the empty screen, loaded timeline, trail settings, after landscape rotation and on returning to portrait. It runs the export after returning to portrait.
 
+## Meteor Finder in 2.3
+
+`Sky.analyze` estimates the automatic reference using the existing image quality scoring pass. Before settling on it, the detector tests the reference against up to four nearby frames. A line in the proposed reference can prompt a switch to an aligned alternative with no reverse-direction detection. This bounded check cannot guarantee a clean background. An explicitly chosen reference is always honored. Each other frame is registered directly against the final reference. Unreliable transforms stay available for manual recovery.
+
+`MeteorFinder.kt` groups candidates by immutable analysis index, omits excluded frames, and sorts by class, descending line score and frame index. The list and the existing review UI share the same streak objects. A decision changes only the streak. The sequence, reference and unmarked sky frames remain available to the background estimator. The project stores an optional eighth field in each streak record for the reviewed flag. Older accepted lines load as reviewed. Older unchecked lines load as undecided because earlier versions did not distinguish rejections. Bulk acceptance ignores reviewed lines.
+
+`Workspace` maps its two actions to Scan and Choose merge in this mode. Selection of a merge changes the mode and blend or animation style. Export still requires a separate user action. Returning to Finder reuses the active session until the user replaces the analysis or imports another sequence. Only a completed scan replaces the prior review. An excluded reference blocks the merge step.
+
 ## Routing and state
 
-* `Studio.kt` owns the source list, foreground processing, one worker and the preview queue. `Workspace.kt` puts the mode spinner, three page tabs, status and actions outside the scroll view. The initial mode is Timelapse. The first four enum indices preserve old saved recipe indices. Meteor Composite is the fifth entry. Keep this order stable when extending the project.
+* `Studio.kt` owns the source list, foreground processing, one worker and the preview queue. `Workspace.kt` puts the mode spinner, three page tabs, status and actions outside the scroll view. The initial mode is Timelapse. The first four enum indices preserve old saved recipe indices. Meteor Composite is the fifth entry. Meteor Finder is the sixth and routes to a rendering mode only after the merge choice. Keep this order stable when extending the project.
 * `MovieControls` and `Review` share sky and format controls. Each mode shows its relevant settings. Pressing Export takes a snapshot of controls and the selected frame list. During processing the action row switches to pause and cancellation controls.
 * `Renderer` streams source frames and reuses the native accumulation path for trails. It clips output to source dimensions and the orientation-aware bounding box. Codec alignment can further reduce dimensions. Timelapse and trails apply stride after exclusions. Meteor events use the analyzed source indices and ignore stride.
 * The timelapse frame count is ceil(selected / stride). Trails add hold × fps, plus two seconds for Build and Fade. Meteor animation emits (duration + hold) × fps. Preview is a separate reduced-resolution run. A preview or import has no publication step.
@@ -49,7 +57,7 @@ bash scripts/emulator-export.sh
 
 Use a clean test runner with no other device connected. The script creates or replaces the test AVD named studio, sets its display size and density, installs debug packages and stops that emulator when finished. Use separate SDK directories for compilation and emulation if AGP encounters a platform 37.0 parsing issue. The workflow contains the complete setup.
 
-`StudioExportTest` generates 61 portrait JPEGs at 360 × 480, marks one excluded and invokes the visible export action. It exercises Timelapse, progressive and comet Star Trails Video, Meteor Animation and both still modes. The fixture injects a manual candidate and identity alignment to isolate rendering from detection. It checks published MIME, decoded dimensions, frame count, duration and the position of a red marker. Test files are copied to app-private test storage before deleting the test MediaStore rows. The workflow collects four synthetic movies, screenshots and the test log. It does not access user images.
+`StudioExportTest` generates 61 portrait JPEGs at 360 × 480, marks one excluded and invokes the visible export action. It exercises Timelapse, progressive and comet Star Trails Video, Meteor Animation and both still modes. Meteor Animation uses a manual candidate and identity alignment to isolate rendering from detection. The separate Finder test for Meteor Composite generates three 360 × 480 JPEGs with a seeded star field and one bright streak in the middle photo. It runs Scan with the native detector, checks the shortlist, skips and keeps that streak, round-trips session JSON, opens Choose merge, clicks Add, exports and checks that the line is present in decoded pixels. It checks published MIME, decoded dimensions, frame count, duration and the position of a red marker. Test files are copied to app-private test storage before deleting the test MediaStore rows. The workflow collects four synthetic movies, screenshots and the test log. It does not access user images.
 
 | Evidence file | Content |
 | --- | --- |
@@ -58,6 +66,7 @@ Use a clean test runner with no other device connected. The script creates or re
 | screen-2.png | Landscape split view |
 | screen-3.png | New session |
 | screen-4.png | Back in portrait |
+| screen-5.png | Meteor Finder after automatic screening |
 | movie-0.mp4 | Timelapse |
 | movie-1.mp4 | Progressive |
 | movie-2.mp4 | Comet |
@@ -70,6 +79,19 @@ Use a clean test runner with no other device connected. The script creates or re
 3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
+
+## Verified build 7afc9630
+
+[Actions run 49494722892](https://github.com/remtoec/TimeLapse/actions/runs/49494722892) built both 2.3 ARM64 variants. After download, both extracted APKs matched their checksums and passed signature and 16 KB ZIP and native library alignment checks. The artifacts are retained for 30 days and require GitHub sign-in. [Installation compatibility](../BUILDING.md#studio-23-installation-compatibility) explains how to choose one.
+
+| Download | SHA-256 of the extracted APK |
+| --- | --- |
+| [Studio](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857841972) | `4ee25cf4a0553172ec58f0f6c314836a24f29284d625b14c47b50a9e46b7e294` |
+| [Astro](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857567449) | `5f35e75c38a8ef6a6cc21268a5fcf0536f1add9195922a655f664a9129d47915` |
+
+The first Android 15 test run reported success in 56.814 seconds. The emulator disconnected while ADB copied the evidence back, so the collection step failed. The [rerun](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/attempts/2) passed at the same commit with 58.024 seconds of instrumentation time. Use the [complete evidence ZIP](https://github.com/remtoec/TimeLapse/actions/runs/49494722892/artifacts/16857697241) within 14 days. The earlier partial artifact has the same name. The [Finder screenshot](screens/meteor-finder.png) shows a single unreviewed candidate in the second exposure. FFprobe counted 60 H.264 frames per movie at 360 × 480, 30 fps and 2.000 seconds. FFmpeg decoded all four movies without errors.
+
+The test bypasses the Android folder picker. Only the Add merge choice goes through the complete Finder flow in this test. The animation fixture checks MP4 output separately. Real-world detection accuracy and hardware encoding on the Galaxy S25 Ultra remain device tests.
 
 ## Verified build e4b01396
 

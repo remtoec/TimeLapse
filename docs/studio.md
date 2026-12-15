@@ -1,4 +1,4 @@
-# TimeLapse Studio 2.2
+# TimeLapse Studio 2.3
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md)
 
@@ -6,9 +6,29 @@ These screenshots come from the Android export test. The red square in the synth
 
 <img src="screens/timelapse.png" alt="Timelapse · 縮時攝影" width="300"> <img src="screens/trail-video.png" alt="Star Trails Video · 星軌影片" width="300">
 
+## Screen for meteors before merging
+
+<img src="screens/meteor-finder.png" width="305" alt="Meteor Finder showing one synthetic streak in three JPEGs">
+
+1. Use **Frames → Folder** to load the night. Sort by capture time, remove poor frames and leave the ordinary sky photos selected. Finder needs at least two matching JPEGs, including a background.
+2. Choose **Meteor Finder** beside Studio. In **Settings**, start with **Auto best**, set **Sky %** from the top down to the horizon and try **Threshold 3**. A lower threshold such as 2 can recover faint trails and increase false positives. Tap **Scan**. You can pause or cancel. A rescan asks before replacing the review.
+3. **Photo list** groups streaks by source picture. The first number counts distinct candidate photos. The larger denominator counts included images from the scan, including the background and any unaligned photos. Likely and manually marked meteors come first, then uncertain streaks and persistent tracks. Line score measures the visibility and shape of a streak. It cannot establish that the streak was a meteor.
+4. Examine the yellow box. Try **Crop**, **Bright crop** and **Full frame**. **Keep** or **Skip** decides just that streak and advances to the next unreviewed one. Use the streak arrows to revisit decisions, including another line in the same JPEG. Skipping leaves the source selected. **Bulk ≥** accepts unreviewed possible meteors above the score cutoff. Check persistent tracks manually. Aircraft, satellites and actual meteor trains can all persist.
+5. Check **Unaligned** separately. A failed alignment is inconclusive. Use **Manual alignment** and **Trace** if needed. For an undetected meteor, scrub to its aligned frame, then drag over the streak with **Trace**. A manual trace is kept immediately. The background itself is never a candidate layer. If it contains a meteor, select a clear photo, set **Reference → Current** and scan again. Save important results before replacing a scan.
+6. Use **Frames → Save project** to retain the analysis and decisions. **Reopen** restores the saved session. Re-enter Finder and use Photo list to continue. Excluded photos cannot contribute kept streaks. Rescan for photos outside the saved analysis.
+7. Tap **Choose merge** after keeping at least one streak. Studio reuses the alignment and review. **Preview** checks the result before **Export photo** or **Export MP4**. You can return to Finder and select a different merge without rescanning.
+
+| Result | Merge choice |
+| --- | --- |
+| Photograph with the reference sky and landscape | **Add** adds the extracted light. **Screen** limits brightening near highlights. |
+| Streaks on a black background | **Residual on black** isolates the kept signal. |
+| Fixed-star MP4 | **Chronological** follows capture order, **Accumulation** keeps earlier streaks visible, and **Fade** lets them disappear. |
+
+Only kept streaks are added. Any object already present in the reference remains in background-based outputs. Choosing a clean reference is important. Check the sky boundary if a streak is cut off.
+
 ## Full HD+ workspace
 
-In portrait (1080 × 2340), open the picker beside **Studio** for all five modes. Below the preview, check the name, dimensions and position in the sequence. Scrub for large jumps or tap the arrows to step one picture at a time. A mint outline marks the current thumbnail. A coral outline means the current frame is excluded. Tap the upper-right preview icon to hide the controls for inspection. Tap it again to return.
+In portrait (1080 × 2340), open the picker beside **Studio** for all six modes. Below the preview, check the name, dimensions and position in the sequence. Scrub for large jumps or tap the arrows to step one picture at a time. A mint outline marks the current thumbnail. A coral outline means the current frame is excluded. Tap the upper-right preview icon to hide the controls for inspection. Tap it again to return.
 
 In landscape (2340 × 1080), the picture and scrubber sit on the left. Scroll the controls on the right while keeping the export action in reach. Dismiss the numeric keyboard to restore preview space. Rotation leaves the export dimensions and original aspect ratio alone.
 
@@ -18,7 +38,7 @@ The line above Preview and Export shows the selected count before stride and eit
 
 ## Before installing
 
-The [verified Studio 2.1 and 2.2 builds use different certificates](../BUILDING.md#studio-22-installation-compatibility). If you already use Studio 2.1, keep it installed to preserve projects. Save project writes app-private data that Android removes on uninstall.
+The [verified Studio 2.1, 2.2 and 2.3 builds use different certificates](../BUILDING.md#studio-23-installation-compatibility). If you already use Studio, keep it installed to preserve projects. You can install Astro 2.3 separately if the Astro package is unused. It offers the same controls and requires a fresh folder grant. Save project writes app-private data that Android removes on uninstall.
 
 ## Make the first movie
 
@@ -40,6 +60,7 @@ The picker and action buttons stay outside the scrollable controls. **Frames** h
 | Timelapse | Select photos and frame stride. Optionally enable Deflicker or Smooth WB. | MP4 |
 | Star Trails | Choose a trail style, opacity, sky cutoff, noise and photo format. | JPEG or PNG |
 | Star Trails Video | Choose Progressive, Comet, Fixed window or Build and fade. Set final hold in seconds. | MP4 |
+| Meteor Finder | Scan and review likely meteor photos, keep individual streaks and choose a merge. | Opens Composite or Animation |
 | Meteor Composite | Select a reference, analyze, inspect alignment, review and accept lines. Choose blend and background. | JPEG or PNG |
 | Meteor Animation | Reuse the same analysis and accepted lines. Choose Chronological, Accumulation or Fade. | MP4 |
 

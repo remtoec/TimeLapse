@@ -1,5 +1,15 @@
 # TimeLapse development record
 
+## 2.3 Meteor Finder / 流星篩選
+
+Choose **Meteor Finder → Scan** to screen a sequence before deciding on output. [English](docs/studio.md#screen-for-meteors-before-merging) and [香港繁體中文](docs/studio-hk.md) instructions cover review and export. [Implementation notes](docs/video-export.md#meteor-finder-in-23) cover the project format and reference check.
+
+* **IMPLEMENTED AND TESTED** — On the Android 15 emulator, the automatic scan isolated the middle JPEG of three, Keep and Skip updated the review, and a JSON round trip preserved the accepted state. The test selected Add through the actual dialog and checked the streak in the decoded export. [Build and test record](docs/video-export.md#verified-build-7afc9630). Local Android lint reported zero errors and 151 warnings.
+* **IMPLEMENTED AND TESTED** — The JVM grouping test covers multiple streaks per photo, excluded frames, deterministic ties, persistent tracks, empty results and shared acceptance state. The duration and sequence tests also passed.
+* **IMPLEMENTED AND TESTED** — The host OpenCV run of `bash tests/run.sh` on 12 synthetic 1296 × 972 JPEGs reported a median of frame medians of 0.48745 px. Both injected meteors were found. Two of six raw proposals were meteors, with four proposals on a persistent track. This measures the raw detector before review on one controlled scene.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check a real OM-1 sequence for faint streaks, very wide lens distortion, failed registrations, frost, background choice and false positives. Physical Android 17 performance and timing remain unmeasured.
+* **PARTIALLY IMPLEMENTED** — The automatic background check is bounded. An object on the final reference is part of the background. Choose a clean reference and rescan if needed. An unaligned photo has no automatic streak result. Use manual alignment and tracing.
+
 ## 2.2 Full HD+ editing
 
 Studio now uses a stacked portrait workspace and a two-pane landscape workspace, an expandable picture, previous and next controls, a highlighted five-image strip, contextual field labels and a playback estimate above export. Capture-time statistics are recalculated when the selection or order changes. [English](docs/studio.md) and [香港繁體中文](docs/studio-hk.md) guides describe the controls.
