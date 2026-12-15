@@ -10,3 +10,10 @@ done
 python3 tests/sequence.py "$d/images"
 python3 -c 'import cv2,sys,glob
 for f in sorted(glob.glob(sys.argv[1]+"/*")):sys.stdout.buffer.write(cv2.imread(f,0).tobytes())' "$d/images" | "$d/jpeg"
+if [[ ${FULL_FRAMING:-0} == 1 ]]; then
+    python3 tests/sequence.py "$d/full" --full
+    python3 -c 'import cv2,sys,glob
+for path in sorted(glob.glob(sys.argv[1]+"/*.jpg")):
+    image=cv2.imread(path,cv2.IMREAD_REDUCED_GRAYSCALE_8)
+    sys.stdout.buffer.write(cv2.resize(image,(324,243),interpolation=cv2.INTER_AREA).tobytes())' "$d/full" | "$d/framing" --jpeg-previews
+fi

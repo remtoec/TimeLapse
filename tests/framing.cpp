@@ -17,7 +17,7 @@ static Mat scene(int seed,int shift,double exposure){
     add(b,noise,b,noArray(),CV_8U);
     return b;
 }
-int main(){
+int main(int argc,char** argv){
     auto ref=framing::fingerprint(scene(20,0,1));
     assert(!ref.empty());
     auto score=[&](const Mat& b){
@@ -29,6 +29,24 @@ int main(){
         }
         return k/sqrt(n*m);
     };
+    if(argc==2 && string(argv[1])=="--jpeg-previews"){
+        Mat preview(243,324,CV_8UC1);
+        int count=0,matched=0;
+        while(cin.read(reinterpret_cast<char*>(preview.data),preview.total())){
+            if(count==0){
+                ref=framing::fingerprint(preview);
+                assert(!ref.empty());
+            }
+            double similarity=score(preview);
+            cout<<"Preview "<<count<<": "<<similarity<<endl;
+            if(count!=9)assert(similarity>=.80);
+            matched+=similarity>=.80;
+            count++;
+        }
+        assert(count==12);
+        cout<<"20 MP preview matches "<<matched<<"/"<<count<<endl;
+        return 0;
+    }
     double low=1,high=0;
     for(int i=1;i<=20;i++){
         low=min(low,score(scene(i,0,.75+i*.03)));
