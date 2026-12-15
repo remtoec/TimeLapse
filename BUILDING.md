@@ -30,3 +30,11 @@ Use a dedicated testing certificate. Debug builds are debuggable. Keep productio
 Create the GitHub environment android-private, restrict deployments to the protected master branch and require trusted review. Add environment secrets ANDROID_KEYSTORE_BASE64 (single-line Base64 of the keystore), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. Base64 provides no encryption. Keep secrets out of repository files, logs and artifacts. Protect workflow edits before enabling signing.
 
 Manually run master with persistent signing checked. A separate runner downloads the built APK without checking out source, re-signs it and verifies the signature. Download TimeLapse-private-<commit>. Always use the same certificate, package ID and a nondecreasing version code for in-place updates. Switching from an unrelated debug certificate generally requires uninstalling and losing private data. Keep the key recoverable. No release is published.
+
+## Installing alongside the original app
+
+Use the TimeLapse-Astro artifact if an existing installation came from the original author or a build signed with another key. Extract the ZIP completely and open app-astro.apk. The launcher label is **TimeLapse Astro**. Its app ID is `com.dan.timelapse.astro`. It runs independently from `com.dan.timelapse` and requires its own folder grants. There is no need to remove the original app. The two apps use separate project storage. They can both access the same selected originals.
+
+For an in-place update Android requires a compatible signing certificate. Development builds from different CI runs may have different certificates even with the same application ID and version. Keep the original installation if its private data matters. The optional private signing job currently covers the original ID only.
+
+To reproduce, run `./gradlew :app:assembleAstro` then `bash scripts/verify-astro.sh`. The checks include the launcher, distinct startup provider authority, ARM64, signature and 16 KB alignment.

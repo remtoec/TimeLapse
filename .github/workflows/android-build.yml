@@ -43,6 +43,18 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+      - name: Build and verify independent Astro install
+        run: |
+          ./gradlew :app:assembleAstro
+          bash scripts/verify-astro.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TimeLapse-Astro-${{ steps.commit.outputs.short }}
+          path: |
+            app/build/outputs/apk/astro/app-astro.apk
+            app/build/outputs/apk/astro/app-astro.apk.sha256
+          retention-days: 30
+          if-no-files-found: error
       - name: Build, test and verify
         run: |
           ./gradlew --no-daemon :app:assembleDebug --stacktrace

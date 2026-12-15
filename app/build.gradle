@@ -56,6 +56,13 @@ android {
             signingConfig signingConfigs.debug
             matchingFallbacks = ["release"]
         }
+        // Independent app storage and identity for diagnosing install conflicts.
+        astro {
+            initWith benchmark
+            applicationIdSuffix ".astro"
+            versionNameSuffix "-astro"
+            matchingFallbacks = ["release"]
+        }
         release {
             if (file("keystore.config").exists()) signingConfig signingConfigs."default"
             minifyEnabled true
