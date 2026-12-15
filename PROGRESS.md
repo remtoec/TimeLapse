@@ -37,3 +37,21 @@ The Studio worker runs while the Activity remains alive. The foreground service 
 Outstanding features include calibrated lens and spherical registration, full-resolution refinement and global keyframes, automatic sky segmentation and brush/polygon editing, full background statistics, faint and blinking track modeling, linear high-bit-depth and transparent output, trail gap interpolation and object removal, independently selectable static foreground, advanced animation timing, GPU benchmarks, stabilization in Studio, full Hong Kong localization and accessibility testing. The classic editor retains its own legacy path. No emulator or physical Android test has run.
 
 Debug lint completed with 0 errors and 140 warnings, including deprecated APIs, view accessibility and localization. The debug and benchmark APKs use development certificates. The protected manual signing job requires the workflow on master and configured secrets. No private signing was requested or used.
+
+## Build e817b285
+
+[Actions run 49453038234](https://github.com/remtoec/TimeLapse/actions/runs/49453038234) verified and uploaded [debug](https://github.com/remtoec/TimeLapse/actions/runs/49453038234/artifacts/16838333912) and [benchmark](https://github.com/remtoec/TimeLapse/actions/runs/49453038234/artifacts/16839745701) ZIPs. The debug APK inside the CI ZIP has SHA-256 `cd94abb181b66264ccf63807d9d7f2991e5580e1a57cf72400ccec0d073ba25d`. The local APK has a different development signer.
+
+Additional x86 host stress test with Python OpenCV 5.1 and one OpenCV thread. Each process repeatedly decoded the 12 JPEGs from tests/sequence.py in sorted order with cv2.imread in color, released each image before opening the next, and sampled Linux process peak RSS via getrusage. A separate build shared this host. The measurements include file reads and JPEG decoding. They exclude Android, SAF, alignment and encoding.
+
+| JPEG size | Cumulative decodes | Seconds | Frames/s | Peak RSS KiB |
+| --- | ---: | ---: | ---: | ---: |
+| 1296 × 972 | 100 | 2.69 | 37.18 | 56376 |
+| 1296 × 972 | 500 | 13.60 | 36.76 | 56376 |
+| 1296 × 972 | 1000 | 25.40 | 39.37 | 56376 |
+| 1296 × 972 | 3000 | 76.61 | 39.16 | 56376 |
+| 5184 × 3888 | 100 | 46.42 | 2.15 | 169112 |
+
+No test has yet loaded thousands of distinct originals. The application benchmark should be used to collect phone measurements.
+
+The local unsigned release build completed R8 and resource shrinking. The release APK passed 16 KB ZIP and ELF checks. No release was published. Debug, benchmark and release share the application ID. Use the same development certificate for updates.
