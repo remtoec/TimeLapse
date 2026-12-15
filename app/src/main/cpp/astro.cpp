@@ -1,0 +1,58 @@
+#include <jni.h>
+#include <android/bitmap.h>
+#include "sky.hpp"
+
+using namespace sky;
+struct Pixels {
+    JNIEnv* env;
+    jobject bitmap;
+    Mat mat;
+    Pixels(JNIEnv* e,jobject b):env(e),bitmap(b){
+        AndroidBitmapInfo info{};
+        void* data;
+        if(AndroidBitmap_getInfo(e,b,&info) || info.format!=ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+           AndroidBitmap_lockPixels(e,b,&data))throw runtime_error("ARGB bitmap required");
+        mat=Mat(info.height,info.width,CV_8UC4,data,info.stride);
+    }
+    ~Pixels(){ AndroidBitmap_unlockPixels(env,bitmap); }
+};
+static void fail(JNIEnv* e,const char* msg){
+    if(!e->ExceptionCheck())e->ThrowNew(e->FindClass("java/lang/IllegalStateException"),msg);
+}
+static jdoubleArray resultArray(JNIEnv* e,const vector<double>& v){
+    auto out=e->NewDoubleArray(v.size());
+    if(out && !v.empty())e->SetDoubleArrayRegion(out,0,v.size(),v.data());
+    return out;
+}
+extern "C" JNIEXPORT jdoubleArray JNICALL
+Java_com_dan_timelapse_Astro_measure(JNIEnv* e,jobject,jobject input,jobject reference,jdouble horizon,jdouble threshold){
+    try {
+        Pixels src(e,input);
+        Mat g=luminance(src.mat);
+        auto points=stars(g,horizon);
+        Scalar avg,sd;meanStdDev(g.rowRange(0,int(g.rows*horizon)),avg,sd);
+        vector<double> out={points.size()*sd[0]/(20+avg[0]),double(points.size())};
+        if(reference){
+            Pixels base(e,reference);
+            Mat r=luminance(base.mat);
+            auto m=alignStars(points,stars(r,horizon),g.size());
+            if(!m.H.empty()){
+                out.insert(out.end(),{double(m.inliers),m.fraction,m.error,m.overlap});
+                out.insert(out.end(),m.H.ptr<double>(),m.H.ptr<double>()+9);
+                for(auto l:detect(g,r,m.H,horizon,threshold))
+                    out.insert(out.end(),{l.a.x,l.a.y,l.b.x,l.b.y,l.score});
+            }
+        }
+        return resultArray(e,out);
+    } catch(const exception& ex){ fail(e,ex.what());return nullptr; }
+}
+extern "C" JNIEXPORT void JNICALL
+Java_com_dan_timelapse_Astro_blend(JNIEnv* e,jobject,jobject output,jobject reference,jobject input,jdoubleArray values,jint mode){
+    try{
+        double v[16];
+        if(e->GetArrayLength(values)!=16)throw runtime_error("Invalid layer");
+        e->GetDoubleArrayRegion(values,0,16,v);
+        Pixels dst(e,output),ref(e,reference),src(e,input);
+        composite(dst.mat,ref.mat,src.mat,Mat(3,3,CV_64F,v),Point2f(v[9],v[10]),Point2f(v[11],v[12]),v[13],v[14],v[15],mode);
+    }catch(const exception& ex){fail(e,ex.what());}
+}

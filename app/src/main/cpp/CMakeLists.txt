@@ -22,8 +22,9 @@ add_library( # Sets the name of the library.
              SHARED
 
              # Provides a relative path to your source file(s).
-             timelapse.cpp )
+             timelapse.cpp astro.cpp )
 
 find_package(OpenCV REQUIRED CONFIG)
-target_link_libraries(timelapse OpenCV::opencv_java4 log)
+target_link_libraries(timelapse OpenCV::opencv_java4 log jnigraphics)
 target_compile_features(timelapse PRIVATE cxx_std_17)
+target_compile_options(timelapse PRIVATE -O3)

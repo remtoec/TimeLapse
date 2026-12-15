@@ -1,0 +1,131 @@
+package com.dan.timelapse
+
+import android.graphics.*
+import org.json.*
+import kotlin.math.*
+
+object Astro {
+    external fun measure(src:Bitmap,ref:Bitmap?,horizon:Double,threshold:Double):DoubleArray
+    external fun blend(output:Bitmap,ref:Bitmap,src:Bitmap,values:DoubleArray,mode:Int)
+}
+data class Streak(val frame:Int,val line:DoubleArray,val score:Double,
+                  var label:String="Uncertain",var accepted:Boolean=false,var opacity:Double=1.0,var radius:Double=6.0)
+class Sky(val frames:List<Frame>,val horizon:Double,val edge:Int){
+    var reference=0
+    var width=0
+    var boundary=mutableListOf<PointF>()
+    fun protect(dst:Bitmap,base:Bitmap,black:Boolean=false){
+        if(boundary.size<2)return
+        val path=Path().apply {
+            moveTo(0f,dst.height.toFloat())
+            boundary.forEach { lineTo(it.x*dst.width,it.y*dst.height) }
+            lineTo(dst.width.toFloat(),dst.height.toFloat());close()
+        }
+        Canvas(dst).apply { clipPath(path);if(black)drawColor(Color.BLACK) else drawBitmap(base,0f,0f,null) }
+    }
+    val measurements=mutableMapOf<Int,DoubleArray>()
+    val candidates=mutableListOf<Streak>()
+    val ref get()=frames[reference]
+    fun analyze(reader:SequenceReader,choice:Int,manual:Frame?,threshold:Double,progress:(Int,Int)->Unit){
+        require(frames.isNotEmpty())
+        require(frames.all { it.width==frames.first().width && it.height==frames.first().height }){ "Exclude mismatched sizes" }
+        val n=frames.size
+        val total=if(choice==0)2*n else n
+        reference=when(choice){
+            1->0
+            2->n/2
+            3->n-1
+            4->frames.indexOf(manual).also { require(it>=0) }
+            else->frames.indices.maxBy { i ->
+                progress(i,total)
+                val b=reader.bitmap(frames[i],edge)
+                try { Astro.measure(b,null,horizon,threshold)[0] }finally { b.recycle() }
+            }
+        }
+        val base=reader.bitmap(ref,edge)
+        width=base.width
+        try {
+            for(i in frames.indices){
+                progress(total-n+i,total)
+                if(i==reference)continue
+                val b=reader.bitmap(frames[i],edge)
+                val m=try { Astro.measure(b,base,horizon,threshold) }finally { b.recycle() }
+                measurements[i]=m
+                for(k in 15 until m.size step 5){
+                    val c=Streak(i,m.copyOfRange(k,k+4),m[k+4])
+                    if(c.score>=.8)c.label="Possible meteor"
+                    for(other in candidates.asReversed()){
+                        if(other.frame<i-1)break
+                        if(other.frame==i)continue
+                        val a=c.line;val d=other.line
+                        val dir=atan2(a[3]-a[1],a[2]-a[0])
+                        if(abs(sin(dir-atan2(d[3]-d[1],d[2]-d[0])))<.12 &&
+                            abs((a[0]-d[0])*sin(dir)-(a[1]-d[1])*cos(dir))<12 &&
+                            hypot(a[0]-d[0],a[1]-d[1])<width*.28){
+                            c.label="Persistent • satellite / train?"
+                            other.label=c.label
+                        }
+                    }
+                    candidates.add(c)
+                }
+            }
+        }finally{base.recycle()}
+    }
+    fun describe(i:Int):String{
+        if(i==reference)return "Reference • fixed sky"
+        val m=measurements[i] ?: return "Outside analysis"
+        if(m.size<15)return "${m[1].toInt()} stars • unreliable alignment"
+        return "%d matches • %.0f%% inliers • %.2f px at %d wide • %.0f%% overlap".format(
+            m[2].toInt(),100*m[3],m[4],width,100*m[5])
+    }
+    fun apply(reader:SequenceReader,dst:Bitmap,base:Bitmap,c:Streak,gain:Double,mode:Int){
+        val m=measurements.getValue(c.frame)
+        val scale=dst.width.toDouble()/width
+        val h=m.copyOfRange(6,15)
+        h[2]*=scale;h[5]*=scale;h[6]/=scale;h[7]/=scale
+        val b=reader.bitmap(frames[c.frame],maxOf(dst.width,dst.height))
+        try{
+            val src=if(b.width==dst.width && b.height==dst.height)b else
+                Bitmap.createScaledBitmap(b,dst.width,dst.height,true)
+            try {
+                Astro.blend(dst,base,src,h+c.line.map { it*scale }.toDoubleArray()+
+                    doubleArrayOf(c.radius*scale,gain*c.opacity,horizon),mode)
+            }finally{ if(src!==b)src.recycle() }
+        }finally{ b.recycle() }
+    }
+    fun photo(reader:SequenceReader,selected:List<Frame>,limit:Int,gain:Double,mode:Int,progress:(Int,Int)->Unit):Bitmap{
+        require(ref in selected){ "Reference excluded" }
+        val base=reader.bitmap(ref,limit)
+        try {
+            val dst=if(mode==2) Bitmap.createBitmap(base.width,base.height,Bitmap.Config.ARGB_8888).apply { setHasAlpha(false) }
+                else base.copy(Bitmap.Config.ARGB_8888,true)
+            val layers=candidates.filter { it.accepted && frames[it.frame] in selected }
+            layers.forEachIndexed { i,c->progress(i,layers.size);apply(reader,dst,base,c,gain,mode) }
+            protect(dst,base,mode==2)
+            return dst
+        }finally { base.recycle() }
+    }
+    fun json()=JSONObject().put("reference",reference).put("horizon",horizon).put("width",width)
+        .put("boundary",JSONArray(boundary.map { JSONArray(listOf(it.x,it.y)) }))
+        .put("frames",JSONArray(frames.map { it.uri.toString() }))
+        .put("matches",JSONObject().apply { measurements.forEach { (i,m)->put(i.toString(),JSONArray(m.toList())) } })
+        .put("candidates",JSONArray(candidates.map { c-> JSONArray(listOf(c.frame,JSONArray(c.line.toList()),c.score,c.label,c.accepted,c.opacity,c.radius)) }))
+    companion object {
+        fun restore(a:JSONObject,frames:List<Frame>):Sky{
+            val lookup=frames.associateBy { it.uri.toString() }
+            val ids=a.getJSONArray("frames")
+            val sky=Sky(List(ids.length()){ lookup.getValue(ids.getString(it)) },a.getDouble("horizon"),2048)
+            sky.reference=a.getInt("reference");sky.width=a.getInt("width")
+            a.optJSONArray("boundary")?.let { path -> repeat(path.length()){ val p=path.getJSONArray(it);sky.boundary.add(PointF(p.getDouble(0).toFloat(),p.getDouble(1).toFloat())) } }
+            fun numbers(j:JSONArray)=DoubleArray(j.length()){ j.getDouble(it) }
+            val m=a.getJSONObject("matches")
+            m.keys().forEach { sky.measurements[it.toInt()]=numbers(m.getJSONArray(it)) }
+            val c=a.getJSONArray("candidates")
+            repeat(c.length()){
+                val v=c.getJSONArray(it)
+                sky.candidates.add(Streak(v.getInt(0),numbers(v.getJSONArray(1)),v.getDouble(2),v.getString(3),v.getBoolean(4),v.getDouble(5),v.getDouble(6)))
+            }
+            return sky
+        }
+    }
+}

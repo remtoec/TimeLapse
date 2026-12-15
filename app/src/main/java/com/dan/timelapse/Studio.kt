@@ -11,6 +11,12 @@ import java.io.File
 import java.util.concurrent.*
 
 class Studio:Activity() {
+    val review by lazy { Review(this) }
+    val publisher by lazy { Export(contentResolver){ check(!cancelled){ "Cancelled" } } }
+    fun message(text:String){ status.text=text }
+    fun number(title:String,n:Int)=EditText(this).apply {
+        hint=title;contentDescription=title;inputType=2;setText(n.toString());textSize=15f
+    }
     val reader by lazy { SequenceReader(contentResolver) }
     val pool=Executors.newSingleThreadExecutor()
     val previews=ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,ArrayBlockingQueue(1),ThreadPoolExecutor.DiscardOldestPolicy())
@@ -92,6 +98,9 @@ class Studio:Activity() {
         profile.setSelection(1)
         cool=CheckBox(this).apply { text="Pause if hot";isChecked=true }
         row(profile,cool)
+        panel.addView(label().apply { text="Meteor Composite   •   流星合成" })
+        panel.addView(label().apply { text="Reference   /   Sky %   /   Noise threshold" })
+        review.controls()
         summary=label()
         panel.addView(summary)
         row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })
@@ -126,7 +135,7 @@ class Studio:Activity() {
         work(true) {
             val scanned=reader.scan(list,code==1,::progress).ordered(order,rev)
             require(scanned.isNotEmpty()){ "No readable JPEG" }
-            runOnUiThread { frames=scanned;mark=0;show(0) }
+            runOnUiThread { review.reset(null);frames=scanned;mark=0;show(0) }
         }
     }
     fun range(value:Boolean){
@@ -136,8 +145,13 @@ class Studio:Activity() {
     }
     fun show(i:Int,edge:Int=2048){
         if(frames.isEmpty())return
+        image.setOnTouchListener(null)
         index=i.coerceIn(frames.indices)
         val f=current!!
+        review.sky?.let {
+            if(review.selected?.frame!=it.frames.indexOf(f))review.selected=null
+            if(review.selected==null)review.details.text=it.describe(it.frames.indexOf(f))+" • ${it.candidates.size} candidates"
+        }
         seek.max=frames.lastIndex;seek.progress=index
         info.text="${index+1}/${frames.size}  ${if(f.excluded)"×" else "✓"} ${f.name}   ${f.width} × ${f.height}   •   ${active.size} selected"
         val selected=active
@@ -153,7 +167,7 @@ class Studio:Activity() {
         }
         previews.execute {
             try {
-                val b=reader.bitmap(f,edge)
+                val b=review.overlay(f,reader.bitmap(f,edge))
                 runOnUiThread { if(current===f && !isDestroyed) image.setBitmap(b) else b.recycle() }
                 around.forEachIndexed { j,item ->
                     if(current===f && item!=null){
@@ -202,13 +216,15 @@ class Studio:Activity() {
     }
     fun save()=work {
         val temp=File(filesDir,"sequence.tmp")
-        temp.writeText(JSONArray(frames.map { it.json() }).toString())
+        temp.writeText(JSONObject().put("sequence",JSONArray(frames.map { it.json() })).put("sky",review.sky?.json()).toString())
         check(temp.renameTo(project))
     }
     fun open()=work {
-        val a=JSONArray(project.readText())
+        val data=JSONObject(project.readText())
+        val a=data.getJSONArray("sequence")
         val restored=List(a.length()){ Frame(a.getJSONArray(it)) }
-        runOnUiThread { frames=restored;mark=0;show(0) }
+        val sky=data.optJSONObject("sky")?.let { Sky.restore(it,restored) }
+        runOnUiThread { review.reset(sky);frames=restored;mark=0;show(0) }
     }
     override fun onDestroy(){
         cancelled=true;pool.shutdown();previews.shutdownNow();super.onDestroy()

@@ -1,0 +1,209 @@
+package com.dan.timelapse
+
+import android.app.AlertDialog
+import android.graphics.*
+import android.view.MotionEvent
+import android.widget.*
+import java.text.DateFormat
+import java.util.Date
+
+class Review(val s:Studio){
+    var sky:Sky?=null
+    var selected:Streak?=null
+    val reference=s.choices("Auto best","First","Middle","Last","Current")
+    val horizon=s.number("Sky %",75)
+    val noise=s.number("Threshold",3)
+    val gain=s.number("Gain %",100)
+    val blend=s.choices("Add","Screen","Residual on black")
+    val format=s.choices("JPEG","PNG")
+    val details=s.label()
+    val undo=mutableListOf<List<Streak>>()
+    val redo=mutableListOf<List<Streak>>()
+    fun reset(value:Sky?){
+        sky=value;selected=null;undo.clear();redo.clear()
+        details.text=value?.let { "Reference ${it.ref.name} • ${it.candidates.size} candidates" } ?: ""
+    }
+    fun controls()=with(s){
+        row(reference,horizon,noise)
+        row(button("Analyze"){
+            val session=Sky(active,horizon.value(75,5,100)/100.0,if(profile.selectedItemPosition==3)4096 else 2048)
+            val choice=reference.selectedItemPosition
+            val frame=current
+            val threshold=noise.value(3,1,10).toDouble()
+            work(true){
+                session.analyze(reader,choice,frame,threshold,::progress)
+                runOnUiThread { reset(session);show(frames.indexOf(session.ref)) }
+            }
+        },button("Review"){ gallery() },button("Trace"){ trace() })
+        panel.addView(details)
+        row(button("Horizon"){ boundary() },button("Aligned"){ alignment() },button("Original"){ selected=null;show(index) })
+        row(button("Accept"){ edit { accepted=true } },button("Reject"){ edit { accepted=false } },
+            button("Class / width"){ adjust() })
+        row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) },
+            button("Bulk ≥"){ bulk() })
+        row(gain,blend,format)
+        row(button("Preview"){ render(false) },button("Export photo"){ render(true) })
+    }
+    fun render(export:Boolean)=with(s){
+        val session=sky ?: return@with message("Analyze first")
+        val mode=blend.selectedItemPosition
+        val png=format.selectedItemPosition==1
+        val brightness=gain.value(100,0,500)/100.0
+        val input=active
+        selected=null
+        work(export){
+            if(export)check(filesDir.usableSpace>session.ref.width.toLong()*session.ref.height*5)
+            val result=session.photo(reader,input,if(export)Int.MAX_VALUE else 2048,brightness,mode,::progress)
+            if(export)try { publisher.photo(result,png) }finally { result.recycle() }
+            else runOnUiThread { image.setBitmap(result);info.text="Meteor Composite • ${session.ref.name}" }
+        }
+    }
+    fun snapshot(){
+        undo.add(sky!!.candidates.map { it.copy() })
+        if(undo.size>15)undo.removeAt(0)
+        redo.clear()
+    }
+    fun history(from:MutableList<List<Streak>>,to:MutableList<List<Streak>>){
+        if(from.isEmpty())return
+        val all=sky!!.candidates
+        to.add(all.map { it.copy() })
+        all.clear();all.addAll(from.removeAt(from.lastIndex))
+        selected=null;s.show(s.index);gallery()
+    }
+    fun edit(change:Streak.()->Unit){
+        val c=selected ?: return gallery()
+        snapshot();c.change();select(c)
+    }
+    fun select(c:Streak){
+        selected=c
+        s.show(s.frames.indexOf(sky!!.frames[c.frame]))
+        details.text="${c.label} • ${(c.score*100).toInt()}% line score • ${if(c.accepted)"Accepted" else "Excluded"}"
+    }
+    fun boundary()=with(s){
+        val session=sky ?: return@with message("Analyze first")
+        val f=session.ref
+        work {
+            val b=reader.bitmap(f,2048).copy(Bitmap.Config.ARGB_8888,true)
+            runOnUiThread {
+                image.setBitmap(b);info.text="Draw horizon left to right • sky % remains the lower limit"
+                val points=mutableListOf<PointF>()
+                val canvas=Canvas(b)
+                val paint=Paint().apply { color=Color.CYAN;strokeWidth=3f }
+                image.setOnTouchListener { _,event ->
+                    val r=image.viewRect
+                    val p=PointF(((event.x-r.left)/r.width()).coerceIn(0f,1f),((event.y-r.top)/r.height()).coerceIn(0f,1f))
+                    points.lastOrNull()?.let { q->canvas.drawLine(q.x*b.width,q.y*b.height,p.x*b.width,p.y*b.height,paint) }
+                    points.add(p);image.invalidate()
+                    if(event.action==MotionEvent.ACTION_UP){
+                        image.setOnTouchListener(null)
+                        if(points.size>2){
+                            points.sortBy { it.x }
+                            points.add(0,PointF(0f,points.first().y));points.add(PointF(1f,points.last().y))
+                            session.boundary=points
+                        }
+                        show(frames.indexOf(f))
+                    }
+                    true
+                }
+            }
+        }
+    }
+    fun alignment()=with(s){
+        val session=sky ?: return@with message("Analyze first")
+        val i=session.frames.indexOf(current)
+        val m=session.measurements[i]
+        if(m==null || m.size<15)return@with message(session.describe(i))
+        work {
+            val src=reader.bitmap(session.frames[i],session.edge)
+            val ref=reader.bitmap(session.ref,session.edge)
+            val dst=ref.copy(Bitmap.Config.ARGB_8888,true)
+            val matrix=Matrix().apply { setValues(FloatArray(9){ m[6+it].toFloat() }) }
+            Canvas(dst).apply {
+                clipRect(0,0,src.width,(src.height*session.horizon).toInt())
+                drawBitmap(src,matrix,Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha=128 })
+            }
+            session.protect(dst,ref)
+            src.recycle();ref.recycle()
+            runOnUiThread { image.setBitmap(dst);info.text="50% aligned overlay • "+session.describe(i) }
+        }
+    }
+    fun gallery(){
+        val session=sky ?: return s.message("Analyze first")
+        if(session.candidates.isEmpty())return s.message("No candidates • trace on a registered frame")
+        val list=session.candidates.map { c ->
+            val f=session.frames[c.frame]
+            val stamp=if(f.time==0L)"" else DateFormat.getDateTimeInstance().format(Date(f.time))
+            "${if(c.accepted)"✓" else "○"} ${f.name} $stamp\n${c.label} • ${(100*c.score).toInt()}%"
+        }
+        AlertDialog.Builder(s).setTitle("Review • line score").setItems(list.toTypedArray()){_,i->select(session.candidates[i])}.show()
+    }
+    fun bulk(){
+        if(sky==null)return s.message("Analyze first")
+        val t=s.number("Minimum %",90)
+        AlertDialog.Builder(s).setTitle("Accept possible meteors").setView(t).setPositiveButton("Apply"){_,_->
+            snapshot()
+            sky!!.candidates.filter { it.label=="Possible meteor" && it.score*100>=t.value(90,0,100) }.forEach { it.accepted=true }
+            gallery()
+        }.show()
+    }
+    fun adjust(){
+        val c=selected ?: return gallery()
+        val opacity=s.number("Opacity %",(c.opacity*100).toInt())
+        val radius=s.number("Radius px",c.radius.toInt())
+        val labels=arrayOf(c.label,"Meteor","Satellite","Aircraft","Uncertain")
+        val type=s.choices(*labels)
+        val panel=LinearLayout(s).apply { orientation=LinearLayout.VERTICAL;addView(type);addView(opacity);addView(radius) }
+        AlertDialog.Builder(s).setTitle("Class • opacity % • radius px").setView(panel).setPositiveButton("Apply"){_,_->
+            edit { label=labels[type.selectedItemPosition];this.opacity=opacity.value(100,0,100)/100.0;this.radius=radius.value(6,1,80).toDouble() }
+        }.show()
+    }
+    fun trace(){
+        val session=sky ?: return s.message("Analyze first")
+        val i=session.frames.indexOf(s.current)
+        if((session.measurements[i]?.size ?: 0)<15)return s.message("Select a reliably aligned non-reference frame")
+        selected=null
+        val f=s.current!!
+        s.work {
+            val b=s.reader.bitmap(f,session.edge)
+            s.runOnUiThread {
+                s.image.setBitmap(b)
+                details.text="Drag from start to end of the meteor"
+                var x=0.0;var y=0.0
+                s.image.setOnTouchListener { _,event ->
+                    val r=s.image.viewRect
+                    val u=((event.x-r.left)*b.width/r.width()).toDouble().coerceIn(0.0,b.width-1.0)
+                    val v=((event.y-r.top)*b.height/r.height()).toDouble().coerceIn(0.0,b.height-1.0)
+                    if(event.action==MotionEvent.ACTION_DOWN){ x=u;y=v }
+                    if(event.action==MotionEvent.ACTION_UP){
+                        s.image.setOnTouchListener(null)
+                        if(kotlin.math.hypot(x-u,y-v)>2){
+                            snapshot()
+                            val c=Streak(i,doubleArrayOf(x,y,u,v),1.0,"Manual",true)
+                            session.candidates.add(c);select(c)
+                        }
+                    }
+                    true
+                }
+            }
+        }
+    }
+    fun overlay(f:Frame,b:Bitmap):Bitmap{
+        val session=sky ?: return b
+        val c=selected
+        val i=session.frames.indexOf(f)
+        val out=b.copy(Bitmap.Config.ARGB_8888,true)
+        b.recycle()
+        val p=Paint().apply { color=Color.CYAN;strokeWidth=2f;style=Paint.Style.STROKE }
+        val canvas=Canvas(out)
+        val y=(session.horizon*out.height).toFloat()
+        canvas.drawLine(0f,y,out.width.toFloat(),y,p)
+        session.boundary.zipWithNext { a,b->canvas.drawLine(a.x*out.width,a.y*out.height,b.x*out.width,b.y*out.height,p) }
+        if(c!=null && c.frame==i){
+            val v=c.line.map { (it*out.width/session.width).toFloat() }
+            p.color=Color.YELLOW
+            canvas.drawRect(minOf(v[0],v[2])-10,minOf(v[1],v[3])-10,maxOf(v[0],v[2])+10,maxOf(v[1],v[3])+10,p)
+        }
+        return out
+    }
+}
+fun EditText.value(default:Int,min:Int,max:Int)=(text.toString().toIntOrNull() ?: default).coerceIn(min,max)
