@@ -168,8 +168,8 @@ internal val tips=buildMap<String,Tip> {
         "返回整張相片，黃框會標示光跡位置。")
     explain("Trace","Choose an aligned photo other than the background and drag along the real streak. A manual trace is kept immediately.",
         "選擇底圖以外已對齊的相片，沿真實光跡由起點拖到終點。手動畫出的光跡會自動保留。")
-    explain("Classification","Label a streak for your review. Only Keep or Accept adds it to your output.",
-        "為光跡分類，方便檢閱。按「保留」或「接受」才會加入成品。")
+    explain("Classification","Steady motion means a similar speed and direction over three or more photos. It may be a satellite, aircraft or meteor train. Inspect the frames and choose Keep to include it.",
+        "連續三張或以上的光跡以相近速度及方向移動，可能是衛星、飛機或流星餘跡。請逐張檢查，按「保留」才會加入成品。")
     explain("Class / width","Change the label, strength and width of one streak. Use Keep or Accept separately to include it.",
         "更改這條光跡的分類、強度和寬度。請另外按「保留」或「接受」才會加入合成。")
     explain("Metadata","Save analysis settings, file names, positions and decisions as JSON in Download/TimeLapse. Check file names before sharing.",

@@ -107,6 +107,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
             }
         }finally{base.recycle()}
         flagTripodRepeats(candidates,width)
+        flagMovingTracks(candidates,width){ frames[it].time }
     }
     fun describe(i:Int,zh:Boolean=false):String{
         if(zh){
