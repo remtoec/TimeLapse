@@ -94,6 +94,14 @@ Include all photos from the marked start through this photo again.
 
 Replace the single project saved inside this app, including groups and review choices. Keep originals in their folders. Uninstalling removes the project.
 
+**Back up project**
+
+Read every JPEG, including excluded photos, and save a portable JSON in Download/TimeLapse. It includes filenames, timestamps, groups and reviews. Keep this file private and keep your original JPEGs.
+
+**Restore backup**
+
+Choose your Astro-project JSON, then the folder or all original JPEGs. Astro checks file contents and replaces the timeline only after every match. Save current changes first. Your manual save and last scan stay separate.
+
 **Reopen**
 
 Replace the timeline with your last saved project. Unsaved changes will be lost.

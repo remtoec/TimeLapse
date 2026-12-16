@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.9
+# TimeLapse Astro 2.10
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,16 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Back up a night of work
+
+Use **Frames → Back up project** while the right project is open. The app reads every original JPEG once, including excluded photos and other framing groups. Keep USB storage connected. Progress, pause and cancellation are available. Look for **Astro-project_…json** under **My Files → Internal storage → Download → TimeLapse**. Each backup has a separate name. Keep the JSON and the original JPEGs together when moving to another phone. The JSON alone cannot reproduce your photos.
+
+**To restore**, tap **Frames → Restore backup** and pick the project JSON. Then choose the JPEG folder or select all original JPEGs. Scanning a folder reads its direct children. For a large mixed folder, selecting only the relevant originals can save time. The app reads the JPEG contents again and matches exact copies even if files moved or changed names. Matching requires the original bytes. Editing, recompressing or stripping EXIF changes a file. For identical duplicates, keep their original filenames. If a match is missing or ambiguous, the current project stays open.
+
+After a successful restore, check the selected count, sky line and kept streaks. Tap **Save project** to update your private manual save. Restore replaces your working timeline, leaving the private manual and automatic files untouched. Save current changes before starting. A backup preserves the order, groups, exclusions, reviewed lines, alignments, boundaries and editing controls. It excludes image bytes, storage URIs, undo history, device performance policy and private preset slots. The JSON includes filenames, timestamps and file fingerprints. Treat it as private.
+
+**Before changing installations**, test a restore while you still have your working project. Only 2.10 and later can create portable files. Installing a new build cannot extract private data from an older differently signed installation. Metadata exports and diagnostic JSON files are separate formats.
 
 ## Recover scans and manage storage
 

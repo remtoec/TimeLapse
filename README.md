@@ -1,6 +1,10 @@
-# TimeLapse Astro 2.9
+# TimeLapse Astro 2.10
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49679526443/artifacts/16944873795) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49681802413/artifacts/16947370237) · [Installation and signature compatibility](BUILDING.md)
+
+**2.9 users** — This development build has a different signature. Keep 2.9 installed if you need its private projects. The backup feature starts in 2.10.
+
+**2.9 用戶** · 此版本的簽署憑證與 2.9 不同。若仍需要舊專案，請保留 2.9。專案備份功能由 2.10 起提供。
 
 Extract **app-astro.apk**. All six modes and the classic editor are in this one app. Keep any older installation that holds projects you need. Android blocks updates signed with a different key.
 
@@ -23,6 +27,12 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 
 **北海道流星相片** · 在「相片」選擇資料夾，按構圖分組後選取同一機位。保留沒有流星的相片作比較。選「流星篩選」，調整分界線並掃描。逐條檢閱後按「保留」，再選「選擇合成方式 → 流星合成 · 相加」，預覽後匯出相片。
 
+## Move a project between phones
+
+Choose **Frames → Back up project**. Keep the **Astro-project** JSON in **Download/TimeLapse** and all the original JPEGs, including excluded frames. **Restore backup** asks you to pick the JSON and then the JPEGs. It matches the contents of each file. [Backup instructions](docs/studio.md#back-up-a-night-of-work)
+
+按「相片 → 備份專案」。請保留 Download/TimeLapse 內的 **Astro-project** JSON 檔案及全部原相片，包括已剔除的相片。「從備份還原」會要求先選 JSON，再選原相片並核對檔案內容。[備份及還原步驟](docs/studio-hk.md#備份整晚的拍攝專案)
+
 ## Working safely
 
 **Sky boundary** · On the photo, drag the solid centre dot up or down. Drag an outer ring to tilt the line. **Frames → Last scan** reopens the latest completed grouping or meteor analysis. Save later decisions with **Save project**. **Temporary files** shows the amount of removable working data.
@@ -43,7 +53,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-cf5bb4ed)
+[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-8949735b)
 
 ## Full HD+ workspace
 

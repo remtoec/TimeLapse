@@ -1,5 +1,14 @@
 # TimeLapse development record
 
+## 2.10 Portable projects and upgrade checks
+
+* **IMPLEMENTED AND TESTED** — 8949735b adds content-based JPEG relinking, project JSON export and restore, editor settings and bilingual guidance. All 14 JVM tests passed. Debug lint reported 0 errors and 154 warnings. The [downloaded APK](docs/video-export.md#verified-build-8949735b) passed signature, checksum and 16 KiB verification.
+* **IMPLEMENTED AND TESTED** — The Android 15 emulator retained a private file across a same-key debug update. Backup and relink tests restored a reviewed meteor and rejected missing inputs and invalid references. All four exported movies decoded to 60 frames each.
+* **IMPLEMENTED AND TESTED** — Native synthetic tests passed. The tripod branch triggered in 0/8 comparisons. The faint line survived JPEG quality 95–100 and was missed at 80–90. A separate 12-frame test had a 0.48745 pixel median of registration medians, recall 2/2 and raw precision 2/6. Detector code is unchanged. These figures describe the fixtures only.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Exercise Android 17 document pickers, USB reconnection, cancellation and full-size 445-photo backups on the Galaxy. Record elapsed time and verify exclusions and kept streaks before discarding any data.
+* **BLOCKED** — Ordinary 2.9 and 2.10 downloads have incompatible signing identities. No persistent key was available. A local throwaway-key test of the private job accepted the expected certificate and rejected a mismatch and a missing fingerprint. Protected signing and two consecutive physical updates still need verification.
+* **NOT IMPLEMENTED** — Resuming a partially completed scan after process death. See [handover](docs/HANDOVER.md#portable-projects-in-210) for the checkpoint design.
+
 ## 2.9 Workflow and timeline
 
 * **IMPLEMENTED AND TESTED** — [Handover](docs/HANDOVER.md) and task-based README landed first in ef4409e. The follow-up cf5bb4ed centralizes the bottom actions. Empty, excluded, unscanned, missing-base, manual trace, review, merge and export routes have JVM coverage. Direct analysis also asks before replacing existing decisions.

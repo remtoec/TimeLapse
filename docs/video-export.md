@@ -127,6 +127,17 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 8949735b
+
+[Actions run 49681802413](https://github.com/remtoec/TimeLapse/actions/runs/49681802413) built [TimeLapse Astro 2.10-dev](https://github.com/remtoec/TimeLapse/actions/runs/49681802413/artifacts/16947370237). The downloaded APK passed checksum, signature and 16 KiB ZIP and ELF alignment checks for all three ARM64 libraries. One launcher opens Studio in package `com.dan.timelapse.astro`, version code 18, target API 37.
+
+* APK SHA-256 `d59fd3950d8f709156ed4bfee1d39fea97107a8de563ab3da53d60288e009196`
+* Certificate SHA-256 `e74f64fa1771c60c2c5cd5464a097ced33e90b52be01019a392ec21f3004599e`
+
+The temporary signer differs from 2.9. Android will reject an in-place update from the 2.9 artifact below. The protected signing job was skipped. See [existing installations](../BUILDING.md#existing-installations).
+
+The [Android 15 x86_64 emulator evidence](https://github.com/remtoec/TimeLapse/actions/runs/49681802413/artifacts/16947565814) includes a retained private file after the same-key debug upgrade fixture and a passing 72.151-second instrumentation run. It exercised MediaStore JSON round-trip, reordered and renamed JPEG matching, missing files, invalid references, cancellation, framing groups, restoration of a tilted sky and a kept meteor, merging and exports. The test invokes the transfer logic directly. System picker dialogs, USB and physical ARM64 performance remain untested. Independent ffprobe decoding counted 60 H.264 frames at 30 fps, 360 × 480 and 2 seconds in each of the four MP4s.
+
 ## Verified build cf5bb4ed
 
 [Actions run 49679526443](https://github.com/remtoec/TimeLapse/actions/runs/49679526443) built [TimeLapse Astro 2.9](https://github.com/remtoec/TimeLapse/actions/runs/49679526443/artifacts/16944873795). The downloaded APK passed checksum, APK signature, ZIP alignment and ARM64 ELF alignment checks. It has one launcher, package `com.dan.timelapse.astro`, version code 17 and target API 37.

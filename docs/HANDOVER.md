@@ -31,11 +31,19 @@ See [workflow tests](../app/src/test/java/com/dan/timelapse/WorkflowTest.kt) and
 2. Give each preview request a generation. Reject stale bitmap, thumbnail and error callbacks, including repeat visits to one frame. Keep only a byte-limited cache of sampled thumbnails. Invalidate on new imports and memory pressure. Never recycle a bitmap still owned by the UI. Keep full-size inspection out of the cache.
 3. Test the transition from empty to import, select, scan, review, merge and export. Exercise rapid scrubbing and cache reuse. Run the existing native and Android tests. Use synthetic images in public evidence.
 
+## Portable projects in 2.10
+
+Start at 8949735b. ProjectTransfer.kt owns the two picker stages and MediaStore publication. PortableProject.kt replaces URI references with sequence indices and streaming SHA-256 fingerprints. It limits the JSON to 8 MiB and the sequence to 20,000 entries. Validate before changing the timeline. Preserve the original manual and scan slots until an explicit save or new scan. ProjectOptions.kt snapshots the editing controls on the UI thread. The [user guide](studio.md#back-up-a-night-of-work) explains duplicate files, privacy and USB access.
+
+The private signing job checks an independently configured certificate fingerprint. Ordinary development runs still sign with temporary keys. Never infer upgrade compatibility from matching package names or a successful emulator fixture. See [build instructions](../BUILDING.md).
+
+**Next code change** — Move the scan request and progress out of Studio.work. Snapshot ordered source identities, exclusion flags, reference, horizon and analysis settings. Write a separate versioned checkpoint after each completed frame. Reject a resume when inputs differ. Promote to scan.json only after completion. Recreate the Activity and kill the process at different frame boundaries in tests. Keep portable backup, manual save and last completed scan independent.
+
 ## Following milestones in order
 
 | Priority | Change | Acceptance check |
 | --- | --- | --- |
-| P0 | Establish a protected persistent signer, then provide explicit project export/import and URI relinking. Never upload a signing key or publish a release as part of routine work. | Install two signed builds in order on a disposable device. Recover review decisions after an app restart and after reconnecting USB. |
+| P0 | Provision a protected signer and verify two real ARM64 updates plus portable restore over USB. Never upload a signing key or publish a release as part of routine work. | Install two signed builds in order on a disposable device. Recover review decisions after an app restart and after reconnecting USB. |
 | P0 | Split immutable job settings, source selection and progress from the Activity. Store interruption state and resumable per-frame analysis records. Restart interrupted encoding from a validated plan. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
 | P1 | Add import diagnostics and a preflight summary for unreadable files, mixed dimensions, excluded reference and space. Version the scan settings and show which changes need a rescan. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
 | P1 | Separate the review workspace from setup. Use a zoomable crop with the aligned comparison, one-handed decisions and immediate undo. Preserve multiple streaks per photo, hidden repeats and manual tracing. | A tester can recover a missed streak, skip a branch, undo and export without rescanning. Test zh-HK at large text sizes. |
