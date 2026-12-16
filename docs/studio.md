@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.16
+# TimeLapse Astro 2.17
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,12 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Continue grouping
+
+After cancellation or interruption, reconnect the storage and choose **Frames → Resume grouping**. Save other work first. Completion restores the original list including exclusions, replaces **Last scan**, and opens the group picker. Previously processed photos are read again to verify their bytes. The app reuses saved edge measurements and computes missing ones. A changed or missing processed file stops recovery. Restore the original or start a new grouping. An unreadable new image may appear alone.
+
+Only one pending group job is kept locally. **Resume grouping → Discard** removes that progress after confirmation. Clearing temporary files leaves it intact. Project backups exclude unfinished progress. No photos are moved.
 
 ## Restart an interrupted movie
 
@@ -90,7 +96,7 @@ If a meteor scan or analysis stops, reconnect the same storage and open **Frames
 
 During **Checking JPEGs**, Astro rereads each previously measured JPEG. A large folder on USB may take time. Then the analysis counter starts again and advances through saved results. The reference check and candidate classification run again. The scan uses its original selection, order, sky line, strictness and analysis resolution. If a completed JPEG changed, restore the exact original at the same location or start a new scan. Avoid changing any photos during a scan.
 
-One interrupted meteor scan is kept on this device. **Resume scan → Discard** removes only unfinished progress. A new scan also asks before replacing it. Clearing temporary files leaves progress intact. Portable backups exclude incomplete scans. Grouping and video exports must restart after interruption.
+One interrupted meteor scan is kept on this device. **Resume scan → Discard** removes only unfinished progress. A new scan also asks before replacing it. Clearing temporary files leaves progress intact. Portable backups exclude incomplete scans. Grouping and movie requests have separate recovery controls.
 
 ## Back up a night of work
 

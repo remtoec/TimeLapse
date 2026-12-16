@@ -226,6 +226,10 @@ Remove the tilt and keep the centre at the same height.
 
 Save current edits first. Reopen checks JPEG access and space, then restores the video timeline and settings. Review them and tap Export MP4 to encode from the beginning. Discard forgets this request only.
 
+**Resume grouping**
+
+Reconnect all originals, including excluded photos. Resume checks saved work, restores the earlier timeline and completes grouping. Save current edits first. Starting new discards unfinished grouping.
+
 **Resume scan**
 
 Reconnect the original JPEGs. Astro checks completed frames and continues the interrupted meteor scan with its saved settings. Success replaces the timeline and Last scan. Save current edits first. Discard removes only unfinished progress.

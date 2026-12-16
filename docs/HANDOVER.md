@@ -80,7 +80,11 @@ MovieControls.launch captures the project and editing controls. VideoRestart val
 
 Export.publish records the pending output URI before copying the validated MP4. A recovered request checks whether that MediaStore row was published before offering another encode. An orphaned pending row is hidden pending Android cleanup. A force stop before writing that URI can still leave a pending row. Old private movie cache files remain removable via Temporary files. Never append to a partial muxer stream. A successful encode or explicit in-app cancellation clears the request. A notification stop or the service timeout keeps the request recoverable.
 
-**Next implementation** — Checkpoint grouping without disturbing the current view. Persist ordered frame IDs, dimensions, compact framing signatures and exclusions after each successful sample. Rebuild FramingIndex in order to avoid introducing different groups after resume. Test interruption, input mismatch and preserving the prior scan. Then complete the remaining [feature matrix](FEATURES.md) rows. Prioritize robust background stacking, mask refinement and reliable moving-track classification before adding new video styles.
+## Group recovery in 2.17
+
+FramingJournal writes framing-progress/plan.json plus one atomic record per sampled JPEG. Decimal strings preserve the signed 64-bit signature words. Replay verifies SHA-256 before inserting each saved descriptor in the original order. Do not sort before replay. Only publish scan.json after completing all assignments. The separate manual save remains untouched. The instrumentation fixture interrupts after three photos, changes one completed file, verifies rejection, restores it and checks groups and exclusions. A physical USB disconnect and process death during grouping still need testing.
+
+**Next implementation** — Tiled median and sigma-clipped backgrounds. Then refine sky masks and moving-track classification. Track remaining work in the [feature matrix](FEATURES.md).
 
 ## Following milestones in order
 

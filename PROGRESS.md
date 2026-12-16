@@ -1,5 +1,10 @@
 # TimeLapse development record
 
+## 2.17 Composition recovery
+
+* **IMPLEMENTED AND TESTED** — Local assembly, 17 JVM tests and instrumentation compilation passed. Debug lint reported 0 errors and 167 warnings. [Downloaded package verification](docs/video-export.md#verified-build-f29c795c).
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Resume grouping restores a saved list after cancellation or interruption. Check repeated cancellations on a large folder, removed USB storage, low storage and process death on One UI.
+
 ## 2.16 Video restart
 
 * **IMPLEMENTED AND TESTED** — Android 15 emulator tests passed after an intentional force-stop during video work and fresh 60-frame export. The scan recovery check also passed.
