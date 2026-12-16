@@ -169,6 +169,7 @@ internal class PortableProject(
             while(maxOf(base.width,base.height)/sample>edge)sample*=2
             require(width>0 && abs(width-base.width/sample)<=1)
             validateLine(sky.getDouble("horizon"),sky.getDouble("tilt"))
+            if(sky.has("protection"))Protection.restore(sky.getJSONObject("protection"))
             val boundary=sky.getJSONArray("boundary")
             repeat(boundary.length()){ i->
                 val p=boundary.getJSONArray(i)

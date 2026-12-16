@@ -320,6 +320,7 @@ class StudioExportTest {
         waitForJob(studio)
         assertEquals(manual,studio.project.readText())
         screen(studio,5)
+        maskChecks(studio)
         instrumentation.runOnMainSync { studio.review.crop(true,true) }
         waitForJob(studio)
         assertTrue(studio.info.text.toString(),studio.info.text.contains("aligned base"))
@@ -376,6 +377,51 @@ class StudioExportTest {
         assertTrue(clickable.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
         Thread.sleep(500)
         instrumentation.waitForIdleSync()
+    }
+
+    private fun maskChecks(studio:Studio){
+        val sky=checkNotNull(studio.review.sky)
+        val photo=studio.reader.bitmap(sky.ref,2048)
+        lateinit var dialog:MaskDialog
+        instrumentation.runOnMainSync {
+            val area=Patch(2,.02f,listOf(PointF(.1f,.1f),PointF(.7f,.1f),PointF(.7f,.6f),PointF(.1f,.6f)))
+            val hole=Patch(1,.06f,listOf(PointF(.4f,.4f)))
+            val dot=Patch(0,.05f,listOf(PointF(.8f,.4f)))
+            val patches=listOf(area,hole,dot)
+            val base=Bitmap.createBitmap(100,100,Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+            val out=base.copy(Bitmap.Config.ARGB_8888,true)
+            for(invert in listOf(false,true)){
+                sky.protection=Protection(patches,invert)
+                val restored=Sky.restore(sky.json(),sky.frames)
+                out.eraseColor(Color.BLUE)
+                restored.protect(out,base)
+                val fixed=if(invert)Color.BLUE else Color.RED
+                assertEquals(fixed,out.getPixel(20,20))
+                assertEquals(fixed,out.getPixel(80,40))
+                assertNotEquals(fixed,out.getPixel(40,40))
+                assertEquals(Color.BLUE,out.getPixel(45,90))
+                restored.protect(out,base,true)
+                assertEquals(Color.TRANSPARENT,out.getPixel(if(invert)40 else 80,40))
+            }
+            base.recycle();out.recycle()
+            sky.protection=Protection()
+            dialog=MaskDialog(studio,sky,photo)
+            dialog.show()
+        }
+        instrumentation.waitForIdleSync()
+        instrumentation.runOnMainSync {
+            val v=dialog.preview
+            listOf(0,2,1).forEachIndexed { i,action->
+                val event=android.view.MotionEvent.obtain(0,0,action,v.width*.72f,v.height*(.49f+i*.07f),0)
+                v.dispatchTouchEvent(event)
+                event.recycle()
+            }
+        }
+        screen(studio,14)
+        instrumentation.runOnMainSync {
+            dialog.cancel()
+            assertTrue(sky.protection.patches.isEmpty())
+        }
     }
 
     private fun screen(studio:Studio,id:Int,wide:Boolean=false){

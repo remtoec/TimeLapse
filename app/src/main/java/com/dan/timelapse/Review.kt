@@ -101,6 +101,7 @@ class Review(val s:Studio){
         panel.addView(details)
         val analyzeStart=panel.childCount
         movie.trackView(details){it.sky && sky!=null}
+        row(button("Protect areas"){ editProtection() })
         row(button("Horizon"){ boundary() },button("Aligned"){ alignment() },button("Original"){ selected=null;show(index) })
         row(button("Manual alignment • match 4 stars"){ matchManually() })
         movie.track(analyzeStart){ it.sky && sky!=null }

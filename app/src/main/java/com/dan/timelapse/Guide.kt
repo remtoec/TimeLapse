@@ -190,6 +190,8 @@ internal val tips=buildMap<String,Tip> {
         "更改這條光跡的分類、強度和寬度。請另外按「保留」或「接受」才會加入合成。")
     explain("Metadata","Save analysis settings, file names, positions and decisions as JSON in Download/TimeLapse. Check file names before sharing.",
         "把分析設定、檔名、位置及檢閱記錄存為 JSON，放在 Download/TimeLapse。分享前請檢查檔名。")
+    explain("Protect areas","Paint branches or tap polygon corners on the base photo. Red areas stay fixed in the result. The eraser removes paint. Invert swaps the protected and open sky. Save the project after applying. Scan results stay unchanged.",
+        "在底圖塗上樹枝或點選多邊形角點。紅色範圍在成品中保持固定。橡皮擦可擦去筆跡，反轉可對調天空內的保護範圍。套用後請儲存專案。掃描結果不變。")
     explain("Horizon","Draw left to right along the skyline. The area below the curve is protected in the result. The sky percentage still limits detection.",
         "由左至右沿天際線描繪。合成時會保護線下的前景。偵測範圍仍受天空比例限制。")
     explain("Aligned","Overlay this sky on the background at half strength. Double stars suggest a poor match.",

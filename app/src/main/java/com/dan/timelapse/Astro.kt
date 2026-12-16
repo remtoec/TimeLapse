@@ -22,7 +22,17 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
     var foreground=-1
     var width=0
     var boundary=mutableListOf<PointF>()
+    internal var protection=Protection()
     fun protect(dst:Bitmap,base:Bitmap,black:Boolean=false){
+        if(protection.patches.isNotEmpty() || protection.inverted){
+            Canvas(dst).apply {
+                clipPath(SkyLine(horizon,tilt).clip(dst.width,dst.height))
+                clipPath(protection.path(dst.width,dst.height))
+                if(!black)drawBitmap(base,0f,0f,null)
+                else if(dst.hasAlpha())drawColor(Color.TRANSPARENT,PorterDuff.Mode.CLEAR)
+                else drawColor(Color.BLACK)
+            }
+        }
         if(boundary.size<2)return
         val path=Path().apply {
             moveTo(0f,dst.height.toFloat())
@@ -211,6 +221,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
     fun json()=JSONObject().apply {
         settings?.let { put("detector",it.version).put("referenceMode",it.choice).put("strictness",it.threshold) }
     }.put("foreground",foreground).put("edge",edge).put("reference",reference).put("horizon",horizon).put("tilt",tilt).put("width",width)
+        .put("protection",protection.json())
         .put("boundary",JSONArray(boundary.map { JSONArray(listOf(it.x,it.y)) }))
         .put("frames",JSONArray(frames.map { it.uri.toString() }))
         .put("matches",JSONObject().apply { measurements.forEach { (i,m)->put(i.toString(),JSONArray(m.toList())) } })
@@ -225,6 +236,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
                 require(data.version>=1 && data.choice in 0..4 && data.threshold in 1..10)
                 sky.settings=data
             }
+            sky.protection=Protection.restore(a.optJSONObject("protection"))
             sky.foreground=a.optInt("foreground",-1)
             sky.reference=a.getInt("reference");sky.width=a.getInt("width")
             a.optJSONArray("boundary")?.let { path -> repeat(path.length()){ val p=path.getJSONArray(it);sky.boundary.add(PointF(p.getDouble(0).toFloat(),p.getDouble(1).toFloat())) } }
