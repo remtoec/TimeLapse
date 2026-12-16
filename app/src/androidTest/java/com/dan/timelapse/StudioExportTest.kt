@@ -116,6 +116,12 @@ class StudioExportTest {
             assertEquals(5,studio.active.size)
             assertTrue(studio.frames[2].excluded)
         }
+        val codec=PortableProject({checkNotNull(context.contentResolver.openInputStream(it))},{_,_->},{false})
+        val json=PortableProject.read(codec.encode(org.json.JSONObject(studio.project.readText())).inputStream())
+        val linked=codec.relink(json,input.reversed())
+        assertEquals(1,linked.getInt("group"))
+        assertTrue(linked.getJSONArray("sequence").getJSONArray(2).getBoolean(7))
+        assertEquals(2,linked.getJSONArray("sequence").getJSONArray(1).getInt(8))
     }
 
     private fun waitForJob(studio:Studio){
@@ -126,6 +132,55 @@ class StudioExportTest {
             instrumentation.runOnMainSync { running=studio.busy }
         }
         assertFalse("Processing timed out",running)
+    }
+
+    private fun portable(studio:Studio,source:List<Frame>){
+        val codec=PortableProject({ checkNotNull(context.contentResolver.openInputStream(it)) },{_,_->},{false})
+        lateinit var snapshot:org.json.JSONObject
+        instrumentation.runOnMainSync {
+            studio.movie.rate.setText("41")
+            snapshot=studio.compositions.project().put("options",studio.projectOptions())
+            studio.movie.rate.setText("7")
+        }
+        val data=codec.encode(snapshot)
+        assertFalse(String(data).contains(context.cacheDir.path))
+        assertFalse(String(data).contains("file:"))
+        val moved=source.mapIndexed { i,f->
+            val copy=File(context.cacheDir,"moved-$i.jpg")
+            File(checkNotNull(f.uri.path)).copyTo(copy,true)
+            f.copy(uri=Uri.fromFile(copy),name=copy.name)
+        }.reversed()
+        fun parse()=PortableProject.read(data.inputStream())
+        val incomplete=runCatching { codec.relink(parse(),moved.drop(1)) }.exceptionOrNull()
+        assertTrue(incomplete is PortableProject.MissingPhotos)
+        val corrupt=parse()
+        corrupt.getJSONObject("sky").put("reference",999)
+        assertTrue(runCatching { codec.relink(corrupt,moved) }.isFailure)
+        val cancelled=PortableProject({ checkNotNull(context.contentResolver.openInputStream(it)) },{_,_->},{true})
+        assertTrue(runCatching { cancelled.relink(parse(),moved) }.isFailure)
+        val saved=studio.project.readText()
+        val auto=studio.latestScan.readText()
+        var result:SavedMedia?=null
+        Export(context.contentResolver,{}){result=it}.publish("json",prefix="Astro-project"){ fd->
+            java.io.FileOutputStream(fd.fileDescriptor).use { it.write(data) }
+        }
+        val file=checkNotNull(result)
+        try {
+            val backup=checkNotNull(context.contentResolver.openInputStream(file.uri)).use { PortableProject.read(it) }
+            val linked=codec.relink(backup,moved)
+            instrumentation.runOnMainSync { studio.compositions.replace(listOf(source.first())) }
+            studio.compositions.restore(linked)
+            instrumentation.waitForIdleSync()
+            instrumentation.runOnMainSync {
+                assertEquals(moved.reversed(),studio.frames)
+                assertEquals("41",studio.movie.rate.text.toString())
+                assertEquals(1,studio.finder.accepted)
+                assertTrue(checkNotNull(studio.review.sky).tilt>.09)
+                assertEquals("Choose merge",studio.workspace.primary.text.toString())
+            }
+            assertEquals(saved,studio.project.readText())
+            assertEquals(auto,studio.latestScan.readText())
+        }finally { context.contentResolver.delete(file.uri,null,null) }
     }
 
     private fun findMeteor(studio:Studio){
@@ -191,6 +246,9 @@ class StudioExportTest {
             val saved=Sky.restore(sky.json(),source)
             assertTrue(saved.candidates.any { it.accepted && it.reviewed })
             assertTrue(source.none { it.excluded })
+        }
+        portable(studio,source)
+        instrumentation.runOnMainSync {
             studio.workspace.primary.performClick()
         }
         instrumentation.waitForIdleSync()

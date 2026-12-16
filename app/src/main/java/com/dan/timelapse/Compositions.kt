@@ -158,13 +158,15 @@ class Compositions(private val s:Studio) {
             saved.keys().forEach { key->others[key.toInt()]=Sky.restore(saved.getJSONObject(key),frames) }
         }
         s.runOnUiThread {
+            if(s.cancelled || s.isDestroyed)return@runOnUiThread
             replace(frames,sky,data.optInt("group"),others)
             if(sky==null)s.review.updateLine(SkyLine(data.optDouble("centre",.75),data.optDouble("tilt",0.0)))
-            if(sky!=null){
-                s.movie.mode.setSelection(OutputMode.FINDER.ordinal)
-                s.workspace.updateMode()
-                s.finder.ready()
-            }else s.workspace.select(0)
+            val options=data.optJSONObject("options")
+            if(options!=null)s.projectOptions(options)
+            else if(sky!=null)s.movie.mode.setSelection(OutputMode.FINDER.ordinal)
+            s.workspace.updateMode(false)
+            if(sky!=null && s.finder.enabled)s.finder.ready()
+            else s.workspace.select(if(sky==null)0 else 1)
         }
     }
 }

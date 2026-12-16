@@ -93,6 +93,7 @@ jobs:
           name: signing-input
       - name: Sign isolated APK
         env:
+          EXPECTED_SIGNER: ${{ vars.ANDROID_CERT_SHA256 }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -107,7 +108,14 @@ jobs:
           "$signer" sign --ks "$key" --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
             --out app-astro.apk signing-input.bin
-          "$signer" verify --verbose app-astro.apk
+          report=$("$signer" verify --verbose --print-certs app-astro.apk)
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<<"$report")
+          expected=$(tr -d ':[:space:]' <<<"$EXPECTED_SIGNER" | tr 'A-F' 'a-f')
+          if [[ ! "$expected" =~ ^[0-9a-f]{64}$ || "$actual" != "$expected" ]]; then
+            echo "::error::Set ANDROID_CERT_SHA256 to the expected Astro signer in android-private. Refusing an unverified signing identity."
+            exit 1
+          fi
+          echo "Verified Astro signer $actual"
           sha256sum app-astro.apk > app-astro.apk.sha256
       - uses: actions/upload-artifact@v7
         with:
@@ -137,6 +145,8 @@ jobs:
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           mkdir -p "$ANDROID_HOME"
           (yes || true) | "$manager" --sdk_root="$ANDROID_HOME" platform-tools 'platforms;android-36' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+          ./gradlew -PemulatorTest -PupgradeFixture :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/astro-fixture.apk"
           ./gradlew -PemulatorTest :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Exercise all modes on Android 15
         run: |

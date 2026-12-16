@@ -35,7 +35,20 @@ adb shell wm dismiss-keyguard
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
 sleep 12
 adb shell input keyevent KEYCODE_BACK
+# Only CI supplies the lower-version fixture. Use a disposable AVD.
+if [[ -f "${RUNNER_TEMP:-/tmp}/astro-fixture.apk" ]]; then
+    adb install "${RUNNER_TEMP:-/tmp}/astro-fixture.apk"
+    adb shell "run-as com.dan.timelapse.astro sh -c 'mkdir -p files && echo retained > files/upgrade-probe'"
+    adb shell dumpsys package com.dan.timelapse.astro | grep 'versionCode=17 '
+fi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+if [[ -f "${RUNNER_TEMP:-/tmp}/astro-fixture.apk" ]]; then
+    aapt=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+    new_code=$("$aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p")
+    (( new_code > 17 ))
+    adb shell dumpsys package com.dan.timelapse.astro | grep "versionCode=$new_code "
+    adb shell run-as com.dan.timelapse.astro cat files/upgrade-probe | grep retained >evidence/upgrade.log
+fi
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w -r com.dan.timelapse.astro.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/test.log
 adb logcat -d -s AndroidRuntime:E TestRunner:E >evidence/errors.log

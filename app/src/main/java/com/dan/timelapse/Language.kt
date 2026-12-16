@@ -3,6 +3,9 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Back up project" to "備份專案","Restore backup" to "從備份還原",
+    "Invalid backup" to "無法讀取備份。請選取 Astro 專案 JSON 檔案。",
+
     "Rescan" to "重新掃描","Show base" to "查看底圖",
     "Last scan" to "上次掃描","Temporary files" to "暫存檔案","Adjust sky" to "調整天空分界","Level line" to "回復水平",
     "Control guide" to "操作指南","Got it" to "明白","Recipe" to "預設組合","EXIF" to "拍攝時間",
@@ -72,6 +75,7 @@ private val hk=mapOf(
     "Quick Timelapse" to "快速縮時攝影","Maximum Quality Timelapse" to "最高畫質縮時攝影"
 )
 private val en=mapOf(
+    "Invalid backup" to "Cannot open backup. Choose an Astro project JSON file.",
     "Frame stride" to "Every Nth photo","Mbps" to "Bitrate (Mbps)","FPS" to "Frame rate",
     "Sky %" to "Sky area %","Threshold" to "Strictness","Reference" to "Base photo",
     "Gain %" to "Brightness %","Noise" to "Noise filter","Trail frames" to "Tail (photos)",

@@ -1,0 +1,36 @@
+package com.dan.timelapse
+
+import org.json.JSONObject
+
+/** Snapshot controls on the UI thread. Device performance and thermal policy stay local. */
+internal fun Studio.projectOptions(saved:JSONObject?=null):JSONObject{
+    val result=JSONObject()
+    val choices=mapOf(
+        "sort" to sort, "reference" to review.reference, "blend" to review.blend,
+        "background" to review.stack, "format" to review.format, "trails" to movie.trails,
+        "animation" to movie.meteor, "fps" to movie.fps, "size" to movie.size,
+        "codec" to movie.codec, "trailBlend" to movie.kind, "mode" to movie.mode
+    )
+    choices.forEach { (key,view)->
+        val index=saved?.optInt(key,-1) ?: -1
+        if(index in 0 until view.count)view.setSelection(index)
+        result.put(key,view.selectedItemPosition)
+    }
+    val numbers=mapOf(
+        "strictness" to review.noise, "gain" to review.gain, "rate" to movie.rate,
+        "hold" to movie.hold, "length" to movie.length, "step" to movie.skip,
+        "opacity" to movie.opacity, "noise" to movie.threshold,
+        "duration" to movie.duration, "visibility" to movie.visible
+    )
+    numbers.forEach { (key,view)->
+        val value=saved?.optInt(key,-1) ?: -1
+        if(value in 0..60000)view.setText(value.toString())
+        view.text.toString().toIntOrNull()?.let { result.put(key,it) }
+    }
+    mapOf("reverse" to reverse,"linear" to movie.linear,"deflicker" to movie.smooth,"wb" to movie.balance)
+        .forEach { (key,view)->
+            if(saved!=null)view.isChecked=saved.optBoolean(key,view.isChecked)
+            result.put(key,view.isChecked)
+        }
+    return result
+}

@@ -55,6 +55,10 @@ internal val tips=buildMap<String,Tip> {
         "重新加入由標記起點至目前相片的所有相片。")
     explain("Save project","Replace the single project saved inside this app, including groups and review choices. Keep originals in their folders. Uninstalling removes the project.",
         "覆寫本程式內唯一的專案，包括組別和檢閱記錄。請保留原圖位置。解除安裝會刪除專案。")
+    explain("Back up project","Read every JPEG, including excluded photos, and save a portable JSON in Download/TimeLapse. It includes filenames, timestamps, groups and reviews. Keep this file private and keep your original JPEGs.",
+        "讀取全部 JPEG（包括已剔除的相片），將專案 JSON 儲存至 Download/TimeLapse。備份包含檔名、時間、分組及檢閱記錄。請妥善保管備份及原相片。")
+    explain("Restore backup","Choose your Astro-project JSON, then the folder or all original JPEGs. Astro checks file contents and replaces the timeline only after every match. Save current changes first. Your manual save and last scan stay separate.",
+        "先選擇 Astro-project JSON，再選資料夾或全部原相片。程式會核對檔案內容，全部吻合才取代時間軸。請先儲存目前修改。手動儲存及上次掃描不受影響。")
     explain("Reopen","Replace the timeline with your last saved project. Unsaved changes will be lost.",
         "以最近儲存的專案取代目前時間軸，未儲存的更改會遺失。")
     explain("Classic editor","Open the original editor for video input and filters. It has a separate selection.",

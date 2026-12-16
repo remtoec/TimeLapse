@@ -32,6 +32,7 @@ class Studio:Activity() {
     val pool=Executors.newSingleThreadExecutor()
     internal val timeline=Timeline()
     private val previews=ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,ArrayBlockingQueue(1),ThreadPoolExecutor.DiscardOldestPolicy())
+    private val transfer by lazy { ProjectTransfer(this) }
     val project by lazy { File(filesDir,"sequence.json") }
     private var selectionChanged=true
     var frames=listOf<Frame>()
@@ -153,6 +154,9 @@ class Studio:Activity() {
             val saveButton=button("Save project"){ save() }
             workspace.sequenceTools.add(saveButton)
             row(saveButton,button("Reopen"){ open() })
+            val backup=button("Back up project"){ transfer.export() }
+            workspace.sequenceTools.add(backup)
+            row(backup,button("Restore backup"){ transfer.pick() })
             row(button("Last scan"){ scanDialog() },button("Temporary files"){ cleanupDialog() })
             row(button("Classic editor"){ startActivity(Intent(this,MainActivity::class.java)) })
             summary=label()
@@ -191,6 +195,8 @@ class Studio:Activity() {
     override fun onActivityResult(code:Int,result:Int,data:Intent?){
         super.onActivityResult(code,result,data)
         if(result!=RESULT_OK || data==null)return
+        if(transfer.handle(code,data))return
+        if(code!=1 && code!=2)return
         val list=data.clipData?.let { c->List(c.itemCount){ c.getItemAt(it).uri } } ?: listOfNotNull(data.data)
         val order=sort.selectedItemPosition
         val rev=reverse.isChecked
@@ -329,9 +335,12 @@ class Studio:Activity() {
         val message="$i / $n   ~${eta}s   •   ${filesDir.usableSpace/1048576} MB "+say("free","可用")+" • "+thermalLabel()
         runOnUiThread { status.text=message;workspace.progress(i,n) }
     }
-    fun save()=work {
-        require(frames.isNotEmpty()){ local("Select JPEGs first") }
-        WorkingFiles.write(project,compositions.project())
+    fun save(){
+        val options=projectOptions()
+        work {
+            require(frames.isNotEmpty()){ local("Select JPEGs first") }
+            WorkingFiles.write(project,compositions.project().put("options",options))
+        }
     }
     fun open(file:File=project)=work {
         check(file.isFile){ say("No saved project yet.","尚未儲存專案。") }
