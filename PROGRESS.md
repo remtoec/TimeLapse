@@ -1,5 +1,34 @@
 # TimeLapse development record
 
+## 2.24 Selective aircraft and satellite masks
+
+* **IMPLEMENTED AND TESTED** — 23 JVM tests passed. The expanded host suite passed including 20 MP registration and stacking. Trail tests cover both intensity and lighten paths, tile boundaries at rows 128 and 256, protected crossings and two decay factors. Android test compilation, ARM64 assembly and debug lint passed with zero errors and 168 warnings.
+* **PARTIALLY IMPLEMENTED** — The optional filter operates on explicit Aircraft and Satellite labels. A marked streak in the base requires a different first image. Overlapping unprotected stars can lose a segment. Check the result at original size on a real tripod sequence.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check the real Hokkaido photos under a slope, mixed exposures and thermal limits. No physical Samsung device was available.
+
+### Cost of suppressing a crossing
+
+Run `bash tests/run.sh` for the deterministic 1296 × 972 control in tests/trail_mask.cpp. It accumulates 24 exposures with 501 moving stars, including a deliberate crossing. Five exposures have one added vertical streak each. The mask follows the exact injected coordinates with a four-pixel radius. Counts compare only the final red channel against the corresponding clean image.
+
+| Style | Extra bright pixels before masking | Extra bright after masking | Dimmer than clean | Lit control pixels |
+| --- | ---: | ---: | ---: | ---: |
+| Progressive | 8,575 | 0 | 42 (0.083%) | 50,564 |
+| Comet, 0.93 decay | 8,548 | 0 | 54 (0.107%) | 50,564 |
+
+These are pixel counts on a specific synthetic case. They do not measure lost flux, detection precision, visual quality or performance on a real flight path. The gaps are local and can be visible even when the total fraction is small.
+
+## 2.23 Live MP4 export
+
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Video encoding uses an application-scoped worker and snapshot of group, selection, export settings and sky. A new screen can attach to the running job. Process death requires a fresh encode. The host build and emulator screen replacement passed with 30 encoded frames, one excluded frame and a restored 3 Mbps setting. The separate recovery test encountered the shared fixture issue described below. Test real One UI screen-off limits and HEVC.
+
+## 2.22 Live grouping
+
+* **IMPLEMENTED AND TESTED** — The Android 15 all-mode test passed with pause, screen replacement, stale cancellation and grouping completion. The separate recovery test failed when it assumed Last scan still held meteor data. The 2.24 instrumentation fix uses an independent expected scan file. A grouped timeline legitimately replaces the automatic save.
+
+## 2.21 Compare scan settings
+
+* **IMPLEMENTED AND TESTED** — 21 JVM tests and [Android 15 tests](https://github.com/remtoec/TimeLapse/actions/runs/49810910381/artifacts/17006328691) passed. Confirmed threshold comparison after portable relinking, legacy handling and retained review decisions. Both process checks passed. Four AVC clips each decoded to 60 frames at 30 fps and 360 × 480.
+
 ## 2.20 Moving tracks
 
 * **IMPLEMENTED AND TESTED** — [Artifact and emulator checks](docs/video-export.md#verified-build-2bf3513c) passed, including decoded playback, restart after two separate force-stops and Full HD+ captures. ARM64 hardware behaviour still needs a physical device.
