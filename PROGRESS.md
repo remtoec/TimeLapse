@@ -1,6 +1,49 @@
 # TimeLapse development record
 
+## 2.18 Background stacking
+
+* **IMPLEMENTED AND TESTED** — Host native suite passed, including invalid warp borders, foreground rejection, outlier clipping, tripod JPEG checks and the full-resolution synthetic stack below. Local ARM64 assembly, Android test compilation and 17 JVM tests passed. Debug lint reported 0 errors and 168 warnings, including a suggestion to count reclaimable cache space. The stack checks currently free space.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check peak rotated JPEG memory, cache throughput, cancellation on large files, high-contrast terrain edges and variable exposure on the phone. No real Hokkaido accuracy was measured.
+
+### Reproducible cloud CPU measurements
+
+Use a Linux host with OpenCV 4 development headers. Run from the repository root.
+
+```sh
+for name in bench stack; do
+  g++ -std=c++17 -O3 tests/$name.cpp -I/usr/include/opencv4 -lopencv_calib3d -lopencv_imgproc -lopencv_core -o /tmp/$name
+done
+for frames in 100 500 1000 3000; do /tmp/bench "$frames"; done
+/tmp/stack
+```
+
+The 2.17 trail kernel ran with two OpenCV threads on three reused 5184 × 3888 RGBA buffers. Each row used a fresh process. Compilation and other benchmarks overlapped some runs, including running 1,000 and 3,000 concurrently. Throughput varies with contention.
+
+| Trail frames | Seconds | Frames/s | Peak process RSS (KiB) |
+| ---: | ---: | ---: | ---: |
+| 100 | 30.3401 | 3.296 | 243,268 |
+| 500 | 111.080 | 4.501 | 243,148 |
+| 1,000 | 296.889 | 3.368 | 242,984 |
+| 3,000 | 696.622 | 4.307 | 243,088 |
+
+The 2.18 host test combines eight synthetic neighbours with a reference at the same dimensions. It injects a bright line into the reference and a second streak into one neighbour. Both modes checked every pixel including the final 38-row strip and found zero values outside ±1 RGB or with incorrect alpha. Median took 11.491 seconds and clipped mean 10.216 seconds. Combined process peak RSS was 173,016 KiB. A second run of the complete suite returned 5.432 and 8.027 seconds with 172,848 KiB peak, illustrating shared host timing variation. The test builds sample strips directly in memory. The Android path writes 644,972,544 bytes of temporary data for this size and sample count, plus a free-space margin.
+
+These runs do not measure JPEG input, managed heap, disk I/O, Android bitmap copies, MediaCodec or phone speed. Process RSS includes libraries. Use the in-app diagnostics for actual device measurements.
+
+### Independent full-resolution registration check
+
+Run `FULL_ASTRO=1 bash tests/run.sh` with Python OpenCV and NumPy to include the stack and registration tests. The two 5184 × 3888 synthetic grayscale JPEGs use quality 95, seeded noise, 1,400 points, a stationary branch, ground and a transient line. A known rotation and ideal pinhole projection generate the second sky. The production detector and homography fit use reduced JPEG decodes. The test scales the matrix back using the app convention and measures Euclidean errors on a separate 47 × 24 grid. Fitted inliers are not the evaluation grid.
+
+| Analysis | Inliers | Overlap | Fitted median, analysis px | Grid median, original px | Grid p95, original px |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1296 × 972 | 287 | 96.61% | 0.0152 | 0.0385 | 0.0863 |
+| 2592 × 1944 | 323 | 96.61% | 0.0263 | 0.0151 | 0.0184 |
+
+This is a favourable synthetic pair. Both grids met the one-pixel target. These tests exclude lens distortion, rolling shutter, colour processing and long sequences. They do not predict accuracy in real OM-1 exposures.
+
 ## 2.17 Composition recovery
+
+* **IMPLEMENTED AND TESTED** — [Android 15 evidence](https://github.com/remtoec/TimeLapse/actions/runs/49751071015/artifacts/16976542500) includes interrupted group replay, changed-file refusal, group assignments and exclusions. Both process recovery tests passed. FFprobe decoded 60 frames in each of four two-second 360 × 480 AVC movies at 30 fps.
 
 * **IMPLEMENTED AND TESTED** — Local assembly, 17 JVM tests and instrumentation compilation passed. Debug lint reported 0 errors and 167 warnings. [Downloaded package verification](docs/video-export.md#verified-build-f29c795c).
 * **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Resume grouping restores a saved list after cancellation or interruption. Check repeated cancellations on a large folder, removed USB storage, low storage and process death on One UI.
