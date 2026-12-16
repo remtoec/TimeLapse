@@ -53,9 +53,9 @@ class Studio:Activity() {
     lateinit var seek:SeekBar
     lateinit var image:TouchImageView
     lateinit var sort:Spinner
-    lateinit var reverse:CheckBox
+    lateinit var reverse:Switch
     lateinit var profile:Spinner
-    lateinit var cool:CheckBox
+    lateinit var cool:Switch
     var performance=1
     var autoPause=true
     var busy=false
@@ -128,60 +128,58 @@ class Studio:Activity() {
             override fun onProgressChanged(s:SeekBar,i:Int,user:Boolean){ if(user && !busy)show(i) }
         })
         workspace.section("Frames"){
-            val sequenceStart=panel.childCount
-            row(button("Folder"){ pick(true) }.also { decorate(it,R.drawable.studio_folder,Ink.mint,0xff153632.toInt()) },
-                button("JPEG +"){ pick(false) }.also { decorate(it,R.drawable.studio_photo) })
             panel.addView(workspace.hint)
-            compositions.controls()
-            row(*thumbnails.toTypedArray())
-            thumbnails.forEach {
-                it.layoutParams.height=dp(56)
-                it.scaleType=ImageView.ScaleType.CENTER_CROP
-                it.background=shape(Ink.surface,9)
-                it.clipToOutline=true
-            }
+            val sequenceStart=panel.childCount
             inclusion=button("Exclude"){ current?.let { it.excluded=!it.excluded;selectionChanged=true;show(index) } }
-            row(inclusion,button("Inspect"){ show(index,Int.MAX_VALUE) })
-            row(button("Check files"){ checkFiles() })
-            heading("Sequence order")
-            sort=choices("EXIF","Filename","Modified")
-            reverse=CheckBox(this).apply { text=local("Reverse");explain(this,"Reverse") }
-            row(sort,reverse,button("Sort"){ compositions.sort() })
-            heading("Range")
-            row(button("Mark start"){ mark=index;status.text=local("Mark start")+" #${mark+1}" },
-                button("Exclude range"){ range(true) },button("Restore range"){ range(false) })
-            for(i in sequenceStart until panel.childCount){
-                val tool=panel.getChildAt(i)
-                if(tool!==workspace.hint)workspace.sequenceTools.add(tool)
+            row(inclusion,button("Inspect"){ show(index,Int.MAX_VALUE) }.also { decorate(it,R.drawable.studio_expand) })
+            compositions.controls()
+            disclosure("Sequence order",R.drawable.studio_clock){
+                sort=choices("EXIF","Filename","Modified")
+                reverse=toggle("Reverse")
+                row(sort,button("Sort"){ compositions.sort() })
+                row(reverse)
             }
-            heading("Project")
-            val saveButton=button("Save project"){ save() }
-            workspace.sequenceTools.add(saveButton)
-            row(saveButton,button("Reopen"){ open() })
-            val backup=button("Back up project"){ transfer.export() }
-            workspace.sequenceTools.add(backup)
-            row(backup,button("Restore backup"){ transfer.pick() })
+            disclosure("Range",R.drawable.studio_frames){
+                row(button("Mark start"){ mark=index;status.text=local("Mark start")+" #${mark+1}" },
+                    button("Exclude range"){ range(true) },button("Restore range"){ range(false) })
+            }
+            disclosure("Source photos",R.drawable.studio_photo){
+                summary=label()
+                panel.addView(summary)
+                row(button("Folder"){ pick(true) },button("JPEG +"){ pick(false) })
+                row(destination("Check files",R.drawable.studio_check){ checkFiles() })
+            }
+            for(i in sequenceStart until panel.childCount)workspace.sequenceTools.add(panel.getChildAt(i))
             resumeScan=button("Resume scan"){ resumeDialog() }
             row(resumeScan)
             (resumeScan.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
             compositions.recoveryControls()
             videoRestart.controls()
-            row(button("Last scan"){ scanDialog() },button("Temporary files"){ cleanupDialog() })
-            row(button("Classic editor"){ startActivity(Intent(this,MainActivity::class.java)) })
-            summary=label()
-            panel.addView(summary)
+            val saveButton=button("Save project"){ save() }.also { decorate(it,R.drawable.studio_save) }
+            workspace.sequenceTools.add(saveButton)
+            row(saveButton,destination("Reopen",R.drawable.studio_folder){ open() })
+            row(destination("Last scan",R.drawable.studio_clock){ scanDialog() })
+            disclosure("Project tools",R.drawable.studio_presets){
+                val backup=button("Back up project"){ transfer.export() }
+                workspace.sequenceTools.add(backup)
+                row(backup,button("Restore backup"){ transfer.pick() })
+                row(destination("Temporary files",R.drawable.studio_frames){ cleanupDialog() })
+                row(destination("Classic editor",R.drawable.studio_film){ startActivity(Intent(this,MainActivity::class.java)) })
+            }
         }
         workspace.section("Settings"){ movie.controls() }
         workspace.section("Presets"){
             profile=choices("Battery saver","Balanced","Maximum performance","Maximum quality")
             profile.setSelection(1)
-            cool=CheckBox(this).apply { text=local("Pause if hot");explain(this,"Pause if hot");isChecked=true }
+            cool=toggle("Pause if hot",true)
             heading("Saved recipes")
             presets(movie)
-            row(field("Performance",profile))
-            row(cool)
             night(layout)
-            row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })
+            disclosure("Performance",R.drawable.studio_settings){
+                row(field("Performance",profile))
+                row(cool)
+                row(button("Benchmark JPEG → Downloads JSON"){ benchmark() })
+            }
         }
         status=label().apply { setTextColor(0xff8bdaca.toInt()) }
         workspace.mount(layout.editor)

@@ -3,6 +3,8 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Video output" to "影片輸出","Project tools" to "專案工具","Source photos" to "原相片",
+    "Trail adjustments" to "星軌調整","Animation timing" to "動畫時間","Inspect streak" to "檢視光跡",
     "Hide marked tracks" to "隱藏已標記光跡",
     "Scan settings" to "掃描設定",
     "Steady motion across 3+ photos" to "連續三張或以上勻速移動",

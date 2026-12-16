@@ -73,12 +73,12 @@ copy_evidence() {
     return 1
 }
 if ! grep -q 'OK (1 test)' evidence/test.log; then
-    for i in 0 1 2 3 4 5 6 7 8 9 10; do
+    for i in 0 1 2 3 4 5 6 7 8 9 10 11 12 13; do
         adb exec-out run-as com.dan.timelapse.astro cat "files/screen-$i.png" >"evidence/screen-$i.png" || true
     done
     exit 1
 fi
-for i in 0 1 2 3 4 5 6 7 8 9 10; do copy_evidence "screen-$i.png"; done
+for i in 0 1 2 3 4 5 6 7 8 9 10 11 12 13; do copy_evidence "screen-$i.png"; done
 for i in 0 1 2 3; do copy_evidence "movie-$i.mp4"; done
 
 # The preceding suite produced a deterministic three-JPEG scan and expected result.

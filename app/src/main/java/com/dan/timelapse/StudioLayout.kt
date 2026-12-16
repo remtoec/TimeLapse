@@ -20,7 +20,14 @@ class StudioLayout(private val s:Studio):LinearLayout(s){
     private var keyboard=false
     private var wide=false
     private var imported=false
+    private var share=.56f
+    internal val grip=FrameLayout(s)
+    private fun resize(fraction:Float){
+        share=fraction.coerceIn(.39f,.69f)
+        arrange()
+    }
     private var compact=false
+    private var viewport=0
     private fun focus(value:Boolean){
         expanded=value
         expand.setImageDrawable(s.icon(if(value)R.drawable.studio_collapse else R.drawable.studio_expand,Ink.text))
@@ -55,7 +62,7 @@ class StudioLayout(private val s:Studio):LinearLayout(s){
                 text=local("Choose a sequence")
                 gravity=Gravity.CENTER
                 setTextColor(Ink.text)
-                textSize=19f
+                textSize=23f
                 typeface=Typeface.DEFAULT_BOLD
             },FrameLayout.LayoutParams(-1,-2,Gravity.CENTER))
             stage.addView(empty,FrameLayout.LayoutParams(-1,-1))
@@ -86,6 +93,27 @@ class StudioLayout(private val s:Studio):LinearLayout(s){
             scrub.addView(seek,LayoutParams(0,dp(48),1f))
             scrub.addView(symbol(R.drawable.studio_right,"Next frame"){ if(!busy)show(index+1) },dp(48),dp(48))
             viewer.addView(scrub)
+            grip.contentDescription=say("Resize preview. Drag up or down, or tap to change size.",
+                "調整預覽大小。上下拖動，或輕按切換大小。")
+            grip.addView(View(s).apply { background=shape(Ink.muted,4) },
+                FrameLayout.LayoutParams(dp(42),dp(4),Gravity.CENTER))
+            grip.setOnClickListener { resize(when { share<.5f->.56f;share<.62f->.69f;else->.39f }) }
+            var start=0f
+            var fraction=0f
+            var dragged=false
+            grip.setOnTouchListener { v,event->
+                when(event.actionMasked){
+                    MotionEvent.ACTION_DOWN->{ start=event.rawY;fraction=share;dragged=false }
+                    MotionEvent.ACTION_MOVE->{
+                        val dy=event.rawY-start
+                        if(kotlin.math.abs(dy)>ViewConfiguration.get(s).scaledTouchSlop)dragged=true
+                        if(dragged)resize(fraction+dy/(height-paddingTop-paddingBottom).coerceAtLeast(1))
+                    }
+                    MotionEvent.ACTION_UP->if(!dragged)v.performClick()
+                }
+                true
+            }
+            editor.addView(grip,-1,dp(26))
         }
         arrange()
     }
@@ -98,6 +126,7 @@ class StudioLayout(private val s:Studio):LinearLayout(s){
 
     private fun arrange(){
         if(viewer.childCount==0)return
+        grip.visibility=if(imported && !wide && !keyboard && !compact && !expanded)VISIBLE else GONE
         editor.visibility=if(expanded)GONE else VISIBLE
         viewer.visibility=if(!expanded && (compact || keyboard && !wide))GONE else VISIBLE
         viewer.getChildAt(0).visibility=if(expanded)GONE else VISIBLE
@@ -107,7 +136,10 @@ class StudioLayout(private val s:Studio):LinearLayout(s){
         expand.visibility=if(imported)VISIBLE else GONE
         (viewer.layoutParams as LayoutParams).apply {
             width=if(wide)0 else -1; height=if(wide)-1 else 0
-            weight=if(!imported && !wide).78f else 1.16f
+            val available=(viewport-paddingTop-paddingBottom).coerceAtLeast(1)
+            val cap=(1f-s.dp(274).toFloat()/available).coerceIn(.39f,.69f)
+            val percent=if(available<s.dp(390))share else minOf(share,cap)
+            weight=when { wide->1.25f;!imported->.88f;else->percent/(1f-percent) }
             rightMargin=if(wide && !expanded)s.dp(18) else 0
         }
         (editor.layoutParams as LayoutParams).apply {
@@ -122,7 +154,8 @@ class StudioLayout(private val s:Studio):LinearLayout(s){
         val h=MeasureSpec.getSize(heightMeasureSpec)
         val split=w>=s.dp(600) && w>h
         val small=!split && h-paddingTop-paddingBottom<s.dp(390)
-        if(split!=wide || small!=compact){
+        if(split!=wide || small!=compact || h!=viewport){
+            viewport=h
             wide=split; compact=small
             orientation=if(wide)HORIZONTAL else VERTICAL
             arrange()

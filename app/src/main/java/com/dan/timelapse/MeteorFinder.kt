@@ -69,18 +69,34 @@ class MeteorFinder(private val s:Studio){
         movie.group({it==OutputMode.FINDER}){
             panel.addView(caption)
         }
+        movie.group({it==OutputMode.FINDER && lines.isNotEmpty()}){
+            panel.addView(finderDetails)
+            val actions=android.widget.LinearLayout(s).apply { gravity=Gravity.CENTER_VERTICAL }
+            actions.addView(symbol(R.drawable.studio_left,"‹ Streak"){ if(!busy)step(-1) },dp(48),dp(48))
+            fun decision(title:String,accept:Boolean){
+                val action=button(title){ decide(accept) }
+                decorate(action,if(accept)R.drawable.studio_check else R.drawable.studio_cross,
+                    if(accept)Ink.mint else Ink.rose,if(accept)0xff153632.toInt() else 0xff35232c.toInt())
+                actions.addView(action,android.widget.LinearLayout.LayoutParams(0,-2,1f).apply {
+                    leftMargin=dp(3);rightMargin=dp(3)
+                })
+            }
+            decision("Skip",false)
+            decision("Keep",true)
+            actions.addView(symbol(R.drawable.studio_right,"Streak ›"){ if(!busy)step(1) },dp(48),dp(48))
+            panel.addView(actions)
+            row(button("Compare"){ review.crop(true,true) },
+                symbol(R.drawable.studio_undo,"Undo"){ if(!busy)review.history(review.undo,review.redo) },
+                symbol(R.drawable.studio_redo,"Redo"){ if(!busy)review.history(review.redo,review.undo) })
+            disclosure("Inspect streak",R.drawable.studio_expand){
+                row(button("Crop"){ review.crop(false) },button("Bright crop"){ review.crop(true) },
+                    button("Full frame"){ review.selected?.let { review.select(it) } ?: photos() })
+            }
+        }
         movie.group({it==OutputMode.FINDER && review.sky!=null}){
             row(button("Photo list"){ photos() },button("Unaligned"){ failures() })
         }
         movie.group({it.sky && repeats>0}){ row(repeatButton) }
-        movie.group({it==OutputMode.FINDER && lines.isNotEmpty()}){
-            row(button("‹ Streak"){ step(-1) },button("Keep"){ decide(true) }.also { decorate(it,fg=Ink.dark,bg=Ink.mint) },button("Skip"){ decide(false) },button("Streak ›"){ step(1) })
-            row(button("Compare"){ review.crop(true,true) },button("Undo"){ review.history(review.undo,review.redo) },
-                button("Redo"){ review.history(review.redo,review.undo) })
-            panel.addView(finderDetails)
-            row(button("Crop"){ review.crop(false) },button("Bright crop"){ review.crop(true) },
-                button("Full frame"){ review.selected?.let { review.select(it) } ?: photos() })
-        }
     }
     private val finderDetails:TextView=s.label().apply { gravity=Gravity.CENTER }
     fun describe(c:Streak?){

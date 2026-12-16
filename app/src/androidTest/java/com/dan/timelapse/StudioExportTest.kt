@@ -526,6 +526,17 @@ class StudioExportTest {
                 if(j==0){
                     screen(studio,0)
                     instrumentation.runOnMainSync {
+                        assertTrue(studio.thumbnails[2].isShown)
+                        studio.workspace.select(2)
+                    }
+                    screen(studio,12)
+                    instrumentation.runOnMainSync {
+                        assertFalse(studio.thumbnails[2].isShown)
+                        studio.workspace.select(1)
+                    }
+                    screen(studio,13)
+                    instrumentation.runOnMainSync { studio.workspace.select(0) }
+                    instrumentation.runOnMainSync {
                         val cached=checkNotNull(studio.timeline.thumbnail(frames[15]))
                         studio.show(16)
                         assertSame(cached,(studio.thumbnails[1].drawable as android.graphics.drawable.BitmapDrawable).bitmap)
@@ -539,6 +550,21 @@ class StudioExportTest {
                 }
                 if(j==1){
                     screen(studio,1)
+                    val height=studio.image.height
+                    instrumentation.runOnMainSync {
+                        assertFalse(studio.movie.size.isShown)
+                        studio.movie.outputPanel.performClick()
+                        assertTrue(studio.movie.size.isShown)
+                        studio.layout.grip.performClick()
+                        studio.layout.grip.performClick()
+                    }
+                    screen(studio,11)
+                    assertTrue(studio.image.height<height)
+                    instrumentation.runOnMainSync {
+                        studio.layout.grip.performClick()
+                        studio.movie.outputPanel.performClick()
+                        assertFalse(studio.movie.size.isShown)
+                    }
                     screen(studio,2,true)
                     screen(studio,4)
                 }

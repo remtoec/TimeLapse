@@ -13,6 +13,18 @@ internal fun Context.say(en:String,hk:String)=if(chinese)hk else en
 data class Tip(val en:String,val hk:String)
 internal val tips=buildMap<String,Tip> {
     fun explain(id:String,en:String,hk:String){ put(id,Tip(en,hk)) }
+    explain("Video output","Open to set resolution, frame rate, encoder and bitrate. The summary follows your selection.",
+        "展開設定解像度、幀率、編碼及位元率。摘要會隨選擇更新。")
+    explain("Project tools","Back up or restore projects, check temporary files, or open the classic editor.",
+        "備份或還原專案、檢查暫存檔案，或開啟傳統編輯器。")
+    explain("Source photos","Check your current sequence or replace it with a new import. Save your review first.",
+        "檢查目前的相片清單，或重新匯入相片。更換前請先儲存檢閱記錄。")
+    explain("Trail adjustments","Change brightness, blending, decay and marked track removal.",
+        "調整星軌亮度、混合、衰減及隱藏已標記光跡。")
+    explain("Animation timing","Set how many streaks appear together and adjust fading.",
+        "調整同時出現的光跡數量及淡入淡出時間。")
+    explain("Inspect streak","Compare a normal crop with a brighter crop, or return to the whole frame.",
+        "比較原色及提亮的局部放大圖，或返回全圖。")
     explain("Frames","Choose a folder or a batch of JPEGs. Swipe the slider to inspect photos. A coral frame is excluded.",
         "選擇資料夾或一批 JPEG，拖動時間軸逐張查看。紅框表示已剔除。")
     explain("Settings","Tap a label with a question mark for an example. Press and hold an action to see what it does.",

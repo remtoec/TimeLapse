@@ -42,7 +42,7 @@ fun Studio.presets(movie:MovieControls){
 }
 
 fun Studio.night(root:View){
-    val night=CheckBox(this).apply { text=local("Red night mode");explain(this,"Red night mode") }
+    val night=toggle("Red night mode")
     night.setOnCheckedChangeListener { _,on->
         val paint=Paint().apply {
             colorFilter=ColorMatrixColorFilter(floatArrayOf(

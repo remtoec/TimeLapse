@@ -47,8 +47,9 @@ class Review(val s:Studio){
     fun controls()=with(s){
         finder.controls()
         val refField=field("Reference",reference)
-        val noiseField=field("Threshold",noise)
-        movie.group({ it!=OutputMode.TIMELAPSE }){ row(refField,field("Sky %",horizon),noiseField) }
+        val noiseField=adjustment("Threshold",noise,1,10)
+        movie.group({ it!=OutputMode.TIMELAPSE }){ row(refField,field("Sky %",horizon)) }
+        movie.group({ it.sky }){ row(noiseField) }
         movie.group({it.sky && sky!=null}){
             row(button("Scan settings"){ showScanSettings() },button("Adjust sky"){
                 adjusting=!adjusting
@@ -114,15 +115,14 @@ class Review(val s:Studio){
         movie.group({ it.sky && sky!=null }){ row(button("Bulk ≥"){ bulk() }) }
         movie.group({ it==OutputMode.COMPOSITE }){
             row(field("Background",stack))
-            row(field("Sky feather %",feather))
+            row(adjustment("Sky feather %",feather,0,10))
             row(button("Choose foreground"){ chooseGround() },button("Save background"){ render(true,true) })
             row(button("Transparent PNG"){ render(true,layer=true) })
         }
-        val brightness=field("Gain %",gain)
+        movie.group({ it.sky && it!=OutputMode.FINDER }){ row(adjustment("Gain %",gain,0,500)) }
         val method=field("Blend",blend)
         val type=field("Format",format)
-        movie.group({ (it.sky && it!=OutputMode.FINDER) || it==OutputMode.TRAILS }){ row(brightness,method,type) }
-        movie.trackView(brightness){it.sky}
+        movie.group({ it==OutputMode.COMPOSITE || it==OutputMode.TRAILS }){ row(method,type) }
         movie.trackView(method){it==OutputMode.COMPOSITE}
         movie.trackView(type){!it.video}
     }

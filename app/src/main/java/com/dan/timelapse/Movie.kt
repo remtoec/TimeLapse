@@ -27,17 +27,17 @@ class MovieControls(val s:Studio){
     val opacity=s.number("Opacity",100)
     val threshold=s.number("Noise",6)
     val kind=s.choices("Noise aware","Lighten","Intensity")
-    val linear=CheckBox(s).apply { text=s.local("Linear decay");s.explain(this,"Linear decay") }
+    val linear=s.toggle("Linear decay")
     val duration=s.number("Seconds",10)
     val visible=s.number("Visible ms",700)
-    val compact=CheckBox(s).apply { text=s.local("Skip empty gaps");s.explain(this,"Skip empty gaps") }
+    val compact=s.toggle("Skip empty gaps")
     val overlap=s.number("Max overlap",0)
     val fadeIn=s.number("Fade in (ms)",0)
     val fadeOut=s.number("Fade out (ms)",0)
     val brightness=s.number("Base light %",100)
-    val removeTracks=CheckBox(s).apply { text=s.local("Hide marked tracks");s.explain(this,"Hide marked tracks") }
-    val smooth=CheckBox(s).apply { text=s.local("Deflicker");s.explain(this,"Deflicker") }
-    val balance=CheckBox(s).apply { text=s.local("Smooth WB");s.explain(this,"Smooth WB") }
+    val removeTracks=s.toggle("Hide marked tracks")
+    val smooth=s.toggle("Deflicker")
+    val balance=s.toggle("Smooth WB")
     private val groups=mutableListOf<Pair<android.view.View,(OutputMode)->Boolean>>()
     fun group(visible:(OutputMode)->Boolean, build:()->Unit) {
         val start=s.panel.childCount
@@ -51,8 +51,14 @@ class MovieControls(val s:Studio){
     fun updateGroups(mode:OutputMode){
         groups.forEach { (view,visible)->view.visibility=if(visible(mode))android.view.View.VISIBLE else android.view.View.GONE }
     }
+    internal lateinit var outputPanel:Button
     fun controls()=with(s){
-        group({it.video}){ row(field("Resolution",size),field("FPS",fps),field("Codec",codec)) }
+        group({it.video}){
+            disclosure("Video output",R.drawable.studio_film){
+                row(field("Resolution",size),field("FPS",fps),field("Codec",codec))
+                row(field("Mbps",rate))
+            }.also { outputPanel=it }
+        }
         group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){ row(field("Trail style",trails)) }
         group({it==OutputMode.METEORS}){
             row(field("Meteor style",meteor))
@@ -61,32 +67,39 @@ class MovieControls(val s:Studio){
             trackView(visibility){meteor.selectedItemPosition!=1}
         }
         group({it==OutputMode.METEORS}){
-            row(compact,field("Base light %",brightness))
+            row(compact)
+            row(adjustment("Base light %",brightness,0,200))
         }
         group({it==OutputMode.METEORS && meteor.selectedItemPosition!=1}){
-            val rise=field("Fade in (ms)",fadeIn)
-            val fall=field("Fade out (ms)",fadeOut)
-            row(field("Max overlap",overlap),rise,fall)
-            trackView(rise){ meteor.selectedItemPosition==2 }
-            trackView(fall){ meteor.selectedItemPosition==2 }
+            disclosure("Animation timing",R.drawable.studio_clock){
+                val rise=field("Fade in (ms)",fadeIn)
+                val fall=field("Fade out (ms)",fadeOut)
+                row(field("Max overlap",overlap),rise,fall)
+                trackView(rise){ meteor.selectedItemPosition==2 }
+                trackView(fall){ meteor.selectedItemPosition==2 }
+            }
         }
-        group({it==OutputMode.TIMELAPSE}){ row(smooth,balance) }
-        val bitrate=field("Mbps",rate)
+        group({it==OutputMode.TIMELAPSE}){
+            row(smooth)
+            row(balance)
+        }
         val ending=field("Hold (s)",hold)
         val stride=field("Frame stride",skip)
-        group({it!=OutputMode.COMPOSITE && it!=OutputMode.FINDER}){ row(bitrate,ending,stride) }
-        trackView(bitrate){it.video}
+        group({it!=OutputMode.COMPOSITE && it!=OutputMode.FINDER}){ row(ending,stride) }
         trackView(ending){it==OutputMode.TRAIL_VIDEO || it==OutputMode.METEORS}
         trackView(stride){it!=OutputMode.METEORS && it!=OutputMode.COMPOSITE}
         group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){
-            row(removeTracks)
-            val tail=field("Trail frames",length)
-            val filter=field("Noise",threshold)
-            row(field("Trail blend",kind),linear)
-            row(tail,field("Opacity %",opacity),filter)
-            trackView(tail){trails.selectedItemPosition in 1..2}
-            trackView(linear){trails.selectedItemPosition==1}
-            trackView(filter){kind.selectedItemPosition==0}
+            disclosure("Trail adjustments",R.drawable.studio_settings){
+                row(removeTracks)
+                val tail=field("Trail frames",length)
+                val filter=field("Noise",threshold)
+                row(field("Trail blend",kind),linear)
+                row(tail,filter)
+                row(adjustment("Opacity %",opacity,0,100))
+                trackView(tail){trails.selectedItemPosition in 1..2}
+                trackView(linear){trails.selectedItemPosition==1}
+                trackView(filter){kind.selectedItemPosition==0}
+            }
         }
         review.controls()
     }

@@ -17,9 +17,23 @@ enum class OutputMode(val title:String, val video:Boolean, val sky:Boolean=false
 }
 
 class Workspace(private val s:Studio) {
-    private val scroll=ScrollView(s).apply { isVerticalScrollBarEnabled=true; isScrollbarFadingEnabled=false }
+    private val scroll=ScrollView(s).apply { isVerticalScrollBarEnabled=true; isScrollbarFadingEnabled=true }
     private val pages=LinearLayout(s).apply { orientation=LinearLayout.VERTICAL }
     private val tabs=LinearLayout(s)
+    private val filmstrip=LinearLayout(s).apply {
+        setPadding(0,s.dp(4),0,s.dp(6))
+        for(v in s.thumbnails){
+            v.scaleType=ImageView.ScaleType.CENTER_CROP
+            v.background=s.shape(Ink.surface,7)
+            v.clipToOutline=true
+            addView(v,LinearLayout.LayoutParams(0,s.dp(54),1f).apply {
+                leftMargin=s.dp(2);rightMargin=s.dp(2)
+            })
+        }
+    }
+    private fun strip(){
+        filmstrip.visibility=if(selectedTab==0 && s.frames.isNotEmpty() && !s.busy)View.VISIBLE else View.GONE
+    }
     private val actions=LinearLayout(s)
     private val progress=LinearLayout(s)
     val sequenceTools=mutableListOf<View>()
@@ -60,25 +74,30 @@ class Workspace(private val s:Studio) {
             addView(s.label().apply {
                 text="Astro"
                 typeface=Typeface.DEFAULT_BOLD
-                textSize=20f
+                textSize=18f
                 setTextColor(Ink.text)
                 setCompoundDrawables(s.icon(R.drawable.studio_aperture,Ink.mint,26),null,null,null)
                 compoundDrawablePadding=s.dp(8)
             })
+            s.movie.mode.background=s.shape(Ink.page)
             s.movie.mode.contentDescription=s.local("Mode")
             addView(s.movie.mode,LinearLayout.LayoutParams(0,s.dp(48),1f).apply { leftMargin=s.dp(10) })
             addView(s.symbol(R.drawable.studio_help,"Control guide"){ showGuide() },s.dp(48),s.dp(48))
-            setPadding(0,s.dp(5),0,s.dp(9))
+            setPadding(0,s.dp(2),0,s.dp(4))
         }
         root.addView(header)
     }
 
     val hint=s.label().apply {
-        text=s.say("Tap ? for a guide. Hold a button to see what it does.","按「？」查看操作指南。長按按鈕可查看用途。")
-        gravity=Gravity.CENTER
+        text=s.say("Pick a folder for a whole shoot, or select individual JPEGs. Your originals stay untouched.",
+            "選擇資料夾匯入整輯相片，或逐張選取 JPEG。原相片會保持不變。")
+        setPadding(s.dp(6),s.dp(12),s.dp(6),s.dp(14))
+        setLineSpacing(s.dp(3).toFloat(),1f)
+        textSize=15f
     }
 
     fun sequenceChanged(){
+        strip()
         hint.visibility=if(s.frames.isEmpty())View.VISIBLE else View.GONE
         retained=s.frames.count { !it.excluded }
         sequenceTools.forEach { it.visibility=if(s.frames.isNotEmpty())View.VISIBLE else View.GONE }
@@ -91,6 +110,9 @@ class Workspace(private val s:Studio) {
         val fps=movie.fps.selectedItem.toString().toIntOrNull() ?: 30
         val frames=plannedFrames(m,retained,movie.skip.value(1,1,1000),fps,
             movie.duration.value(10,1,600),movie.hold.value(2,0,60),movie.trails.selectedItemPosition)
+        val output=movie.outputPanel
+        val videoSummary="${movie.size.selectedItem}  ·  $fps fps  ·  ${movie.codec.selectedItem}"
+        output.text=s.local("Video output")+"    "+videoSummary
         val selection="$retained "+s.local("selected")
         val session=s.review.sky
         val kept=s.finder.accepted
@@ -145,12 +167,18 @@ class Workspace(private val s:Studio) {
 
     fun select(id:Int){
         selectedTab=id
+        strip()
         s.image.invalidate()
         sections.forEachIndexed { i,v ->
             v.visibility=if(i==id) View.VISIBLE else View.GONE
             val tab=tabs.getChildAt(i) as Button
             tab.isSelected=i==id
-            s.decorate(tab,tabIcons[i],if(i==id)Ink.mint else Ink.muted,if(i==id)0xff183734.toInt() else Ink.page)
+            val tint=if(i==id)Ink.mint else Ink.muted
+            s.decorate(tab,tabIcons[i],tint,Ink.page)
+            val rule=android.graphics.drawable.ColorDrawable(if(i==id)Ink.mint else Ink.border)
+            rule.setBounds(0,0,s.dp(76),s.dp(if(i==id)2 else 1))
+            tab.setCompoundDrawables(s.icon(tabIcons[i],tint,17),null,null,rule)
+            tab.compoundDrawablePadding=s.dp(4)
             tab.textSize=13f
         }
         scroll.scrollTo(0,0)
@@ -158,6 +186,7 @@ class Workspace(private val s:Studio) {
 
     fun mount(root:LinearLayout) {
         root.addView(tabs)
+        root.addView(filmstrip,-1,-2)
         scroll.setPadding(0,s.dp(4),0,0)
         scroll.isFillViewport=true
         scroll.addView(pages)
@@ -169,7 +198,9 @@ class Workspace(private val s:Studio) {
             textSize=13f
             gravity=Gravity.CENTER
             visibility=View.GONE
-            doAfterTextChanged { visibility=if(it.isNullOrBlank())View.GONE else View.VISIBLE }
+            doAfterTextChanged {
+                visibility=if(it.isNullOrBlank() || it.toString()==s.local("Done"))View.GONE else View.VISIBLE
+            }
             setOnClickListener {
                 AlertDialog.Builder(s).setMessage(text).setPositiveButton(android.R.string.ok,null).show()
             }
@@ -191,7 +222,7 @@ class Workspace(private val s:Studio) {
             override fun onNothingSelected(parent:AdapterView<*>){}
             override fun onItemSelected(parent:AdapterView<*>,view:View?,i:Int,id:Long){ s.movie.updateGroups(mode);refresh() }
         }
-        listOf(s.movie.fps,s.movie.trails,s.movie.kind,s.movie.meteor,s.review.format).forEach { it.onItemSelectedListener=listener }
+        listOf(s.movie.size,s.movie.codec,s.movie.fps,s.movie.trails,s.movie.kind,s.movie.meteor,s.review.format).forEach { it.onItemSelectedListener=listener }
         listOf(s.movie.skip,s.movie.hold,s.movie.duration).forEach { it.doAfterTextChanged { refresh() } }
         select(0)
         sequenceChanged()
@@ -217,6 +248,7 @@ class Workspace(private val s:Studio) {
     }
 
     fun busy(active:Boolean){
+        strip()
         s.image.invalidate()
         estimate.visibility=if(active)View.GONE else View.VISIBLE
         bar.isIndeterminate=active
