@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.17 feature status
+# TimeLapse Astro 2.18 feature status
 
 The [test record](video-export.md) separates host measurements, Android 15 x86_64 emulator output and static ARM64 APK checks. No physical S25 Ultra, Samsung Gallery, production signing certificate, or original Hokkaido sequence was available for this run. Tested means the specific check described here passed. Real-world accuracy and sustained phone performance remain open.
 
@@ -8,7 +8,7 @@ The [test record](video-export.md) separates host measurements, Android 15 x86_6
 | --- | --- | --- |
 | 1. Import hundreds of OM-1 JPEGs from a folder | IMPLEMENTED BUT DEVICE TESTING REQUIRED | SAF direct children and multi-select, retained grants when available. Test the actual DCIM and USB providers, 445 pictures, reconnection and ordering. |
 | 2. Preview and exclude poor frames | IMPLEMENTED AND TESTED | Synthetic thumbnails, preview cache, group selection and exclusions. Check files optionally compares exact JPEG bytes. |
-| 3. Detect and align stars | IMPLEMENTED AND TESTED | Host rotation tests and Android scan. Median of frame medians 0.48745 px on the 1296 × 972 fixture. This does not establish subpixel performance at 5184 × 3888. |
+| 3. Detect and align stars | IMPLEMENTED AND TESTED | Host rotation tests and Android scan. Median of frame medians 0.48745 px on the 1296 × 972 fixture. An ideal synthetic 20 MP JPEG pair achieved [0.039 and 0.015 original-pixel grid medians](../PROGRESS.md#independent-full-resolution-registration-check). Field accuracy is unknown. |
 | 4. Find meteor candidates | IMPLEMENTED AND TESTED | Synthetic tripod sequence passed six JPEG settings. Another sequence returned two injected meteors and four moving-track proposals. Review is essential. |
 | 5. Select and correct meteor streaks | IMPLEMENTED BUT DEVICE TESTING REQUIRED | Automated checks cover keep, skip, undo, redo, comparison and restoration. Test hand tracing precision, mask editing and manual registration on the phone. |
 | 6. Composite stationary stars and ground | IMPLEMENTED AND TESTED | Native source-to-base warp, sky cutoff and residual blending. Android test checks a blue streak after merge. Check seams on real trees. |
@@ -31,8 +31,8 @@ The [test record](video-export.md) separates host measurements, Android 15 x86_6
 | Foreground jobs and resource controls | PARTIALLY IMPLEMENTED | Scan worker attaches to replacement screens, thermal throttling, profile controls and progress. Other operations remain Activity-owned. Grouping verifies completed JPEGs and replays saved measurements. A saved video request restores the timeline for a new encode from frame zero. |
 | Performance and diagnostics | IMPLEMENTED BUT DEVICE TESTING REQUIRED | Optional full-size decode tests for 100, 500, 1,000 and 3,000 frames disclose repeated inputs. Sampled memory can miss transient peaks. |
 | Sky mask | PARTIALLY IMPLEMENTED | Move and rotate a straight line and draw a protected boundary. Freehand paint and erase, polygon operations, inversion and feathered edge editing remain open. |
-| Wide-angle registration | PARTIALLY IMPLEMENTED | Robust star correspondences and direct homographies. Calibration, explicit spherical rotation, keyframes, lens profiles and original-scale error benchmarks remain open. |
-| Clean background | PARTIALLY IMPLEMENTED | Reference and bounded denoising on nearby aligned images. Separate fixed landscape for meteor stills. True tiled median and sigma-clipped stacks remain open. |
+| Wide-angle registration | PARTIALLY IMPLEMENTED | Robust star correspondences and direct homographies. Calibration, explicit spherical rotation, keyframes, lens profiles and field measurements remain open. |
+| Clean background | PARTIALLY IMPLEMENTED | Reference and bounded denoising on nearby aligned images. Separate fixed landscape for meteor stills. Tiled per-channel median and robust sigma-clipped mean for up to eight neighbours plus reference. Optional fixed-camera ground median. Exposure normalization, larger samples and animation integration remain open. |
 | Detection and review | PARTIALLY IMPLEMENTED | Fixed-camera rejection, aligned residuals, line evidence and adjacent tracks. No calibrated meteor probabilities or comprehensive aircraft, flare, cloud or frost model. |
 | Meteor still formats | PARTIALLY IMPLEMENTED | JPEG, PNG, isolated black residual, transparent layer and separate background. Linear-light option assumes sRGB. Source and output remain 8-bit. |
 | Trails | PARTIALLY IMPLEMENTED | Lighten, intensity and noise-aware accumulation, progressive, comet, fixed-window and build/fade. Fixed window uses two partial accumulators. Terrestrial stabilization, timed or angular windows, motion-based gap filling and selective transient removal remain open. |

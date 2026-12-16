@@ -127,6 +127,13 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build e2be3cf2
+
+[Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49752182900) and [2.18 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49752182900/artifacts/16977476230). Verified version 26, target API 37, one Studio launcher, signature, checksum and 16 KiB ZIP and ELF alignment for all three libraries. Temporary signer differs from 2.17. The first emulator attempt stopped at the group picker when a Pixel Launcher system dialog covered the expected row.
+
+* APK SHA-256 `0b671d459caae110fad5de164d9449c2933ee8ec33df9e990a27eaff48c9cbc2`
+* Certificate SHA-256 `3879c5bf0e833736066bc630aea8fb0dea8f25e73e5716b0205f5a7758b62c92`
+
 ## Verified build f29c795c
 
 [Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49751071015) and [2.17 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49751071015/artifacts/16977375204). Verified version 25, target API 37, one Studio launcher, v2 signature, checksum and 16 KiB ZIP and ELF alignment for all three libraries. Temporary signer differs from 2.16.

@@ -84,7 +84,11 @@ Export.publish records the pending output URI before copying the validated MP4. 
 
 FramingJournal writes framing-progress/plan.json plus one atomic record per sampled JPEG. Decimal strings preserve the signed 64-bit signature words. Replay verifies SHA-256 before inserting each saved descriptor in the original order. Do not sort before replay. Only publish scan.json after completing all assignments. The separate manual save remains untouched. The instrumentation fixture interrupts after three photos, changes one completed file, verifies rejection, restores it and checks groups and exclusions. A physical USB disconnect and process death during grouping still need testing.
 
-**Next implementation** — Tiled median and sigma-clipped backgrounds. Then refine sky masks and moving-track classification. Track remaining work in the [feature matrix](FEATURES.md).
+## Stacked still backgrounds in 2.18
+
+Background indices 3, 4 and 5 append median sky, clipped sky and median sky plus stationary ground to the old list. BackgroundStack.kt decodes once per neighbour and spools RGBA bands into an unlinked private cache file. Band offsets use actual row count including the final short band. The same direct buffer serves both passes. sky.hpp excludes warped ground and invalid borders, then uses per-channel medians or a one-pass clipped mean around the median at 2.5 × 1.4826 MAD with a floor of three code values. Fewer than three valid observations leave the reference unchanged. This is 8-bit processing. The painted protection path is applied after combining. Keep meteor residual extraction relative to the original reference.
+
+**Next implementation** — Add adjustable feathering to the sloping line and protected boundary, check edge seams on rotated source previews, verify preview/export scale and persist settings with backward-compatible defaults. Then address moving-track classification. See [feature matrix](FEATURES.md).
 
 ## Following milestones in order
 

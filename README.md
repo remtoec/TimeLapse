@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.17
+# TimeLapse Astro 2.18
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49751071015/artifacts/16977375204) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49752182900/artifacts/16977476230) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -19,6 +19,10 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 **Interrupted while sorting a large folder?** Use **Frames → Resume grouping** with the original files attached. Save any current edits first. Recovery reopens the timeline from the start of grouping.
 
 **分組中斷？** 接駁原本的儲存裝置，先儲存手上的修改，再按「相片 → 繼續分組」，載入開始分組時的相片清單。
+
+**Clean sky for a meteor photo** · In Meteor Composite, try **Background → Median sky**. Preview before saving. Include at least two aligned neighbours in addition to the reference. Keep ordinary frames in your selection.
+
+**清除天空的短暫光跡** · 在「流星合成」試用「背景 → 天空中位數」。除參考相片外，請保留至少兩張已對齊的相片，包括沒有流星的相片。先預覽再儲存。
 
 ## Start with your photos
 
@@ -93,7 +97,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-f29c795c)
+[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-e2be3cf2)
 
 ## Full HD+ workspace
 

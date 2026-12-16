@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.17
+# TimeLapse Astro 2.18
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,20 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Remove short-lived objects from a still background
+
+In **Meteor Composite**, scan the tripod sequence and open **Background**. Keep ordinary photos selected. Review the alignment near bright stars and the tree line. Exclude cloudy, shifted or badly exposed frames. The following options use the reference plus two to eight nearby aligned photos in sequence order.
+
+| Background | When to use it |
+| --- | --- |
+| Median sky | Remove a brief aircraft trail or other object present in fewer than half the samples. Each colour takes its middle value. |
+| Sigma clip sky | Reduce grain in similar exposures. Average each channel after rejecting large deviations from its median. |
+| Median sky + ground | Also combine the ground at fixed camera positions. Wind and moving people may leave artifacts. A chosen foreground overrides the ground stack. |
+
+**Preview** first. Check fine stars and the boundary at high zoom. **Save background** omits added streaks. **Export photo** also blends your kept streaks. An accepted streak that is already in the reference may disappear from a stack because extraction needs a separate source. Choose a clear reference before scanning. Isolated layers and animations do not use this stack.
+
+At 5184 × 3888, eight neighbours need about 615 MiB of temporary storage plus 128 MiB spare. The app checks free space and releases scratch storage when the operation stops. The final export needs its own space. At edges with fewer than three valid samples the reference remains. Large exposure changes, lens distortion, persistent lights or poor registration can leave visible traces.
 
 ## Continue grouping
 
@@ -150,7 +164,7 @@ Astro compares the position and direction of landscape edges in small, orientati
 | Streaks on a black background | **Residual on black** isolates the kept signal. |
 | Fixed-star MP4 | **Chronological** follows capture order, **Accumulation** keeps earlier streaks visible, and **Fade** lets them disappear. |
 
-Only kept streaks are added. Any object already present in the reference remains in background-based outputs. Choosing a clean reference is important. Check the sky boundary if a streak is cut off.
+Only kept streaks are added. With Reference background, any object already present in the reference remains. Choosing a clean reference is important. Check the sky boundary if a streak is cut off.
 
 ### Tripod sequences and faint streaks
 

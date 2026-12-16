@@ -264,7 +264,7 @@ Add gives natural light trails. Screen softens bright highlights. Residual on bl
 
 **Background**
 
-Use the reference alone or average up to eight aligned photos to reduce sky noise. Sky + ground also averages the stationary foreground.
+Denoise averages similar pixels. Median removes brief streaks. Sigma clip averages values close to the median. These last two need at least two aligned neighbours and up to 620 MiB of temporary space at 20 MP. Pick + ground to combine the landscape without moving it.
 
 **Format**
 
