@@ -3,6 +3,8 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Skip empty gaps" to "略過空檔","Base light %" to "底圖亮度 %","Max overlap" to "同時顯示上限",
+    "Fade in (ms)" to "淡入（毫秒）","Fade out (ms)" to "淡出（毫秒）",
     "Compare" to "對照",
     "Back up project" to "備份專案","Restore backup" to "從備份還原",
     "Invalid backup" to "無法讀取備份。請選取 Astro 專案 JSON 檔案。",

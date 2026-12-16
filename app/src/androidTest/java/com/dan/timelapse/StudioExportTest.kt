@@ -25,6 +25,11 @@ class StudioExportTest {
         repeat(24){ n-> canvas.drawCircle(15f+(n*53)%235+i*1.7f,22f+(n*37)%300,3f,paint) }
         paint.color=Color.RED
         canvas.drawRect(0f,0f,70f,56f,paint)
+        if(i==1){
+            paint.color=Color.rgb(215,225,255)
+            paint.strokeWidth=4f
+            canvas.drawLine(270f,100f,330f,220f,paint)
+        }
         val file=File(context.cacheDir,"sample-$i.jpg")
         file.outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.JPEG,95,it)) }
         image.recycle()
@@ -345,7 +350,44 @@ class StudioExportTest {
         }
     }
 
+    // Invoked only on the disposable CI emulator after the ordinary export suite.
+    private fun processBoundary(stage:String){
+        val studio=instrumentation.startActivitySync(Intent(context,Studio::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
+        try {
+            val plan=org.json.JSONObject(studio.latestScan.readText())
+            val expected=plan.getJSONObject("sky")
+            if(stage=="seed"){
+                val source=List(3,::night)
+                plan.remove("sky")
+                val journal=studio.journal
+                journal.start(plan)
+                val sky=Sky(source,plan.getDouble("centre"),plan.getInt("edge"),plan.getDouble("tilt"))
+                sky.analyze(studio.reader,plan.getInt("choice"),null,plan.getDouble("threshold"),journal){ i,_->
+                    if(i==5){
+                        File(context.filesDir,"kill-ready").writeText(android.os.Process.myPid().toString())
+                        Thread.sleep(45000)
+                        error("Expected a force-stop from the emulator driver")
+                    }
+                }
+                error("No checkpoint reached")
+            }
+            assertEquals("restore",stage)
+            val marker=File(context.filesDir,"kill-ready")
+            assertNotEquals(marker.readText(),android.os.Process.myPid().toString())
+            assertTrue(studio.journal.pending)
+            instrumentation.runOnMainSync { studio.review.process(null) }
+            waitForJob(studio)
+            val restored=checkNotNull(studio.review.sky){ studio.status.text.toString() }
+            assertEquals(expected.getInt("reference"),restored.reference)
+            assertEquals(expected.getJSONArray("candidates").toString(),restored.json().getJSONArray("candidates").toString())
+            assertFalse(studio.journal.pending)
+            marker.delete()
+        }finally { instrumentation.runOnMainSync { studio.finish() } }
+    }
+
     @Test fun exportPortraitMovies(){
+        InstrumentationRegistry.getArguments().getString("boundary")?.let { processBoundary(it);return }
         assertEquals("com.dan.timelapse.astro",context.packageName)
         assertEquals("TimeLapse Astro",context.getString(R.string.app_name))
         val frames=List(61,::fixture).also { it[30].excluded=true }
@@ -375,10 +417,17 @@ class StudioExportTest {
                     studio.movie.duration.setText("2")
                     studio.movie.rate.setText("2")
                     if(mode.sky){
+                        studio.movie.meteor.setSelection(2)
+                        studio.movie.compact.isChecked=true
+                        studio.movie.overlap.setText("1")
+                        studio.movie.fadeIn.setText("200")
+                        studio.movie.fadeOut.setText("300")
+                        studio.movie.visible.setText("1000")
+                        studio.movie.brightness.setText("85")
                         val session=Sky(studio.active,.75,2048)
                         session.width=360
                         session.measurements[1]=doubleArrayOf(0.0,0.0,4.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0)
-                        session.candidates.add(Streak(1,doubleArrayOf(20.0,30.0,120.0,80.0),1.0,"Manual",true))
+                        session.candidates.add(Streak(1,doubleArrayOf(270.0,100.0,330.0,220.0),1.0,"Manual",true))
                         studio.review.reset(session)
                     }
                 }
@@ -392,6 +441,10 @@ class StudioExportTest {
                         studio.show(15)
                         assertSame(cached,studio.image.getBitmap())
                     }
+                }
+                if(j==3){
+                    instrumentation.runOnMainSync { studio.workspace.select(1) }
+                    screen(studio,10)
                 }
                 if(j==1){
                     screen(studio,1)
@@ -418,6 +471,18 @@ class StudioExportTest {
                             assertEquals(360,image.width);assertEquals(480,image.height)
                             assertTrue("Upside down or missing red patch",Color.red(image.getPixel(28,28))>150)
                             image.recycle()
+                            if(mode==OutputMode.METEORS){
+                                fun peak(i:Int):Int{
+                                    val picture=checkNotNull(retriever.getFrameAtIndex(i))
+                                    try { return (297..303).maxOf { x-> Color.green(picture.getPixel(x,160)) } }
+                                    finally { picture.recycle() }
+                                }
+                                val full=peak(12)
+                                assertTrue("Peak $full",full>110)
+                                assertTrue(peak(0)<full-45)
+                                assertTrue(peak(28)<full-45)
+                                assertTrue(peak(40)<45)
+                            }
                         }finally{ retriever.release() }
                         context.contentResolver.openInputStream(result.uri)!!.use { source ->
                             File(context.filesDir,"movie-$j.mp4").outputStream().use { source.copyTo(it) }

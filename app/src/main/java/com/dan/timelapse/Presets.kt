@@ -12,14 +12,14 @@ fun Studio.presets(movie:MovieControls){
     val spinners=listOf(sort,profile,review.reference,review.blend,review.format,movie.mode,movie.trails,
         movie.meteor,movie.size,movie.fps,movie.codec,movie.kind)
     val fields=listOf(review.horizon,review.noise,review.gain,movie.rate,movie.hold,movie.length,
-        movie.skip,movie.opacity,movie.threshold,movie.duration,movie.visible)
-    val checks=listOf(movie.linear,movie.smooth,movie.balance)
+        movie.skip,movie.opacity,movie.threshold,movie.duration,movie.visible,movie.fadeIn,movie.fadeOut,movie.overlap,movie.brightness)
+    val checks=listOf(movie.linear,movie.smooth,movie.balance,movie.compact)
     fun applyPreset(custom:Boolean){
         val i=list.selectedItemPosition
         val values=listOf(if(i==5)1 else 0,if(i==6)3 else 1,0,0,0,
             listOf(4,2,0,1,1,3,3)[i],if(i==4)1 else 0,0,if(i==5)0 else 2,2,if(i==5)1 else 0,0)
         spinners.forEachIndexed { k,v->v.setSelection(if(custom)prefs.getInt("$i.s$k",values[k]) else values[k]) }
-        val defaults=listOf(75,if(i==0)2 else 3,100,when(i){5->12;6->100;else->45},if(i==3)2 else 0,30,1,100,6,10,700)
+        val defaults=listOf(75,if(i==0)2 else 3,100,when(i){5->12;6->100;else->45},if(i==3)2 else 0,30,1,100,6,10,700,0,0,0,100)
         fields.forEachIndexed { k,v->v.setText((if(custom)prefs.getInt("$i.v$k",defaults[k]) else defaults[k]).toString()) }
         val tilt=if(custom)prefs.getFloat("$i.skyTilt",0f).toDouble() else 0.0
         review.updateLine(SkyLine(review.line.centre,tilt).rotate(1.0,0.0))

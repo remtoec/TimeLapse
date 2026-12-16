@@ -8,7 +8,8 @@ import kotlin.math.*
 
 data class MovieOptions(val mode:Int,val style:Int,val fps:Int,val edge:Int,val bitrate:Int,val hevc:Boolean,
     val hold:Int,val length:Int,val skip:Int,val horizon:Double,val tilt:Double,val opacity:Double,val threshold:Int,
-    val kind:Int,val linear:Boolean,val duration:Int,val visibility:Int,val gain:Double,val preview:Boolean,val deflicker:Boolean,val wb:Boolean)
+    val kind:Int,val linear:Boolean,val duration:Int,val visibility:Int,val gain:Double,val preview:Boolean,val deflicker:Boolean,val wb:Boolean,
+    val compact:Boolean,val overlap:Int,val fadeIn:Int,val fadeOut:Int,val background:Int)
 
 class MovieControls(val s:Studio){
     val mode=s.choices(*OutputMode.entries.map { it.title }.toTypedArray()).apply {
@@ -29,6 +30,11 @@ class MovieControls(val s:Studio){
     val linear=CheckBox(s).apply { text=s.local("Linear decay");s.explain(this,"Linear decay") }
     val duration=s.number("Seconds",10)
     val visible=s.number("Visible ms",700)
+    val compact=CheckBox(s).apply { text=s.local("Skip empty gaps");s.explain(this,"Skip empty gaps") }
+    val overlap=s.number("Max overlap",0)
+    val fadeIn=s.number("Fade in (ms)",0)
+    val fadeOut=s.number("Fade out (ms)",0)
+    val brightness=s.number("Base light %",100)
     val smooth=CheckBox(s).apply { text=s.local("Deflicker");s.explain(this,"Deflicker") }
     val balance=CheckBox(s).apply { text=s.local("Smooth WB");s.explain(this,"Smooth WB") }
     private val groups=mutableListOf<Pair<android.view.View,(OutputMode)->Boolean>>()
@@ -52,6 +58,16 @@ class MovieControls(val s:Studio){
             val visibility=field("Visible (ms)",visible)
             row(field("Duration (s)",duration),visibility)
             trackView(visibility){meteor.selectedItemPosition!=1}
+        }
+        group({it==OutputMode.METEORS}){
+            row(compact,field("Base light %",brightness))
+        }
+        group({it==OutputMode.METEORS && meteor.selectedItemPosition!=1}){
+            val rise=field("Fade in (ms)",fadeIn)
+            val fall=field("Fade out (ms)",fadeOut)
+            row(field("Max overlap",overlap),rise,fall)
+            trackView(rise){ meteor.selectedItemPosition==2 }
+            trackView(fall){ meteor.selectedItemPosition==2 }
         }
         group({it==OutputMode.TIMELAPSE}){ row(smooth,balance) }
         val bitrate=field("Mbps",rate)
@@ -79,7 +95,9 @@ class MovieControls(val s:Studio){
             rate.value(45,1,500)*1000000,codec.selectedItemPosition==0,hold.value(2,0,60),length.value(30,1,5000),
             if(m==2)1 else skip.value(1,1,1000),s.review.line.centre,s.review.line.tilt,opacity.value(100,0,100)/100.0,
             if(kind.selectedItemPosition==0) threshold.value(6,0,100) else 0,kind.selectedItemPosition,
-            linear.isChecked,duration.value(10,1,600),visible.value(700,1,60000),s.review.gain.value(100,0,500)/100.0,preview,smooth.isChecked,balance.isChecked)
+            linear.isChecked,duration.value(10,1,600),visible.value(700,1,60000),s.review.gain.value(100,0,500)/100.0,preview,smooth.isChecked,balance.isChecked,
+            compact.isChecked,overlap.value(0,0,1000),fadeIn.value(0,0,60000),fadeOut.value(0,0,60000),
+            brightness.value(100,0,200))
         val frames=s.active.filterIndexed { i,_-> i%options.skip==0 }
         val png=s.review.format.selectedItemPosition==1
         s.work(true,if(preview)"Preview finished • no file saved" else "Done"){ Renderer(s,frames,options).run(png) }
@@ -216,37 +234,68 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
     fun animate(){
         val session=sky ?: error("Analyze and accept meteors first")
         require(session.ref in input)
-        val order=input.sortedBy { it.time.takeIf { t->t>0 } ?: it.modified }
-        val layers=session.candidates.filter { it.accepted && session.frames[it.frame] in order }
+        // Avoid mixing EXIF epoch times with missing timestamps. When dates are
+        // incomplete preserve the user's sequence order.
+        val dated=input.all { it.time>0 }
+        val order=if(dated)input.sortedBy { it.time } else input
+        val positions=order.mapIndexed { i,f-> f.uri to if(dated)f.time else i.toLong() }.toMap()
+        fun position(c:Streak)=positions.getValue(session.frames[c.frame].uri)
+        val layers=session.candidates.filter { it.accepted && session.frames[it.frame].uri in positions }.sortedBy(::position)
         require(layers.isNotEmpty()){ "No accepted meteors" }
         val ticks=o.duration*o.fps
-        val dated=order.all { it.time>0 } && order.last().time>order.first().time
-        val events=layers.map { layer ->
-            val f=session.frames[layer.frame]
-            val t=if(dated)(f.time-order.first().time).toDouble()/(order.last().time-order.first().time)
-                else order.indexOf(f).toDouble()/max(1,order.lastIndex)
-            (t*(ticks-1)).roundToInt() to layer
-        }.sortedBy { it.first }
-        val base=read(session.ref)
-        val dst=base.copy(Bitmap.Config.ARGB_8888,true)
-        val canvas=Canvas(dst)
+        val accumulate=o.style==1
+        val cap=if(accumulate)0 else o.overlap
+        require(cap==0 || layers.size<=cap.toLong()*ticks){
+            s.say("Increase duration or overlap to show every streak","請增加片長或同時顯示的光跡數目，以顯示全部光跡")
+        }
+        val starts=EventClock.starts(layers.map(::position),positions.getValue(order.first().uri),
+            positions.getValue(order.last().uri),ticks,o.compact,cap)
         val span=max(1,o.visibility*o.fps/1000)
-        try{
-            repeat(ticks){ i->
-                s.progress(i,ticks)
-                if(o.style!=1)canvas.drawBitmap(base,0f,0f,null)
-                for((t,c) in events){
-                    val age=i-t
-                    if(age<0)break
-                    if(if(o.style==1)age==0 else age<span){
-                        val strength=if(o.style==2)1.0-age.toDouble()/span else 1.0
-                        session.apply(s.reader,dst,base,c,strength*o.gain,0)
+        val rise=if(o.style==2)o.fadeIn*o.fps/1000 else 0
+        val fall=if(o.style!=2)0 else if(o.fadeOut==0)span else max(1,o.fadeOut*o.fps/1000)
+        val background=Paint().apply {
+            val light=o.background/100f
+            if(light!=1f)colorFilter=ColorMatrixColorFilter(ColorMatrix().apply { setScale(light,light,light,1f) })
+        }
+        val base=read(session.ref)
+        try {
+            val dst=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
+            var source:Bitmap?=null
+            var sourceIndex=-1
+            try {
+                val canvas=Canvas(dst)
+                var left=0
+                var right=0
+                repeat(ticks){ i->
+                    s.progress(i,ticks+hold)
+                    val oldLeft=left
+                    val oldRight=right
+                    while(right<layers.size && starts[right]<=i)right++
+                    if(!accumulate){
+                        while(left<right && i-starts[left]>=span)left++
+                        if(cap>0)left=maxOf(left,right-cap)
                     }
+                    // Reuse a static frame while no event has changed. Accumulation
+                    // extracts each layer once, including simultaneous arrivals.
+                    if(i==0 || right!=oldRight || left!=oldLeft || o.style==2 && left<right){
+                        if(!accumulate || i==0)canvas.drawBitmap(base,0f,0f,background)
+                        for(j in (if(accumulate)oldRight else left) until right){
+                            val gain=if(accumulate)1.0 else EventClock.strength(i-starts[j],span,rise,fall)
+                            check(!s.cancelled)
+                            val streak=layers[j]
+                            if(streak.frame!=sourceIndex){
+                                source?.recycle()
+                                source=read(session.frames[streak.frame])
+                                sourceIndex=streak.frame
+                            }
+                            session.applyDecoded(checkNotNull(source),dst,base,streak,gain*o.gain,0)
+                        }
+                        session.protect(dst,base)
+                    }
+                    emit(dst)
                 }
-                session.protect(dst,base)
-                emit(dst)
-            }
-            repeat(hold){emit(dst)}
-        }finally { dst.recycle();base.recycle() }
+                repeat(hold){ s.progress(ticks+it,ticks+hold);emit(dst) }
+            }finally { source?.recycle();dst.recycle() }
+        }finally { base.recycle() }
     }
 }

@@ -73,10 +73,28 @@ copy_evidence() {
     return 1
 }
 if ! grep -q 'OK (1 test)' evidence/test.log; then
-    for i in 0 1 2 3 4 5 6 7 8 9; do
+    for i in 0 1 2 3 4 5 6 7 8 9 10; do
         adb exec-out run-as com.dan.timelapse.astro cat "files/screen-$i.png" >"evidence/screen-$i.png" || true
     done
     exit 1
 fi
-for i in 0 1 2 3 4 5 6 7 8 9; do copy_evidence "screen-$i.png"; done
+for i in 0 1 2 3 4 5 6 7 8 9 10; do copy_evidence "screen-$i.png"; done
 for i in 0 1 2 3; do copy_evidence "movie-$i.mp4"; done
+
+# The preceding suite produced a deterministic three-JPEG scan and expected result.
+# Force-stop only this app on the disposable AVD after a real match has been journaled.
+runner=com.dan.timelapse.astro.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -r -e boundary seed "$runner" >evidence/interruption.log &
+seed=$!
+for attempt in {1..90}; do
+    if adb shell run-as com.dan.timelapse.astro sh -c "'test -s files/kill-ready'"; then
+        adb shell am force-stop com.dan.timelapse.astro
+        break
+    fi
+    kill -0 "$seed" 2>/dev/null || break
+    sleep 0.5
+done
+wait "$seed" || true
+adb shell run-as com.dan.timelapse.astro sh -c "'test -s files/kill-ready'"
+adb shell am instrument -w -r -e boundary restore "$runner" | tee evidence/recovery.log
+grep -q 'OK (1 test)' evidence/recovery.log

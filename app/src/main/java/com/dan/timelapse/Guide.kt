@@ -93,6 +93,16 @@ internal val tips=buildMap<String,Tip> {
         "每張相片減去固定亮度。關閉時會先快速變暗，再慢慢淡出。")
     explain("Meteor style","Chronological follows capture order. Accumulation keeps all earlier meteors visible. Fade gradually dims each streak.",
         "「時間順序」依次顯示流星。「累積」保留已出現的流星。「淡出」讓每條光跡逐漸消失。")
+    explain("Skip empty gaps","Space photos with kept streaks evenly. Leave off to use the original capture times, or the timeline order when dates are missing.",
+        "把保留了光跡的相片平均分佈在影片內。關閉時會按照原拍攝時間排列，缺少時間時則沿用時間軸次序。")
+    explain("Base light %","Adjust the base exposure for the movie from 0 to 200%. Start at 100. The extracted streak brightness has a separate control.",
+        "調整影片底圖亮度，範圍為 0 至 200%。建議先用 100。光跡亮度可獨立調整。")
+    explain("Max overlap","0 means unlimited. A limit of 2 keeps the two newest streaks. Crowded events may shift a few frames to give each streak screen time. Accumulation always keeps all streaks.",
+        "0 代表不設上限。選 2 會保留最新兩條光跡。密集出現的光跡可能會稍為調整出現時間，確保每條都能顯示。累積模式會保留所有光跡。")
+    explain("Fade in (ms)","In Fade mode, increase brightness over the first part of each appearance. 0 gives immediate full brightness. The fade fits inside Visible.",
+        "淡出模式中，光跡出現時逐漸變亮。0 代表立即以正常亮度顯示。淡入時間包括在顯示時間內。")
+    explain("Fade out (ms)","In Fade mode, 0 fades over all remaining visibility after fade-in. Set 200 to fade over the final 0.2 seconds. The movie end can cut a fade short.",
+        "淡出模式中，0 代表用淡入後餘下的顯示時間逐漸淡出。輸入 200 即在最後 0.2 秒淡出。影片結束可能會截短淡出過程。")
     explain("Duration (s)","Fit the sequence into 1–600 seconds before the final hold. Longer movies space the events further apart.",
         "將整段流星動畫安排在 1–600 秒內，另加結尾停留時間。影片愈長，流星出現的間隔愈大。")
     explain("Visible (ms)","How long each streak appears, 1–60000 milliseconds. 1000 means one second. Visibility ends at the last frame.",

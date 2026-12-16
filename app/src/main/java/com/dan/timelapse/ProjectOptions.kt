@@ -20,16 +20,18 @@ internal fun Studio.projectOptions(saved:JSONObject?=null):JSONObject{
         "strictness" to review.noise, "gain" to review.gain, "rate" to movie.rate,
         "hold" to movie.hold, "length" to movie.length, "step" to movie.skip,
         "opacity" to movie.opacity, "noise" to movie.threshold,
-        "duration" to movie.duration, "visibility" to movie.visible
+        "fadeIn" to movie.fadeIn, "fadeOut" to movie.fadeOut, "overlap" to movie.overlap,
+        "baseLight" to movie.brightness, "duration" to movie.duration, "visibility" to movie.visible
     )
     numbers.forEach { (key,view)->
-        val value=saved?.optInt(key,-1) ?: -1
+        val fallback=when(key){ "baseLight"->100; "fadeIn","fadeOut","overlap"->0; else->-1 }
+        val value=saved?.optInt(key,fallback) ?: -1
         if(value in 0..60000)view.setText(value.toString())
         view.text.toString().toIntOrNull()?.let { result.put(key,it) }
     }
-    mapOf("reverse" to reverse,"linear" to movie.linear,"deflicker" to movie.smooth,"wb" to movie.balance)
+    mapOf("reverse" to reverse,"linear" to movie.linear,"deflicker" to movie.smooth,"wb" to movie.balance,"compact" to movie.compact)
         .forEach { (key,view)->
-            if(saved!=null)view.isChecked=saved.optBoolean(key,view.isChecked)
+            if(saved!=null)view.isChecked=saved.optBoolean(key,if(key=="compact")false else view.isChecked)
             result.put(key,view.isChecked)
         }
     return result

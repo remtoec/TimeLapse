@@ -123,16 +123,19 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
         h[2]*=scale;h[5]*=scale;h[6]/=scale;h[7]/=scale
         return h
     }
-    fun apply(reader:SequenceReader,dst:Bitmap,base:Bitmap,c:Streak,gain:Double,mode:Int){
+    fun applyDecoded(src:Bitmap,dst:Bitmap,base:Bitmap,c:Streak,gain:Double,mode:Int){
         val scale=dst.width.toDouble()/width
         val h=transform(c.frame,dst.width)
+        Astro.blend(dst,base,src,h+c.line.map { it*scale }.toDoubleArray()+
+            doubleArrayOf(c.radius*scale,gain*c.opacity,horizon,tilt),mode)
+    }
+    fun apply(reader:SequenceReader,dst:Bitmap,base:Bitmap,c:Streak,gain:Double,mode:Int){
         val b=reader.bitmap(frames[c.frame],if(dst.width==ref.width)Int.MAX_VALUE else maxOf(dst.width,dst.height)*2-1)
         try{
             val src=if(b.width==dst.width && b.height==dst.height)b else
                 Bitmap.createScaledBitmap(b,dst.width,dst.height,true)
             try {
-                Astro.blend(dst,base,src,h+c.line.map { it*scale }.toDoubleArray()+
-                    doubleArrayOf(c.radius*scale,gain*c.opacity,horizon,tilt),mode)
+                applyDecoded(src,dst,base,c,gain,mode)
             }finally{ if(src!==b)src.recycle() }
         }finally{ b.recycle() }
     }
