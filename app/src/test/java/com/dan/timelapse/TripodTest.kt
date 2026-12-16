@@ -32,6 +32,13 @@ class TripodTest {
             assertTrue(track.all { it.visibleInReview(false) })
         }
     }
+    @Test fun containedFragmentsButNotAContinuation(){
+        val fragment=branch(5).apply { line[2]=838.0;line[3]=926.0 }
+        val extension=branch(6).apply { line[0]=848.0;line[1]=955.0;line[2]=856.0;line[3]=979.0 }
+        val all=listOf(branch(0),fragment,extension,branch(10))
+        flagTripodRepeats(all,960)
+        assertEquals(listOf(extension),all.filter { it.visibleInReview(false) })
+    }
     private fun DoubleArray.reverseEndpoints(){
         val (x,y)=this
         this[0]=this[2];this[1]=this[3];this[2]=x;this[3]=y

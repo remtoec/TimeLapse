@@ -189,11 +189,22 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
     res=low;
     mask=base;
     SkyCut(src.size(),horizon,tilt).clearGround(res);
-    Scalar avg,sd;meanStdDev(res,avg,sd);
-    // Keep weak JPEG ridges when the sky noise floor is low. The two-sided
-    // and fixed-camera tests below reject edges and persistent bright objects.
-    double limit=max(clamp(sensitivity-1.25,1.5,6.),avg[0]+sensitivity*sd[0]);
-    threshold(res,mask,limit,255,THRESH_BINARY);
+    // Estimate noise on overlapping neighbourhoods. A bright cloud or lamp
+    // should not raise the threshold across an otherwise dark sky. Winsorize
+    // the samples only for estimation, preserving the full signal for scoring.
+    constexpr int tile=128;
+    Mat limits((res.rows+tile-1)/tile,(res.cols+tile-1)/tile,CV_64F);
+    Mat noise;
+    for(int y=0;y<res.rows;y+=tile)for(int x=0;x<res.cols;x+=tile){
+        const Rect bounds(Point(),res.size());
+        const Rect roi=Rect(x,y,tile,tile)&bounds;
+        min(res(Rect(x-tile/2,y-tile/2,tile*2,tile*2)&bounds),Scalar(16),noise);
+        Scalar avg,sd;
+        meanStdDev(noise,avg,sd);
+        double limit=max(clamp(sensitivity-1.25,1.5,6.),avg[0]+sensitivity*sd[0]);
+        limits.at<double>(y/tile,x/tile)=limit;
+        threshold(res(roi),mask(roi),limit,255,THRESH_BINARY);
+    }
     vector<Vec4i> segments;
     HoughLinesP(mask,segments,1,CV_PI/720,16,max(18,src.cols/55),8);
     vector<Line> out;
@@ -214,8 +225,9 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
         }
         if(duplicate)continue;
         LineIterator it(res,a,b);
+        const double limit=limits.at<double>(int(m.y)/tile,int(m.x)/tile);
         int lit=0;double signal=0;
-        for(int i=0;i<it.count;i++,++it){int v=**it;lit+=v>limit;signal+=v;}
+        for(int i=0;i<it.count;i++,++it){int v=**it;lit+=mask.at<uchar>(it.pos())!=0;signal+=v;}
         double coverage=double(lit)/it.count;
         if(coverage<.48)continue;
         // A thin luminous ridge must fall away on both sides, unlike a cloud edge.

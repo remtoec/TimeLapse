@@ -83,6 +83,13 @@ int main(int argc,char** argv){
     }
     cout<<"Tripod: branch frames "<<branches<<"/8, meteor "<<hits<<"/1, other lines "<<extras<<endl;
     assert(branches==0 && hits==1 && extras==0);
+    // A changing patch of bright sky must not set the threshold across the frame.
+    Mat quiet(960,720,CV_8U,Scalar(8)),variable=quiet.clone();
+    rectangle(variable,{20,20},{300,500},Scalar(220),FILLED);
+    line(variable,{461,400},{480,460},Scalar(14),1,LINE_AA);
+    auto isolated=detect(variable,quiet,Mat::eye(3,3,CV_64F),.75,3.);
+    cout<<"Variable sky: "<<isolated.size()<<" lines"<<endl;
+    assert(isolated.size()==1 && norm((isolated[0].a+isolated[0].b)*.5f-Point2f(470,430))<18);
     Mat reference(480,640,CV_8U,Scalar(10)),cross=reference.clone();
     line(cross,{235,150},{365,260},Scalar(185),2);
     line(cross,{235,260},{365,150},Scalar(120),2);

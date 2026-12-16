@@ -18,7 +18,7 @@ class ScanSettingsTest {
     }
     @Test fun controlsAndVersion(){
         assertEquals(listOf(ScanChange.LEGACY),check(saved=null))
-        assertEquals(listOf(ScanChange.REVISION),check(saved=settings.copy(version=2)))
+        assertEquals(listOf(ScanChange.REVISION),check(saved=settings.copy(version=DETECTOR_VERSION-1)))
         assertEquals(listOf(ScanChange.THRESHOLD,ScanChange.LINE,ScanChange.SIZE),
             check(next=settings.copy(threshold=2),line=SkyLine(.75,.12),size=4096))
         val manual=settings.copy(choice=4)

@@ -12,11 +12,18 @@ private class Track(val first:Streak,val length:Double,val ux:Double,val uy:Doub
     fun matches(cx:Double,cy:Double,dx:Double,dy:Double,len:Double,tolerance:Double):Boolean {
         // The native endpoints are in the original frame. Reversed endpoints
         // describe the same ridge. Parallel tracks moving along a path do not.
-        if(abs(ux*dy-uy*dx)>.10*len || min(length,len)<.55*max(length,len))return false
+        val shorter=min(length,len)
+        val longer=max(length,len)
+        if(abs(ux*dy-uy*dx)>.10*len || shorter<.38*longer)return false
         val mx=cx-x
         val my=cy-y
-        return abs(mx*uy-my*ux)<=tolerance &&
-            abs(mx*ux+my*uy)<=min(length,len)*.32+tolerance
+        // Exposure changes can break a branch into a shorter fragment.
+        // Require near containment and tighter lateral agreement for those.
+        val along=abs(mx*ux+my*uy)
+        val across=abs(mx*uy-my*ux)
+        if(shorter<.75*longer)
+            return across<=tolerance*.65 && along<=(longer-shorter)*.5+tolerance
+        return across<=tolerance && along<=shorter*.32+tolerance
     }
 }
 
@@ -36,7 +43,7 @@ fun flagTripodRepeats(lines:List<Streak>,width:Int){
         if(length<1)continue
         val gx=(x/cell).toInt()
         val gy=(y/cell).toInt()
-        val reach=ceil((length*.32+2*tolerance)/cell).toInt()
+        val reach=ceil((length*.82+2*tolerance)/cell).toInt()
         var match:Track?=null
         search@ for(i in gx-reach..gx+reach)for(j in gy-reach..gy+reach){
             val bucket=grid[i to j] ?: continue

@@ -4,7 +4,7 @@ import android.app.AlertDialog
 import kotlin.math.abs
 
 // Bump only for changes to matching, detection or automatic classification.
-internal const val DETECTOR_VERSION=1
+internal const val DETECTOR_VERSION=2
 internal data class ScanSettings(val version:Int,val choice:Int,val threshold:Int)
 internal enum class ScanChange(val en:String,val hk:String){
     LEGACY("Earlier scan without full settings","舊掃描沒有完整設定"),

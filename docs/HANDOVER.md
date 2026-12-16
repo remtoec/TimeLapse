@@ -122,7 +122,20 @@ The emulator suite saves expected-scan.json separately from Last scan before gro
 
 **Next implementation** — Independent selection of the stationary foreground for Star Trails and Star Trails Video. Keep chronological sky order and first-frame timing intact. Preserve the selected foreground by URI across sort, group relink, restart and portable restore. Use source-coloured terrain below the sloping line and user boundary. Validate progressive, fixed-window and comet outputs through the last hold. See [feature matrix](FEATURES.md).
 
-## Following milestones in order
+## Implementation order
+
+1. Improve meteor detection under changing sky brightness and intermittent foreground repeats.
+2. Extend sky masking with selective brush, erase, polygon and inversion.
+3. Streamline review for hundreds of photos. Preserve individual decisions and manual recovery.
+4. Select an independent stationary foreground for trail photos and videos as specified above.
+5. Improve wide-angle registration using calibrated reference data.
+6. Add a named library of recent projects and their scans.
+7. Profile device performance and validate optimizations.
+8. Establish permanent signing and verify upgrades as soon as protected credentials are available.
+
+## Delivery and device checks
+
+These checks run alongside implementation. Signing remains a prerequisite for compatible updates.
 
 | Priority | Change | Acceptance check |
 | --- | --- | --- |
