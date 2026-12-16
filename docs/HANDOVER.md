@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-2.20-dev, code 28, source 2bf3513c on codex/astro-arm64. [Build and evidence](video-export.md#verified-build-2bf3513c) passed. Resume at [Moving streak review](#moving-streak-review-in-220) for the next scan settings task. The starting point below is historical. Check signing before installing over any saved projects.
+2.24-dev, code 32, source 67f5e1ba on codex/astro-arm64. [Build and evidence](video-export.md#verified-build-67f5e1ba) passed. Resume at [Reviewed trail filtering](#reviewed-trail-filtering-in-224) for the next foreground task. The starting point below is historical. Check signing before installing over any saved projects.
 
 ## Start with the photograph
 
@@ -100,22 +100,36 @@ Sky.photo applies the optional smooth transition after the existing protection a
 
 Motion.kt labels triplets of consecutive source exposures after fixed-camera repeat handling. Direction comes from the signed displacement of segment centres along the middle line. It tolerates endpoint reversal and uses EXIF time deltas including reverse order. Without timestamps it assumes uniform sampling. Inconsistent dates and extreme interval ratios do not qualify. It does not track through a reference, skipped detection or change of viewpoint. The label is evidence for review. Bulk keep continues to select only Possible meteor. Old project labels are not rewritten.
 
-**Next implementation** — Store scan parameters and detector revision with completed analyses. Explain when a change in sky boundary, analysis size, sensitivity, order or selection makes the analysis stale. Keep old review decisions available until a replacement scan succeeds. Include backward-compatible JSON and portable restore tests. Then move grouping and video ownership beyond the Activity. See [feature matrix](FEATURES.md).
+## Scan provenance in 2.21
+
+Sky JSON records detector revision, reference method and threshold beside existing analysis size, geometry and ordered URIs. Compare the active group against those immutable IDs when the user opens Scan settings or confirms rescan. Current reference follows the displayed image. Missing metadata is shown as legacy. Project relinking keeps the settings while substituting the reconnected URIs. The comparison does not hash files. Increase DETECTOR_VERSION for incompatible detector changes. Unversioned pending journals use revision 1.
+
+## Live grouping and export in 2.22 and 2.23
+
+ScanJob owns one foreground task at a time. A detached screen loses control of the token. LoadedProject builds the timeline on the worker. Grouping publishes scan.json after successful completion. For MP4, the UI captures a project snapshot and immutable MovieOptions. The worker reconstructs the selected group and stride, owns MediaCodec, and reports SavedMedia after verified publication. RenderHost.preview is reserved for previews and still trails. The restart file remains separate from live task state. Android process death still requires a fresh encoder. If no viewer remains at completion the file is accessible from Movies/TimeLapse. Test real One UI background policies and long 4K exports before promising screen-off reliability.
+
+## Reviewed trail filtering in 2.24
+
+MovieOptions.removeTracks defaults to false. Link candidates to input by source URI after selection and stride. Convert analysis-space endpoints and radius to rendered coordinates. Native trail() draws source exclusion strips in 128-row bands. Negative radii indicate protection strokes, drawn last. Masked pixels supply zero additional light while excess-light decay proceeds. No celestial registration or interpolation occurs. The app requires a clean first frame and at least one included marked track. The mask intentionally sacrifices some crossing light. The synthetic test checks both tile boundaries, a crossing protection stroke, unaffected neighbouring starlight and retained old signal under two decay factors.
+
+The emulator suite saves expected-scan.json separately from Last scan before grouping. Without this fixture separation the subsequent process-recovery test incorrectly expected meteor metadata in a grouping record.
+
+**Next implementation** — Independent selection of the stationary foreground for Star Trails and Star Trails Video. Keep chronological sky order and first-frame timing intact. Preserve the selected foreground by URI across sort, group relink, restart and portable restore. Use source-coloured terrain below the sloping line and user boundary. Validate progressive, fixed-window and comet outputs through the last hold. See [feature matrix](FEATURES.md).
 
 ## Following milestones in order
 
 | Priority | Change | Acceptance check |
 | --- | --- | --- |
 | P0 | Provision a protected signer and verify two real ARM64 updates plus portable restore over USB. Never upload a signing key or publish a release as part of routine work. | Install two signed builds in order on a disposable device. Recover review decisions after an app restart and after reconnecting USB. |
-| P0 | Extend the scan ownership pattern to video and grouping. Test screen-off completion and resume after a physical process kill. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
-| P1 | Test large USB folders and diagnostics on device. Version the scan settings and show which changes need a rescan. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
+| P0 | Test live grouping and video reattachment, screen-off completion and recovery after a physical process kill. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
+| P1 | Test large USB folders and diagnostics on device. Check changed scan settings against a large restored timeline. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
 | P1 | Separate the review workspace from setup. Validate the new comparison and undo controls with long filenames and large text. Preserve multiple streaks per photo, hidden repeats and manual tracing. | A tester can recover a missed streak, skip a branch, undo and export without rescanning. Test zh-HK at large text sizes. |
 | P2 | Profile decoding, orientation, masks, thermal load, memory peaks and MediaCodec on the actual S25 Ultra. Evaluate reduced-copy resizing or GPU only with matched output and measured wins. | Compare cold and warm 100, 500, 1000 and 3000 JPEG runs. Record median/p95 preview latency, peak managed/native memory, storage and thermal state. No host-to-phone extrapolation. |
 
 ## Remaining photography work
 
 * Meteor Composite — Compare a calibrated rotation model with star homographies on wide-angle ground truth. Extend the feathered horizon to brush, polygon and invert tools. Add exposure normalization to robust stacks, distinguish blinking aircraft and support high-bit-depth outputs. Current raw line detections include moving satellites.
-* Star Trails — Check the fixed-window approximation against an exact rolling maximum. Add transient rejection, static feature registration, optional motion-based gap filling and independent foreground selection.
+* Star Trails — Check the fixed-window approximation against an exact rolling maximum. Extend reviewed-track filtering, add static feature registration, optional motion-based gap filling and independent foreground selection.
 * Timelapse and video — Add crop and stabilization, benchmark high-resolution HEVC and AVC on the actual device and validate codec fallback under thermal load. Keep original photos read-only. Reject silent upscaling.
 * Delivery — Measure the real OM-1 sequence and collect diagnostics without GPS, photos or private file paths. Validate protected signing separately. Document all remaining partial and blocked work honestly.
 

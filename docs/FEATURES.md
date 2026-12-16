@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.20 feature status
+# TimeLapse Astro 2.24 feature status
 
 The [test record](video-export.md) separates host measurements, Android 15 x86_64 emulator output and static ARM64 APK checks. No physical S25 Ultra, Samsung Gallery, production signing certificate, or original Hokkaido sequence was available for this run. Tested means the specific check described here passed. Real-world accuracy and sustained phone performance remain open.
 
@@ -25,17 +25,17 @@ The [test record](video-export.md) separates host measurements, Android 15 x86_6
 | Area | Status | Current boundary |
 | --- | --- | --- |
 | One application, six modes, classic editor | IMPLEMENTED AND TESTED | One launcher, one development artifact. English and Hong Kong Chinese control references. Full HD+ emulator layouts. |
-| Project and scan recovery | IMPLEMENTED AND TESTED | Private manual save, completed scan and separate interrupted meteor scan. Portable JSON relinks exact JPEGs. Reviewed edits need explicit save. |
+| Project and scan recovery | IMPLEMENTED AND TESTED | Private manual save, completed scan and separate interrupted meteor scan. Portable JSON relinks exact JPEGs. Scan settings compare input order, selection, reference, threshold, sky, size and detector revision. Reviewed edits need explicit save. |
 | File checking and grouping | IMPLEMENTED AND TESTED | Explicit review before excluding duplicate copies. Composition grouping uses sampled landscape features. It cannot reliably distinguish all dark or featureless views. |
 | Timing and presets | IMPLEMENTED AND TESTED | Seven starting recipes. Animation tests cover arrivals, ties, compact spacing, overlap and brightness envelopes. |
-| Foreground jobs and resource controls | PARTIALLY IMPLEMENTED | Scan worker attaches to replacement screens, thermal throttling, profile controls and progress. Other operations remain Activity-owned. Grouping verifies completed JPEGs and replays saved measurements. A saved video request restores the timeline for a new encode from frame zero. |
+| Foreground jobs and resource controls | PARTIALLY IMPLEMENTED | Meteor scans, grouping and movie exports can attach to replacement screens. Thermal throttling, profile controls and progress. Preview and still exports remain Activity-owned. Grouping verifies completed JPEGs and replays saved measurements. A saved video request restores the timeline for a new encode from frame zero. |
 | Performance and diagnostics | IMPLEMENTED BUT DEVICE TESTING REQUIRED | Optional full-size decode tests for 100, 500, 1,000 and 3,000 frames disclose repeated inputs. Sampled memory can miss transient peaks. |
 | Sky mask | PARTIALLY IMPLEMENTED | Move and rotate a straight line and draw a protected boundary. Adjustable sky-side feather on stills. Freehand paint and erase, polygons, inversion and video feathering remain open. |
 | Wide-angle registration | PARTIALLY IMPLEMENTED | Robust star correspondences and direct homographies. Calibration, explicit spherical rotation, keyframes, lens profiles and field measurements remain open. |
 | Clean background | PARTIALLY IMPLEMENTED | Reference and bounded denoising on nearby aligned images. Separate fixed landscape for meteor stills. Tiled per-channel median and robust sigma-clipped mean for up to eight neighbours plus reference. Optional fixed-camera ground median. Exposure normalization, larger samples and animation integration remain open. |
 | Detection and review | PARTIALLY IMPLEMENTED | Fixed-camera repeats, aligned residuals, line evidence, adjacent tracks and three-exposure motion hints. Moving tracks remain reviewable. No calibrated meteor probabilities or comprehensive aircraft, flare, cloud or frost model. |
 | Meteor still formats | PARTIALLY IMPLEMENTED | JPEG, PNG, isolated black residual, transparent layer and separate background. Linear-light option assumes sRGB. Source and output remain 8-bit. |
-| Trails | PARTIALLY IMPLEMENTED | Lighten, intensity and noise-aware accumulation, progressive, comet, fixed-window and build/fade. Fixed window uses two partial accumulators. Terrestrial stabilization, timed or angular windows, motion-based gap filling and selective transient removal remain open. |
+| Trails | PARTIALLY IMPLEMENTED | Lighten, intensity and noise-aware accumulation, progressive, comet, fixed-window and build/fade. Fixed window uses two partial accumulators. Terrestrial stabilization, timed or angular windows, motion-based gap filling and automatic transient classification remain open. Optional removal covers explicitly marked aircraft and satellites in later source frames. |
 | Timelapse | PARTIALLY IMPLEMENTED | FPS, stride, natural or EXIF sort, optional median-based exposure and white balance smoothing. Astro lacks adjustable crop, stabilization and temporal noise reduction. |
 | GPU compute backend | NOT IMPLEMENTED | EGL submits video frames. OpenCV and native CPU code handle image processing. Validate Vulkan or GLES compute quality and speed on the device before adoption. |
 | High-bit-depth intermediate files | NOT IMPLEMENTED | An 8-bit JPEG cannot recover clipped source detail. Higher precision accumulation and file encoding need separate validation. |

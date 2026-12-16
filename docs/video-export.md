@@ -127,6 +127,25 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 67f5e1ba
+
+[GitHub build](https://github.com/remtoec/TimeLapse/actions/runs/49812544572) and [TimeLapse Astro 2.24 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49812544572/artifacts/17005984813). The downloaded app-astro.apk passed checksum, signing, 16 KiB ZIP and ELF alignment checks on all three libraries. Version code 32 targets API 37. Package com.dan.timelapse.astro has one Studio launcher. The temporary certificate differs from 2.23 and 2.20. Read [installation and backup instructions](../BUILDING.md) before changing builds.
+
+* APK SHA-256 `6d2daa77a6fd12c362f30b0283bec5c42adbf731e763a02950134f9929e04091`
+* Certificate SHA-256 `db1f95c86c1fbe9574a8dc673e232b970d993233d872603a329c5771b382ae3e`
+
+The [Android 15 emulator suite](https://github.com/remtoec/TimeLapse/actions/runs/49812544572/artifacts/17005784951) passed in 88.729 seconds, including screen replacement during grouping and MP4 export, old settings and portable relinking, and JNI mask checks. Fresh processes recovered a scan in 4.259 seconds and restarted a movie in 7.251 seconds on these synthetic fixtures. The in-place same-key upgrade probe survived. Ten portrait 1080 × 2340 and one landscape 2340 × 1080 screenshots were captured. Independent FFprobe decoding confirmed four 360 × 480 H.264 clips, each 60 frames at 30 fps and two seconds. The emulator ran the x86_64 debug variant. These results do not establish Galaxy screen-off reliability or 4K hardware performance.
+
+## Intermediate package checks for 2.21 through 2.23
+
+The following GitHub APKs passed downloaded checksum, signing, launcher, ARM64 and 16 KiB alignment checks. Each used a different temporary certificate. The table records static package checks only. See [progress](../PROGRESS.md) for test limitations.
+
+| Source | Version code | Downloaded APK SHA-256 |
+| --- | ---: | --- |
+| [d427999f](https://github.com/remtoec/TimeLapse/actions/runs/49810910381) | 29 | `019fae69a1e320d69ea6d6e8256c5a0402361c4623a8d52d576d507982f21e49` |
+| [59c2e560](https://github.com/remtoec/TimeLapse/actions/runs/49811223225) | 30 | `914fc7141b1cbb81e406ccb4d410f4c7f1860c530d37d4da0ce7acfd8911cb84` |
+| [b68d1b5e](https://github.com/remtoec/TimeLapse/actions/runs/49811673082) | 31 | `ebb45786bdfa29c029c0ae42d5abc0e5e58a94278c3bd641cd30c1ed406c2dde` |
+
 ## Verified build 2bf3513c
 
 [Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49808632227) and [2.20 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49808632227/artifacts/17006331135). Verified version code 28, target API 37, one Studio launcher, package com.dan.timelapse.astro, checksum, signing and 16 KiB ZIP and ELF alignment for libc++_shared, libopencv_java4 and libtimelapse. The temporary certificate differs from 2.19. Read [installation and backup instructions](../BUILDING.md) before replacing any build.

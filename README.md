@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.20
+# TimeLapse Astro 2.24
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49808632227/artifacts/17006331135) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49812544572/artifacts/17005984813) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -27,6 +27,14 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 **Review a mixed night sky** · Scan one tripod group in capture order. **Show repeats** brings back possible branch detections. **Steady motion across 3+ photos** stays visible for review. Use **Sky feather %** in Meteor Composite to soften a visible seam, starting at 1%.
 
 **檢閱夜空相片** · 按拍攝時間排列同一機位的相片再掃描。可顯示重複光跡檢查樹枝誤判。「連續三張或以上勻速移動」的光跡仍可檢閱。如有接縫，在「流星合成」將「天空羽化 %」設為 1 試看。
+
+**Before rescanning**, use **Scan settings** to compare the existing result with your current selection and controls. Save your review first. While a scan, grouping job or video export runs, reopen Astro to reconnect. If Android stopped the process, use the recovery controls in Frames.
+
+**重新掃描前**，先按「掃描設定」核對上次結果與目前的選擇及設定，並儲存檢閱記錄。掃描、分組或匯出影片期間可重新開啟 Astro 接回工作。如 Android 已終止程式，請使用「相片」內的復原選項。
+
+**Cleaner star trails** · In Meteor Finder, classify an unwanted streak as Aircraft or Satellite and leave it unkept. In Star Trails or Star Trails Video, enable **Hide marked tracks**. Check the preview for gaps where stars crossed the unwanted streak.
+
+**減少星軌上的干擾** · 在「流星篩選」將不需要的光跡標記為飛機或衛星，不要按「保留」。切換至「星軌合成」或「星軌影片」，啟用「隱藏已標記光跡」。請預覽並檢查星軌交疊位置有沒有缺口。
 
 ## Start with your photos
 
@@ -101,7 +109,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-2bf3513c)
+[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-67f5e1ba)
 
 ## Full HD+ workspace
 

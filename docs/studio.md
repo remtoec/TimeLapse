@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.20
+# TimeLapse Astro 2.24
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,27 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Leave a plane or satellite out of star trails
+
+1. Scan the same tripod group in **Meteor Finder**. Inspect a streak and open **Edit streak**. Set its classification to **Aircraft** or **Satellite**. If it was previously kept, skip it. Mark each exposure of the unwanted track. Marking a whole photo for exclusion would also remove the other stars in that exposure.
+2. Save the project. Switch to **Star Trails** or **Star Trails Video** without changing the group. Enable **Hide marked tracks**. The option starts off. A steady-motion hint, a rejected unknown or a fixed-position repeat does not activate this filter.
+3. Preview the result. The first included photo supplies the stationary base. If it contains a marked streak, exclude it or change the order. If no marked photos are in the selected range and stride, turn the option off or check the selection.
+4. A skipped strip contributes no new light for that exposure. Previously accumulated stars still decay normally in Comet mode. A kept streak or a line labelled Meteor takes priority at an intersection. An unmarked star can lose a short section. Use the smallest radius that covers the unwanted glow. No missing stars are painted in.
+
+## Decide whether to scan again
+
+After a meteor scan, open **Scan settings** beside **Adjust sky**. The first section describes the saved scan. The arrows show sky height on the left and right. The pixel limit is the maximum analysis edge. Android may decode smaller previews. An older project may lack a saved threshold or reference method.
+
+The second section explains what would change in a new scan. For example, excluding a cloudy exposure removes it from output immediately. Rescan only if you want the detector to reconsider the remaining photos and their neighbours. Changing the threshold from 3 to 2 can find fainter streaks and more false alarms. A new tilt, reference choice, maximum quality setting or photo order can also change detection. With **Current** selected, the next reference follows the displayed photo.
+
+Changing gain, stacking, feathering or output format needs no new scan. The comparison checks the timeline and settings, not the bytes of every original. Use **Check files** to investigate inaccessible photos. Before confirming a replacement, save your project. A successful new analysis replaces the active review decisions and drawn protection mask. Cancelled and failed scans leave the previous completed scan in place.
+
+## Return to a running job
+
+Open Astro or tap the processing notification. An active scan, composition grouping or MP4 export can reconnect to the new editor, including pause and cancel controls. If the job completed while the screen was closed, check **Last scan** for grouping or analysis and **Movies/TimeLapse** for movies.
+
+If Android ended the process, use **Resume grouping**, **Resume scan** or **Interrupted video** in **Frames**. A movie restarts from frame zero. Keep USB connected. Previews and still exports remain tied to their original screen.
 
 ## Check a moving streak
 

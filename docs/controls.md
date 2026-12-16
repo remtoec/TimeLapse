@@ -148,6 +148,10 @@ Smooth sudden brightness jumps between photos. Leave off if you want to preserve
 
 Smooth shifts in colour and brightness together. Try this if the sky changes between orange and blue.
 
+**Hide marked tracks**
+
+In Meteor Finder, label an aircraft or satellite under Edit streak and leave it unkept. This skips the marked strip in that exposure only. Use a clean first photo. A crossing star may lose a short segment.
+
 **Trail style**
 
 Progressive keeps earlier stars. Comet fades older light. Fixed window keeps roughly the most recent photos. Build and fade adds a two-second return to the first sky in video.
@@ -241,6 +245,10 @@ The last completed grouping or meteor scan is saved separately. Reopen replaces 
 **Temporary files**
 
 Clear leftover video files, inactive classic previews and unfinished saves. Original photos, exports, the last scan and your saved project are kept.
+
+**Scan settings**
+
+Compare your last meteor scan with the next one. The arrows show left and right sky heights. Changing brightness, feathering or output format needs no rescan.
 
 **Strictness**
 

@@ -2,6 +2,8 @@
 
 ## 2.24 Selective aircraft and satellite masks
 
+* **IMPLEMENTED AND TESTED** — [Final workflow and verified download](docs/video-export.md#verified-build-67f5e1ba) passed with the isolated recovery fixture. Screen replacements during grouping and video encoding, independent force-stops, four decoded AVC clips and portrait and landscape captures passed.
+
 * **IMPLEMENTED AND TESTED** — 23 JVM tests passed. The expanded host suite passed including 20 MP registration and stacking. Trail tests cover both intensity and lighten paths, tile boundaries at rows 128 and 256, protected crossings and two decay factors. Android test compilation, ARM64 assembly and debug lint passed with zero errors and 168 warnings.
 * **PARTIALLY IMPLEMENTED** — The optional filter operates on explicit Aircraft and Satellite labels. A marked streak in the base requires a different first image. Overlapping unprotected stars can lose a segment. Check the result at original size on a real tripod sequence.
 * **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check the real Hokkaido photos under a slope, mixed exposures and thermal limits. No physical Samsung device was available.
