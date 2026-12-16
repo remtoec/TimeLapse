@@ -124,6 +124,18 @@ class Review(val s:Studio){
         movie.trackView(type){!it.video}
     }
     fun analyze(finding:Boolean)=with(s){
+        if(active.size<2){
+            workspace.select(0)
+            message(local("Select at least two JPEGs"))
+            return@with
+        }
+        if(!finding && sky!=null){
+            AlertDialog.Builder(s).setTitle(local("Replace analysis and review decisions?"))
+                .setPositiveButton(local("Analyze")){_,_->runAnalysis(false)}
+                .setNegativeButton(android.R.string.cancel,null).show()
+        }else runAnalysis(finding)
+    }
+    private fun runAnalysis(finding:Boolean)=with(s){
         val session=Sky(active,line.centre,if(profile.selectedItemPosition==3)4096 else 2048,line.tilt)
         val choice=reference.selectedItemPosition
         val frame=current
@@ -151,7 +163,7 @@ class Review(val s:Studio){
             if(export)check(filesDir.usableSpace>session.ref.width.toLong()*session.ref.height*5)
             val result=session.photo(reader,input,if(export)Int.MAX_VALUE else 2048,brightness,mode,background,clean,::progress)
             if(export)try { publisher.photo(result,png) }finally { result.recycle() }
-            else runOnUiThread { image.setBitmap(result);info.text=local("Meteor Composite")+" • "+session.ref.name }
+            else runOnUiThread { displayResult(result);info.text=local("Meteor Composite")+" • "+session.ref.name }
         }
     }
     fun snapshot(){
@@ -182,7 +194,7 @@ class Review(val s:Studio){
         work {
             val b=reader.bitmap(f,2048).copy(Bitmap.Config.ARGB_8888,true)
             runOnUiThread {
-                image.setBitmap(b);info.text=s.say("Draw horizon left to right • sky % remains the lower limit","由左至右畫出地平線，天空比例仍會限制範圍")
+                displayResult(b);info.text=s.say("Draw horizon left to right • sky % remains the lower limit","由左至右畫出地平線，天空比例仍會限制範圍")
                 val points=mutableListOf<PointF>()
                 val canvas=Canvas(b)
                 val paint=Paint().apply { color=Color.CYAN;strokeWidth=3f }
@@ -221,7 +233,7 @@ class Review(val s:Studio){
             }
             session.protect(dst,ref)
             src.recycle();ref.recycle()
-            runOnUiThread { image.setBitmap(dst);info.text=s.say("50% aligned overlay • ","半透明對齊預覽 • ")+session.describe(i,s.chinese) }
+            runOnUiThread { displayResult(dst);info.text=s.say("50% aligned overlay • ","半透明對齊預覽 • ")+session.describe(i,s.chinese) }
         }
     }
     fun crop(boost:Boolean)=with(s){
@@ -237,7 +249,7 @@ class Review(val s:Studio){
                 val paint=Paint()
                 if(boost)paint.colorFilter=ColorMatrixColorFilter(ColorMatrix().apply { setScale(3f,3f,3f,1f) })
                 Canvas(detail).drawBitmap(b,-r.left.toFloat(),-r.top.toFloat(),paint)
-                runOnUiThread { image.setBitmap(detail) }
+                runOnUiThread { displayResult(detail) }
             }finally { b.recycle() }
         }
     }
@@ -269,7 +281,7 @@ class Review(val s:Studio){
                     val points=if(ref)target else source
                     var n=0
                     val title=if(ref)s.say("Reference • same order","底圖 • 按相同次序") else s.say("Source • widely spaced stars","原圖 • 選相距較遠的星")
-                    image.setBitmap(b)
+                    displayResult(b)
                     info.text=s.say("$title • tap star 1 of 4","$title • 點選第 1 / 4 顆星")
                     image.setOnTouchListener { _,event ->
                         val r=image.viewRect
@@ -360,7 +372,7 @@ class Review(val s:Studio){
         s.work {
             val b=s.reader.bitmap(f,session.edge)
             s.runOnUiThread {
-                s.image.setBitmap(b)
+                s.displayResult(b)
                 details.text=s.say("Drag from start to end of the meteor","由流星起點拖至終點")
                 var x=0.0;var y=0.0
                 s.image.setOnTouchListener { _,event ->

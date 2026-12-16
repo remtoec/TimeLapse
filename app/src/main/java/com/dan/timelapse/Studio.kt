@@ -30,7 +30,8 @@ class Studio:Activity() {
     }
     val reader by lazy { SequenceReader(contentResolver) }
     val pool=Executors.newSingleThreadExecutor()
-    val previews=ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,ArrayBlockingQueue(1),ThreadPoolExecutor.DiscardOldestPolicy())
+    internal val timeline=Timeline()
+    private val previews=ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,ArrayBlockingQueue(1),ThreadPoolExecutor.DiscardOldestPolicy())
     val project by lazy { File(filesDir,"sequence.json") }
     private var selectionChanged=true
     var frames=listOf<Frame>()
@@ -101,6 +102,7 @@ class Studio:Activity() {
         image=object:TouchImageView(this@Studio){
             private val editor=SkyEditor(this@Studio)
             override fun onDraw(canvas:Canvas){
+                if(getBitmap()==null){ canvas.drawColor(Color.BLACK);return }
                 super.onDraw(canvas)
                 val bitmap=getBitmap() ?: return
                 if(workspace.guidingSky)editor.draw(canvas,viewRect)
@@ -122,10 +124,10 @@ class Studio:Activity() {
             override fun onProgressChanged(s:SeekBar,i:Int,user:Boolean){ if(user && !busy)show(i) }
         })
         workspace.section("Frames"){
+            val sequenceStart=panel.childCount
             row(button("Folder"){ pick(true) }.also { decorate(it,R.drawable.studio_folder,Ink.mint,0xff153632.toInt()) },
                 button("JPEG +"){ pick(false) }.also { decorate(it,R.drawable.studio_photo) })
             panel.addView(workspace.hint)
-            val sequenceStart=panel.childCount
             compositions.controls()
             row(*thumbnails.toTypedArray())
             thumbnails.forEach {
@@ -143,9 +145,14 @@ class Studio:Activity() {
             heading("Range")
             row(button("Mark start"){ mark=index;status.text=local("Mark start")+" #${mark+1}" },
                 button("Exclude range"){ range(true) },button("Restore range"){ range(false) })
-            for(i in sequenceStart until panel.childCount)workspace.sequenceTools.add(panel.getChildAt(i))
+            for(i in sequenceStart until panel.childCount){
+                val tool=panel.getChildAt(i)
+                if(tool!==workspace.hint)workspace.sequenceTools.add(tool)
+            }
             heading("Project")
-            row(button("Save project"){ save() },button("Reopen"){ open() })
+            val saveButton=button("Save project"){ save() }
+            workspace.sequenceTools.add(saveButton)
+            row(saveButton,button("Reopen"){ open() })
             row(button("Last scan"){ scanDialog() },button("Temporary files"){ cleanupDialog() })
             row(button("Classic editor"){ startActivity(Intent(this,MainActivity::class.java)) })
             summary=label()
@@ -199,11 +206,22 @@ class Studio:Activity() {
         selectionChanged=true
         show(index)
     }
+    fun displayResult(bitmap:Bitmap){
+        timeline.next()
+        image.setBitmap(bitmap)
+    }
+    override fun onTrimMemory(level:Int){
+        super.onTrimMemory(level)
+        if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)timeline.trim()
+    }
     fun show(i:Int,edge:Int=2048){
         if(frames.isEmpty())return
         image.setOnTouchListener(null)
         index=i.coerceIn(frames.indices)
         val f=current!!
+        val ticket=timeline.next()
+        // Never leave a previous exposure under the new filename.
+        image.setBitmap(timeline.thumbnail(f))
         review.sky?.let {
             if(review.selected?.frame!=it.frames.indexOf(f))review.selected=null
             if(review.selected==null)review.details.text=it.describe(it.frames.indexOf(f),chinese)+" • "+streakCount(it.candidates.size)
@@ -224,12 +242,12 @@ class Studio:Activity() {
             val times=selected.map { it.time }.filter { it>0 }.sorted()
             val span=(times.lastOrNull() ?: 0)-(times.firstOrNull() ?: 0)
             val interval=times.zipWithNext { a,b -> b-a }.sorted().let { it.getOrNull(it.size/2) }
-            summary.text="${selected.firstOrNull()?.name} → ${selected.lastOrNull()?.name}   •   ${span/1000}s   Δ ${interval ?: "?"} ms"
+            summary.text=if(selected.isEmpty())"" else "${selected.first().name} → ${selected.lastOrNull()?.name}   •   ${span/1000}s   Δ ${interval ?: "?"} ms"
         }
         val first=(index-2).coerceIn(0,maxOf(0,frames.size-thumbnails.size))
         val around=thumbnails.indices.map { frames.getOrNull(first+it) }
         thumbnails.forEachIndexed { j,v ->
-            v.setImageBitmap(null)
+            v.setImageBitmap(around[j]?.let { timeline.thumbnail(it) })
             val selectedFrame=first+j==index
             v.alpha=if(selectedFrame)1f else if(around[j]?.excluded==true).28f else .78f
             v.foreground=if(selectedFrame)shape(Color.TRANSPARENT,9).apply {
@@ -240,19 +258,31 @@ class Studio:Activity() {
             v.setOnClickListener { if(!busy && around[j]!=null)show(first+j) }
         }
         previews.execute {
+            if(!timeline.owns(ticket))return@execute
             try {
-                val b=review.overlay(f,reader.bitmap(f,edge))
-                runOnUiThread { if(current===f && !isDestroyed){
-                    sourcePreview=java.lang.ref.WeakReference(b)
-                    image.setBitmap(b)
-                } else b.recycle() }
-                around.forEachIndexed { j,item ->
-                    if(current===f && item!=null){
-                        val thumb=runCatching { reader.bitmap(item,256) }.getOrNull()
-                        runOnUiThread { if(current===f)thumbnails[j].setImageBitmap(thumb) }
-                    }
+                val decoded=reader.bitmap(f,edge)
+                if(!timeline.owns(ticket)){ decoded.recycle();return@execute }
+                val b=review.overlay(f,decoded)
+                runOnUiThread {
+                    if(timeline.owns(ticket) && !isDestroyed){
+                        sourcePreview=java.lang.ref.WeakReference(b)
+                        image.setBitmap(b)
+                    } else b.recycle()
                 }
-            }catch(e:Throwable){ runOnUiThread { if(current===f){status.text=e.message;image.setBitmap(null)} } }
+            }catch(e:Exception){
+                runOnUiThread {
+                    if(timeline.owns(ticket) && !isDestroyed){ status.text=e.message;image.setBitmap(null) }
+                }
+            }
+            around.forEachIndexed { j,item ->
+                if(!timeline.owns(ticket))return@execute
+                if(item==null || timeline.thumbnail(item)!=null)return@forEachIndexed
+                val thumb=try { reader.bitmap(item,256) }catch(_:Exception){ return@forEachIndexed }
+                timeline.remember(ticket,item,thumb)
+                runOnUiThread {
+                    if(timeline.owns(ticket) && !isDestroyed)thumbnails[j].setImageBitmap(thumb)
+                }
+            }
         }
     }
     fun work(foreground:Boolean=false,success:String="Done", task:()->Unit){
@@ -308,6 +338,7 @@ class Studio:Activity() {
         compositions.restore(JSONObject(file.readText()))
     }
     override fun onDestroy(){
+        timeline.reset()
         cancelled=true;pool.shutdown();previews.shutdownNow();super.onDestroy()
     }
 }

@@ -108,7 +108,7 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
         if(o.preview){
             val copy=b.copy(Bitmap.Config.ARGB_8888,false)
             val ready=java.util.concurrent.CountDownLatch(1)
-            s.runOnUiThread { s.image.setBitmap(copy);ready.countDown() }
+            s.runOnUiThread { s.displayResult(copy);ready.countDown() }
             ready.await()
             Thread.sleep(1000L/o.fps)
         }else encoder!!.submit(b)

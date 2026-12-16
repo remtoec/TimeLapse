@@ -191,6 +191,9 @@ internal val tips=buildMap<String,Tip> {
         "光跡中心線至遮罩邊緣的距離，可填 1–80 個分析影像像素。範圍愈闊，保留的光暈及附近星光愈多。")
     explain("Minimum %","Only unreviewed possible meteors at this score or higher will be kept. Check bright aircraft tracks afterwards.",
         "只保留達到此評分而未檢閱的疑似流星。完成後請檢查有沒有誤選飛機光跡。")
+    explain("Show base","Open the excluded base photo in Frames. Tap Restore to use the analysis again.",
+        "在「相片」開啟已剔除的底圖，按「還原」即可再次使用分析結果。")
+    put("Rescan",getValue("Scan"))
     put("Analyze",getValue("Scan"))
     put("Hide repeats",getValue("Show repeats"))
     put("Choose framing",getValue("Group by framing"))

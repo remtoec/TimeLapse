@@ -40,6 +40,8 @@ class MeteorFinder(private val s:Studio){
     }
     fun resetFilter(){ showRepeats=false }
     fun visible(c:Streak)=c.visibleInReview(showRepeats)
+    val visibleCount get()=lines.size
+    val remaining get()=lines.count { !it.reviewed && !it.accepted }
     val accepted get()=lines.count { it.accepted }
 
     fun rebuild(){
@@ -57,7 +59,10 @@ class MeteorFinder(private val s:Studio){
             else "${hits.size} / $count "+s.local("candidate photos")+"  ·  "+s.streakCount(lines.size)+
                 "\n"+s.local("Background")+" · "+sky.ref.name+"  ·  ${skipped.size} "+s.local("unaligned")
         if(enabled)s.workspace.updateMode(false)
-        else s.movie.updateGroups(OutputMode.entries[s.movie.mode.selectedItemPosition])
+        else {
+            s.movie.updateGroups(OutputMode.entries[s.movie.mode.selectedItemPosition])
+            s.workspace.refresh()
+        }
     }
 
     fun controls()=with(s){
@@ -118,6 +123,22 @@ class MeteorFinder(private val s:Studio){
             if(!c.reviewed && !c.accepted){review.select(c);return}
         }
         review.select(lines[i])
+    }
+    fun traceSource(){
+        val sky=review.sky ?: return
+        val eligible=sky.frames.indices.filter { !sky.frames[it].excluded && it!=sky.reference &&
+            (sky.measurements[it]?.size ?: 0)>=15 }
+        if(eligible.isEmpty()){
+            s.message(s.say("No aligned source. Match four stars first.","沒有已對齊的來源相片，請先手動配對四顆星。"))
+            failures()
+            return
+        }
+        if(sky.frames.indexOf(s.current) in eligible){ review.trace();return }
+        AlertDialog.Builder(s).setTitle(s.say("Trace on an aligned photo","選擇已對齊的相片描繪"))
+            .setItems(eligible.map { sky.frames[it].name }.toTypedArray()){_,i->
+                s.show(s.frames.indexOf(sky.frames[eligible[i]]))
+                review.trace()
+            }.show()
     }
     fun photos(){
         val sky=review.sky ?: return s.message(s.local("Scan first"))

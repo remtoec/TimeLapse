@@ -31,6 +31,7 @@ class Compositions(private val s:Studio) {
     }
 
     fun replace(frames:List<Frame>,sky:Sky?=null,group:Int=0,others:Map<Int,Sky> = emptyMap()){
+        s.timeline.reset()
         source=if(frames.all { it.group>0 })frames else emptyList()
         chosen=if(source.any { it.group==group })group else 0
         otherSkies.clear()

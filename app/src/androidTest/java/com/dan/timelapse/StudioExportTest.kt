@@ -161,8 +161,8 @@ class StudioExportTest {
         screen(studio,8)
         clickOption("Got it")
         instrumentation.runOnMainSync {
-            assertEquals("Scan",studio.workspace.preview.text.toString())
-            studio.workspace.preview.performClick()
+            assertEquals("Scan",studio.workspace.primary.text.toString())
+            studio.workspace.primary.performClick()
         }
         waitForJob(studio)
         val manual=studio.project.readText()
@@ -182,14 +182,16 @@ class StudioExportTest {
             assertTrue(sky.tilt>.09)
             assertEquals(sky.tilt,studio.review.line.tilt,.0001)
             assertEquals(0,studio.finder.accepted)
+            assertEquals("Photo list",studio.workspace.primary.text.toString())
             studio.finder.decide(false)
             assertEquals(0,studio.finder.accepted)
             studio.finder.decide(true)
             assertEquals(1,studio.finder.accepted)
+            assertEquals("Choose merge",studio.workspace.primary.text.toString())
             val saved=Sky.restore(sky.json(),source)
             assertTrue(saved.candidates.any { it.accepted && it.reviewed })
             assertTrue(source.none { it.excluded })
-            studio.workspace.export.performClick()
+            studio.workspace.primary.performClick()
         }
         instrumentation.waitForIdleSync()
         clickOption("Meteor Composite · Add")
@@ -219,7 +221,7 @@ class StudioExportTest {
         assertEquals(if(wide)1080 else 2340,shot.height)
         shot.recycle()
         instrumentation.runOnMainSync {
-            val button=studio.workspace.export
+            val button=studio.workspace.primary
             val rect=Rect()
             assertTrue("Export rect missing at screen $id, button ${button.width} x ${button.height}",button.getGlobalVisibleRect(rect))
             assertEquals(button.height,rect.height())
@@ -238,7 +240,14 @@ class StudioExportTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
             try {
                 instrumentation.waitForIdleSync()
-                if(j==0){screen(studio,3);groupImport(studio)}
+                if(j==0){
+                    instrumentation.runOnMainSync {
+                        assertEquals("Folder",studio.workspace.primary.text.toString())
+                        assertEquals("Pick photos",studio.workspace.secondary.text.toString())
+                    }
+                    screen(studio,3)
+                    groupImport(studio)
+                }
                 if(mode==OutputMode.COMPOSITE)findMeteor(studio)
                 else instrumentation.runOnMainSync {
                     assertEquals(6,studio.movie.mode.count)
@@ -259,16 +268,25 @@ class StudioExportTest {
                     }
                 }
                 instrumentation.waitForIdleSync()
-                if(j==0)screen(studio,0)
+                if(j==0){
+                    screen(studio,0)
+                    instrumentation.runOnMainSync {
+                        val cached=checkNotNull(studio.timeline.thumbnail(frames[15]))
+                        studio.show(16)
+                        assertSame(cached,(studio.thumbnails[1].drawable as android.graphics.drawable.BitmapDrawable).bitmap)
+                        studio.show(15)
+                        assertSame(cached,studio.image.getBitmap())
+                    }
+                }
                 if(j==1){
                     screen(studio,1)
                     screen(studio,2,true)
                     screen(studio,4)
                 }
                 instrumentation.runOnMainSync {
-                    assertTrue(studio.workspace.export.isShown)
-                    assertEquals(studio.local(if(mode.video)"Export MP4" else "Export photo"),studio.workspace.export.text.toString())
-                    studio.workspace.export.performClick()
+                    assertTrue(studio.workspace.primary.isShown)
+                    assertEquals(studio.local(if(mode.video)"Export MP4" else "Export photo"),studio.workspace.primary.text.toString())
+                    studio.workspace.primary.performClick()
                 }
                 waitForJob(studio)
                 val result=checkNotNull(studio.output){ "$mode failed: ${studio.status.text}" }

@@ -24,8 +24,9 @@ class Workspace(private val s:Studio) {
     private val progress=LinearLayout(s)
     val sequenceTools=mutableListOf<View>()
     private val sections=mutableListOf<LinearLayout>()
-    val preview=s.button("Preview"){ start(true) }
-    val export=s.button("Export MP4"){ start(false) }
+    private var plan:Actions?=null
+    val secondary=s.button("JPEG +"){ plan?.let { perform(it.secondary) } }
+    val primary=s.button("Folder"){ plan?.let { perform(it.primary) } }
     private val mode get()=OutputMode.entries[s.movie.mode.selectedItemPosition]
     private val estimate=s.label().apply { gravity=Gravity.CENTER;setTextColor(Ink.muted) }
     private val bar=ProgressBar(s,null,android.R.attr.progressBarStyleHorizontal).apply {
@@ -91,14 +92,39 @@ class Workspace(private val s:Studio) {
         val frames=plannedFrames(m,retained,movie.skip.value(1,1,1000),fps,
             movie.duration.value(10,1,600),movie.hold.value(2,0,60),movie.trails.selectedItemPosition)
         val selection="$retained "+s.local("selected")
+        val session=s.review.sky
+        val kept=s.finder.accepted
+        val count=s.finder.visibleCount
+        val next=actionsFor(m,s.frames.size,retained,session!=null,session?.ref?.excluded==true,
+            kept,count,s.review.adjusting)
+        if(plan!=next){
+            plan=next
+            fun bind(b:Button,action:Action,primary:Boolean){
+                b.text=s.local(action.label)
+                s.explain(b,action.label)
+                if(primary){
+                    s.decorate(b,action.icon,Ink.dark,Ink.mint)
+                    b.typeface=Typeface.DEFAULT_BOLD
+                }else s.decorate(b,action.icon)
+            }
+            bind(secondary,next.secondary,false)
+            bind(primary,next.primary,true)
+        }
         estimate.text=when {
             s.frames.isEmpty()->s.local("Import JPEGs to begin")
-            m==OutputMode.FINDER->"$selection   ·   ${s.finder.accepted} "+s.local("kept streaks")
+            next.primary==Action.BASE->s.say("Open the base photo and tap Restore","請查看底圖並按「還原」")
+            retained==0->s.say("Restore a photo to continue","請還原相片以繼續")
+            next.primary==Action.FRAMES->s.local("Select at least two JPEGs")
+            m.sky && session==null->selection+" · "+s.say("Set the sky line before scanning","掃描前請調整天空分界")
+            next.primary==Action.TRACE->s.say("No visible streaks · inspect an aligned photo","未見光跡 · 請查看已對齊的相片")
+            next.primary==Action.FINDER->s.local("Keep a streak first")
+            m==OutputMode.FINDER->{
+                val left=s.finder.remaining
+                s.say("$kept kept · $left left to review","已保留 $kept 條 · 尚餘 $left 條待檢閱")
+            }
             !m.video->"$selection   ·   ${s.review.format.selectedItem}   ·   "+s.local("Full resolution")
             else->"$selection   ·   $fps fps   ·   %.2f s".format(frames.toDouble()/fps)
         }
-        export.alpha=if(m==OutputMode.FINDER && s.finder.accepted==0).55f else 1f
-        preview.alpha=if(retained==0).55f else 1f
     }
 
     fun progress(index:Int,total:Int){
@@ -150,10 +176,7 @@ class Workspace(private val s:Studio) {
         }
         root.addView(s.status)
         fun LinearLayout.item(v:View){ addView(v,LinearLayout.LayoutParams(0,-2,1f)) }
-        s.decorate(preview,R.drawable.studio_play)
-        s.decorate(export,R.drawable.studio_save,Ink.dark,Ink.mint)
-        export.typeface=Typeface.DEFAULT_BOLD
-        actions.item(preview); actions.item(export)
+        actions.item(secondary); actions.item(primary)
         progress.item(s.button("Pause / Resume"){}.apply {
             setOnClickListener { s.paused=!s.paused; text=s.local(if(s.paused)"Resume" else "Pause / Resume") }
         })
@@ -186,14 +209,7 @@ class Workspace(private val s:Studio) {
     fun updateMode(open:Boolean=true){
         val m=mode
         val finding=m==OutputMode.FINDER
-        preview.text=s.local(if(finding)"Scan" else "Preview")
-        export.text=s.local(if(finding)"Choose merge" else if(m.video)"Export MP4" else "Export photo")
-        s.explain(preview,if(finding)"Scan" else "Preview")
-        s.explain(export,if(finding)"Choose merge" else if(m.video)"Export MP4" else "Export photo")
         s.image.invalidate()
-        s.decorate(preview,if(finding)R.drawable.studio_star else R.drawable.studio_play)
-        s.decorate(export,if(finding)R.drawable.studio_right else R.drawable.studio_save,Ink.dark,Ink.mint)
-        export.typeface=Typeface.DEFAULT_BOLD
         if(finding)s.finder.describe(s.review.selected)
         s.movie.updateGroups(m)
         refresh()
@@ -212,13 +228,31 @@ class Workspace(private val s:Studio) {
         s.seek.isEnabled=!active
     }
 
-    private fun start(preview:Boolean) {
-        if(s.active.isEmpty()){ select(0);s.message(s.local("Select JPEGs first"));return }
-        if(mode==OutputMode.FINDER){ if(preview)s.finder.scan() else s.finder.merge();return }
-        if(mode.sky && s.review.sky==null){
-            select(1);s.message(s.local("Analyze first"));return
+    private fun perform(action:Action){
+        when(action){
+            Action.PHOTOS,Action.FOLDER -> s.pick(action==Action.FOLDER)
+            Action.FRAMES -> select(0)
+            Action.SETTINGS -> select(1)
+            Action.SCAN,Action.RESCAN -> s.finder.scan()
+            Action.MERGE -> s.finder.merge()
+            Action.REVIEW -> { select(1);s.finder.photos() }
+            Action.TRACE -> { select(1);s.finder.traceSource() }
+            Action.BASE -> {
+                val index=s.frames.indexOf(s.review.sky?.ref)
+                select(0)
+                if(index>=0)s.show(index)
+            }
+            Action.ANALYZE -> { select(1);s.review.analyze(false) }
+            Action.FINDER -> {
+                s.movie.mode.setSelection(OutputMode.FINDER.ordinal)
+                updateMode()
+                if(s.review.sky!=null)s.finder.ready()
+            }
+            Action.PREVIEW,Action.VIDEO,Action.PHOTO -> {
+                val preview=action==Action.PREVIEW
+                if(mode==OutputMode.COMPOSITE)s.review.render(!preview) else s.movie.launch(preview)
+            }
         }
-        if(mode==OutputMode.COMPOSITE)s.review.render(!preview) else s.movie.launch(preview)
     }
 }
 
