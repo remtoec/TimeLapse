@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.25
+# TimeLapse Astro 2.26
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49818543979/artifacts/17008484171) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49900320187/artifacts/17045619451) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -15,6 +15,14 @@ Extract **app-astro.apk**. All six modes and the classic editor are in this one 
 The bottom buttons follow your progress. Start with **Folder**, then use **Scan** in Meteor Finder. **Choose merge** appears after you keep a streak. Photo and video modes show the appropriate export when ready.
 
 底部按鈕會隨進度改變。先按「選擇資料夾」，進入「流星篩選」後按「掃描」。保留光跡後便可「選擇合成方式」，再匯出相片或影片。
+
+## Find a faint meteor beside a tree
+
+**Save the current project before rescanning.** Open Meteor Finder and run a fresh scan for local noise thresholds. Go to **Photo list → Fixed repeats** to check a branch. Use **Aligned without detections** to find a missed streak, open the photo and use **Trace**. **Protect areas** lets you paint a tree on the base photo. Red areas stay fixed in the output. Save the project again to retain edits.
+
+**重新掃描前請先儲存專案。** 進入「流星篩選」，重新掃描才會按各區雜訊調整門檻。按「候選相片 → 固定位置重複」檢查樹枝。若有遺漏，選「已對齊但沒有光跡」，開啟相片再按「描繪流星」。按「保護範圍」在底圖塗上樹枝，紅色部分在成品保持固定。完成後請再次儲存專案。
+
+[Mask editor](docs/screens/protect.png) · [Review filters](docs/screens/queue.png) · [Development order](docs/HANDOVER.md#implementation-order)
 
 ## A workspace for your photos
 
@@ -117,7 +125,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-c41518ad)
+[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-951fb9ae)
 
 ## Full HD+ workspace
 

@@ -1,5 +1,37 @@
 # TimeLapse development record
 
+## 2.26 Local detection, protected areas and filtered review
+
+* **IMPLEMENTED AND TESTED** — [Verified APK and Android 15 emulator results](docs/video-export.md#verified-build-951fb9ae). Restored polygon, brush, eraser, inversion and transparent output checks passed. Inspected mask and queue screenshots. Both interruption recovery tests passed. All four AVC clips decoded with the expected 60 frames each.
+
+* **IMPLEMENTED AND TESTED** — Detector revision 2, adaptive local thresholds and matching shorter fragments of recurring branches. The previously failing changing-sky regression now detects the planted streak. The tripod scene passed six JPEG settings from quality 80 to 100 with eight alignments, one hit and zero extra proposals at each setting. The separate mixed sequence still found two meteors among six proposals. Raw line scores alone cannot identify a meteor.
+* **IMPLEMENTED AND TESTED** — 25 JVM tests passed, including fragment containment, crossing and moving exceptions, decision filters, multiple streaks per photo and hidden repeats. The full native test run with FULL_ASTRO=1 passed including the 20 MP registration and stack fixtures. Local ARM64 assembly and Android instrumentation compilation passed. Debug lint reported 0 errors and 190 warnings. New warnings include draw allocations, custom touch accessibility and string formatting.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Evaluate thin branches, drawn masks, long filenames, missed streak tracing, translated layouts, touch precision and thermal behaviour on the S25 Ultra. Back up projects before switching hosted builds. Completed scans still load. Interrupted older scans require a fresh analysis.
+
+### Changing-sky comparison
+
+The experiment isolates the line stage with known identity alignment. It uses 720 × 960 synthetic grayscale frames, a variable bright region, a stationary branch, Gaussian noise and a thin 60-pixel-high streak at 24 seeded positions per contrast. Each target is compared with a corresponding control without the streak. A match requires length above 25 pixels and midpoint error under 22 pixels. The same controls are reused across contrasts. These deliberately difficult glare scenes are not an estimate for real OM-1 photos.
+
+| Added intensity on an 8-bit scale | 2.25 hits | 2.26 hits | Extra proposals in 2.26 | Control proposals in 2.26 |
+| --- | --- | --- | --- | --- |
+| 4 | 0/24 | 0/24 | 0 | 0 |
+| 6 | 0/24 | 23/24 | 0 | 0 |
+| 8 | 0/24 | 24/24 | 0 | 0 |
+| 12 | 0/24 | 24/24 | 0 | 0 |
+
+Run from the repository root with host OpenCV 4 development packages. The original regression is in tests/tripod.cpp. The comparison prints observations for both detector revisions.
+
+```bash
+tmp=$(mktemp -d)
+git show cbbfde7:app/src/main/cpp/sky.hpp > "$tmp/sky.hpp"
+for headers in "$tmp" app/src/main/cpp
+do
+    g++ -I"$headers" -I/usr/include/opencv4 -std=c++17 -O2 tests/local_sky.cpp \
+        -lopencv_calib3d -lopencv_imgproc -lopencv_core -o "$tmp/sweep"
+    "$tmp/sweep"
+done
+```
+
 ## 2.25 Responsive editor and meteor review
 
 * **IMPLEMENTED AND TESTED** — [Editor layout](docs/editor-layout.md), collapsible controls, pinned filmstrip, adjustable viewer, output summary and streamlined meteor review. All 23 local JVM tests passed. ARM64 assembly and Android test compilation passed. Debug lint reported 0 errors and 183 warnings.

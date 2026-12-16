@@ -318,7 +318,7 @@ Keep at least one streak. Choose a still photo or an animation, then preview and
 
 **Photo list**
 
-Each photo appears once. The score measures how clear a line looks. Aircraft and satellites can also score highly.
+Filter individual streaks by review status, revisit repeats or open aligned photos with no detections. The score measures line clarity.
 
 **Unaligned**
 
@@ -375,6 +375,10 @@ Change the label, strength and width of one streak. Use Keep or Accept separatel
 **Save details**
 
 Save analysis settings, file names, positions and decisions as JSON in Download/TimeLapse. Check file names before sharing.
+
+**Protect areas**
+
+Paint branches or tap polygon corners on the base photo. Red areas stay fixed in the result. The eraser removes paint. Invert swaps the protected and open sky. Save the project after applying. Scan results stay unchanged.
 
 **Horizon**
 

@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.25
+# TimeLapse Astro 2.26
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -54,7 +54,15 @@ These screenshots come from the Android export test. The red square in the synth
 
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
-For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Back to review** to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Protect trees and rooftops
+
+After scanning, open **Settings → Protect areas** in a meteor mode. Work on the fixed background. Choose **Brush** and use the size slider for branches, **Eraser** to remove paint or **Polygon** to tap at least three corners and **Close shape**. **Undo** removes the latest unfinished corner or completed edit. **Invert** swaps the painted and unpainted regions within the original sky. Under inversion, adding paint opens a hole in the protection. **Clear mask** resets the patches and inversion. Cancel discards this editing session.
+
+The red overlay marks the parts of the sky that stay fixed. **Apply** updates the project in memory. Use **Frames → Save project** to keep it. The same scan supplies the protection to meteor exports and trail outputs. The separate horizon and sky cutoff still apply. Patches have hard edges, so inspect fine branches at output size. The mask changes output only. Scan measurements and candidate counts stay unchanged. Rescanning replaces the mask. Finish any interrupted 2.25 scan before upgrading or start a new scan on 2.26.
+
+<img src="screens/protect.png" width="255" alt="Painting protection on the reference photo"> <img src="screens/queue.png" width="255" alt="Individual streak review filters">
 
 ## Leave a plane or satellite out of star trails
 
@@ -199,7 +207,7 @@ Astro compares the position and direction of landscape edges in small, orientati
 
 1. If you have already selected a framing, keep that timeline. Otherwise use **Frames → Folder** to load the night. Sort by capture time, remove poor frames and leave the ordinary sky photos selected. Finder needs at least two matching JPEGs, including a background.
 2. Choose **Meteor Finder** beside Astro. In **Settings**, start with **Auto best**, set **Sky area %** from the top down to the horizon and try **Strictness 3**. A lower threshold such as 2 can recover faint trails and increase false positives. Tap **Scan**. You can pause or cancel. A rescan asks before replacing the review.
-3. **Photo list** groups streaks by source picture. The first number counts distinct candidate photos. The larger denominator counts included images from the scan, including the background and any unaligned photos. Likely and manually marked meteors come first, then uncertain streaks and persistent tracks. Line score measures the visibility and shape of a streak. It cannot establish that the streak was a meteor.
+3. **Photo list** has a row per streak. Filter by Unreviewed, Kept, Skipped or Fixed repeats. Select a repeat to reveal it in review. Aligned without detections lists included, aligned photos with zero proposals. Photos with hidden repeats belong in Fixed repeats. Use Trace on those frames. In the main review, the first number counts distinct candidate photos. The larger denominator counts included images from the scan, including the background and any unaligned photos. Likely and manually marked meteors come first, then uncertain streaks and persistent tracks. Line score measures the visibility and shape of a streak. It cannot establish that the streak was a meteor.
 4. Examine the yellow box. Try **Crop**, **Bright crop** and **Full frame**. **Keep** or **Skip** decides just that streak and advances to the next unreviewed one. Use the streak arrows to revisit decisions, including another line in the same JPEG. Skipping leaves the source selected. **Keep by score** accepts unreviewed possible meteors above the score cutoff. Check persistent tracks manually. Aircraft, satellites and actual meteor trains can all persist.
 5. Check **Unaligned** separately. A failed alignment is inconclusive. Use **Manual alignment** and **Trace** if needed. For an undetected meteor, scrub to its aligned frame, then drag over the streak with **Trace**. A manual trace is kept immediately. The background itself is never a candidate layer. If it contains a meteor, select a clear photo, set **Reference → Current** and scan again. Save important results before replacing a scan.
 6. Use **Frames → Save project** to retain the analysis and decisions. **Reopen** restores the saved session. Re-enter Finder and use Photo list to continue. Excluded photos cannot contribute kept streaks. Rescan for photos outside the saved analysis.

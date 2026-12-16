@@ -2,7 +2,13 @@
 
 ## Current checkpoint
 
-2.25-dev, code 33, source c41518ad on codex/astro-arm64. [Build and evidence](video-export.md#verified-build-c41518ad) passed. Resume at [Reviewed trail filtering](#reviewed-trail-filtering-in-224) for the next foreground task. The starting point below is historical. Check signing before installing over any saved projects.
+2.26-dev, code 34, source 951fb9ae on codex/astro-arm64. [Build and evidence](video-export.md#verified-build-951fb9ae) passed. Resume at [Reviewed trail filtering](#reviewed-trail-filtering-in-224) for the next foreground task. The starting point below is historical. Check signing before installing over any saved projects.
+
+## Finder and protection in 2.26
+
+Detector revision 2 estimates a threshold per 128 px tile from a clipped 256 px neighbourhood. Tripod.kt compares contained fragments with a stricter lateral tolerance. Keep old completed results readable. Never mix interrupted measurements across detector revisions. Check tests/tripod.cpp, tests/local_sky.cpp and TripodTest.kt.
+
+Mask.kt stores normalized vector edits. Sky.protect applies them after compositing. PortableProject validates up to 128 patches of 512 points each. Keep the cached path independent of output orientation and check a transparent export as well as the fixed base. ReviewQueue.kt filters individual decisions and excludes the base, failed matches and hidden branches from the empty-photo list.
 
 ## Responsive editor in 2.25
 
@@ -124,10 +130,10 @@ The emulator suite saves expected-scan.json separately from Last scan before gro
 
 ## Implementation order
 
-1. Improve meteor detection under changing sky brightness and intermittent foreground repeats.
-2. Extend sky masking with selective brush, erase, polygon and inversion.
-3. Streamline review for hundreds of photos. Preserve individual decisions and manual recovery.
-4. Select an independent stationary foreground for trail photos and videos as specified above.
+1. **2.26 implemented, field check pending** — Improve meteor detection under changing sky brightness and intermittent foreground repeats.
+2. **2.26 implemented for output** — Extend sky masking with selective brush, erase, polygon and inversion.
+3. **2.26 implemented, usability check pending** — Streamline review for hundreds of photos. Preserve individual decisions and manual recovery.
+4. **Next** — Select an independent stationary foreground for trail photos and videos as specified above.
 5. Improve wide-angle registration using calibrated reference data.
 6. Add a named library of recent projects and their scans.
 7. Profile device performance and validate optimizations.
@@ -142,12 +148,12 @@ These checks run alongside implementation. Signing remains a prerequisite for co
 | P0 | Provision a protected signer and verify two real ARM64 updates plus portable restore over USB. Never upload a signing key or publish a release as part of routine work. | Install two signed builds in order on a disposable device. Recover review decisions after an app restart and after reconnecting USB. |
 | P0 | Test live grouping and video reattachment, screen-off completion and recovery after a physical process kill. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
 | P1 | Test large USB folders and diagnostics on device. Check changed scan settings against a large restored timeline. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
-| P1 | Separate the review workspace from setup. Validate the new comparison and undo controls with long filenames and large text. Preserve multiple streaks per photo, hidden repeats and manual tracing. | A tester can recover a missed streak, skip a branch, undo and export without rescanning. Test zh-HK at large text sizes. |
+| P1 | Validate the separate setup and review controls. Check the new comparison and undo controls with long filenames and large text. Preserve multiple streaks per photo, hidden repeats and manual tracing. | A tester can recover a missed streak, skip a branch, undo and export without rescanning. Test zh-HK at large text sizes. |
 | P2 | Profile decoding, orientation, masks, thermal load, memory peaks and MediaCodec on the actual S25 Ultra. Evaluate reduced-copy resizing or GPU only with matched output and measured wins. | Compare cold and warm 100, 500, 1000 and 3000 JPEG runs. Record median/p95 preview latency, peak managed/native memory, storage and thermal state. No host-to-phone extrapolation. |
 
 ## Remaining photography work
 
-* Meteor Composite — Compare a calibrated rotation model with star homographies on wide-angle ground truth. Extend the feathered horizon to brush, polygon and invert tools. Add exposure normalization to robust stacks, distinguish blinking aircraft and support high-bit-depth outputs. Current raw line detections include moving satellites.
+* Meteor Composite — Compare a calibrated rotation model with star homographies on wide-angle ground truth. Feather painted edges and evaluate optional exclusion during detection. Add exposure normalization to robust stacks, distinguish blinking aircraft and support high-bit-depth outputs. Current raw line detections include moving satellites.
 * Star Trails — Check the fixed-window approximation against an exact rolling maximum. Extend reviewed-track filtering, add static feature registration, optional motion-based gap filling and independent foreground selection.
 * Timelapse and video — Add crop and stabilization, benchmark high-resolution HEVC and AVC on the actual device and validate codec fallback under thermal load. Keep original photos read-only. Reject silent upscaling.
 * Delivery — Measure the real OM-1 sequence and collect diagnostics without GPS, photos or private file paths. Validate protected signing separately. Document all remaining partial and blocked work honestly.

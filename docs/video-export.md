@@ -127,6 +127,17 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 951fb9ae
+
+[Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49900320187) · [2.26 download](https://github.com/remtoec/TimeLapse/actions/runs/49900320187/artifacts/17045619451)
+
+The downloaded ARM64 APK passed checksum, signing and 16 KiB ZIP and ELF checks for all three native libraries. Version code 34, target API 37, one launcher for com.dan.timelapse.astro. The temporary signer differs from 2.25. [Back up first](../BUILDING.md#existing-installations).
+
+* APK SHA-256 `6c50a2df07020b7e707018409146e4085294505f55a84c0ef335ff5156ba5289`
+* Certificate SHA-256 `197e096df4ee36830232434134e53f8e58043f2dae0b24229b0ac259460daf13`
+
+[Android 15 emulator evidence](https://github.com/remtoec/TimeLapse/actions/runs/49900320187/artifacts/17047378660) includes 16 synthetic screenshots. The export test and two recovery tests passed. Mask checks covered a restored polygon, brush dot, erased hole, inversion, ground cutoff, transparent clearing and cancelling an edit. The review filter was opened and captured. Individual filter membership was tested on the JVM. The fixture retained its upgrade marker within this CI run. Each of four H.264 MP4 files decoded with FFprobe to 60 frames at 360 × 480, 30 fps and 2 seconds.
+
 ## Verified build c41518ad
 
 [GitHub run](https://github.com/remtoec/TimeLapse/actions/runs/49818543979) and [2.25 download](https://github.com/remtoec/TimeLapse/actions/runs/49818543979/artifacts/17008484171). The APK has version code 33, package com.dan.timelapse.astro and a single Studio launcher. Checksum, signing and 16 KiB ZIP and ELF alignment checks passed for ARM64. The target SDK is 37. The temporary certificate differs from 2.24. Follow [backup instructions](../BUILDING.md) before switching.
