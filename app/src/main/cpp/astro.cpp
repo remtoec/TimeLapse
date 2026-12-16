@@ -93,3 +93,30 @@ Java_com_dan_timelapse_Astro_framing(JNIEnv* e,jobject,jobject input){
         return out;
     }catch(const exception& ex){fail(e,ex.what());return nullptr;}
 }
+
+static Vec4b* tileBuffer(JNIEnv* e,jobject buffer,const Mat& image,int y,int rows,int count){
+    auto data=static_cast<Vec4b*>(e->GetDirectBufferAddress(buffer));
+    if(!data || y<0 || rows<1 || rows>image.rows || y>image.rows-rows || count<1 || count>8 ||
+       e->GetDirectBufferCapacity(buffer)<jlong(rows)*image.cols*4*count)throw runtime_error("Invalid stack tile");
+    return data;
+}
+extern "C" JNIEXPORT void JNICALL
+Java_com_dan_timelapse_Astro_sampleRows(JNIEnv* e,jobject,jobject input,jobject buffer,jint y,jint rows,
+    jdoubleArray matrix,jdouble horizon,jdouble tilt,jboolean ground){
+    try{
+        Pixels src(e,input);
+        double v[9];
+        if(e->GetArrayLength(matrix)!=9)throw runtime_error("Invalid alignment");
+        e->GetDoubleArrayRegion(matrix,0,9,v);
+        Mat tile(rows,src.mat.cols,CV_8UC4,tileBuffer(e,buffer,src.mat,y,rows,1));
+        prepareSample(src.mat,tile,y,Mat(3,3,CV_64F,v),horizon,tilt,ground);
+    }catch(const exception& ex){fail(e,ex.what());}
+}
+extern "C" JNIEXPORT void JNICALL
+Java_com_dan_timelapse_Astro_mergeRows(JNIEnv* e,jobject,jobject output,jobject buffer,jint y,jint rows,jint count,jboolean clip){
+    try{
+        Pixels dst(e,output);
+        auto data=tileBuffer(e,buffer,dst.mat,y,rows,count);
+        robustTile(dst.mat.rowRange(y,y+rows),data,count,clip);
+    }catch(const exception& ex){fail(e,ex.what());}
+}

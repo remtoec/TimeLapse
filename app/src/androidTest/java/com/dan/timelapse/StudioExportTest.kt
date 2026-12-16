@@ -584,6 +584,30 @@ class StudioExportTest {
 
     private fun checkLayer(studio:Studio){
         val sky=checkNotNull(studio.review.sky)
+        val stackSky=Sky(List(3,::night),.8,480).apply {
+            width=360
+            for(i in 1..2)measurements[i]=DoubleArray(6)+doubleArrayOf(1.0,0.0,-8.0*i,0.0,1.0,0.0,0.0,0.0,1.0)
+        }
+        fun scratch()=studio.cacheDir.list().orEmpty().filter { it.endsWith(".rgba") }.toSet()
+        val before=scratch()
+        val cancelled=runCatching {
+            stackSky.photo(studio.reader,stackSky.frames,Int.MAX_VALUE,1.0,0,3,true){ i,_->
+                if(i==1)throw java.util.concurrent.CancellationException()
+            }
+        }
+        assertTrue(cancelled.exceptionOrNull() is java.util.concurrent.CancellationException)
+        assertEquals(before,scratch())
+        for(kind in 3..5){
+            val stacked=stackSky.photo(studio.reader,stackSky.frames,Int.MAX_VALUE,1.0,0,kind,true){_,_->}
+            try {
+                val expected=if(kind==5)75 else 30
+                assertTrue(kotlin.math.abs(Color.red(stacked.getPixel(120,460))-expected)<8)
+                assertTrue((195..259).count { y->
+                    val pixel=stacked.getPixel(157+(y-187)*36/80,y)
+                    Color.blue(pixel)>55 && Color.blue(pixel)>Color.red(pixel)+20
+                }<6)
+            }finally { stacked.recycle() }
+        }
         sky.candidates.first { it.frame==1 }.accepted=true
         sky.foreground=if(sky.reference==0)2 else 0
         val restored=Sky.restore(sky.json(),sky.frames)

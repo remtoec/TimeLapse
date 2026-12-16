@@ -136,8 +136,8 @@ internal val tips=buildMap<String,Tip> {
         "只匯出已保留的光跡，其他位置透明，並按底圖星空位置對齊。此功能會以原尺寸儲存 PNG，不受相片格式選項影響。")
     explain("Blend","Add gives natural light trails. Screen softens bright highlights. Residual on black isolates just the streaks for further editing.",
         "「相加」自然疊加光跡。「濾色」減少高光過亮。「黑底流星」將光跡放在黑底上，方便後製。")
-    explain("Background","Use the reference alone or average up to eight aligned photos to reduce sky noise. Sky + ground also averages the stationary foreground.",
-        "可只用底圖，或加入最多八張已對齊的相片降低天空雜訊。「天空及前景降噪」亦會平均固定前景。")
+    explain("Background","Denoise averages similar pixels. Median removes brief streaks. Sigma clip averages values close to the median. These last two need at least two aligned neighbours and up to 620 MiB of temporary space at 20 MP. Pick + ground to combine the landscape without moving it.",
+        "降噪會平均相近的像素。中位數可去除短暫光跡。剔除離群值後平均可減低雜訊。後兩種方法最少要兩張已對齊的鄰近相片，二千萬像素約需最多 620 MiB 暫存空間。選「及前景」可同時合成固定地景。")
     explain("Format","JPEG is smaller and easy to share. PNG avoids extra compression loss and usually needs more space.",
         "JPEG 檔案較小，方便分享。PNG 可避免再次壓縮引致畫質損失，通常佔用較多空間。")
     explain("Scan","Compare at least two same-size photos of one view. A new scan replaces the current alignment, traces and decisions.",

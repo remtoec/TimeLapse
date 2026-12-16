@@ -4,6 +4,22 @@
 using namespace sky;
 int main(){
     setNumThreads(2);
+    {
+        Mat base(4,6,CV_8UC4,Scalar(20,25,200,255)),out=base.clone();
+        Mat samples(12,6,CV_8UC4,Scalar(21,30,40,255));
+        samples.rowRange(4,8).setTo(Scalar(23,32,41,255));
+        samples.rowRange(8,12).setTo(Scalar(180,240,42,255));
+        samples.col(0).setTo(Scalar(0,0,0,0));
+        robustTile(out,samples.ptr<Vec4b>(),3,false);
+        assert(out.at<Vec4b>(0,1)==Vec4b(22,31,42,255));
+        assert(out.at<Vec4b>(0,0)==base.at<Vec4b>(0,0));
+        out=base.clone();robustTile(out,samples.ptr<Vec4b>(),3,true);
+        assert(out.at<Vec4b>(0,1)==Vec4b(21,29,41,255));
+        Mat h=(Mat_<double>(3,3)<<1,0,0,0,1,-1,0,0,1);
+        prepareSample(base,out,0,h,.5,0,true);
+        assert(out.at<Vec4b>(1,2)[3]==0);
+        assert(out.at<Vec4b>(2,2)==base.at<Vec4b>(2,2));
+    }
     RNG rng(731);
     Mat ref(972,1296,CV_8U,Scalar(18));
     for(int i=0;i<650;i++)circle(ref,{rng.uniform(4,1290),rng.uniform(4,695)},1,Scalar(rng.uniform(90,250)),-1);

@@ -30,7 +30,7 @@ fun List<Frame>.ordered(sort:Int, reverse:Boolean):List<Frame> {
     return if(reverse) result.reversed() else result
 }
 
-class SequenceReader(internal val resolver:ContentResolver) {
+class SequenceReader(internal val resolver:ContentResolver,internal val cache:java.io.File) {
     private val date = SimpleDateFormat("yyyy:MM:dd HH:mm:ss",Locale.US).apply { isLenient=false }
     fun scan(uris:List<Uri>, tree:Boolean, progress:(Int,Int)->Unit, skipped:(String)->Unit={}):List<Frame> {
         val items = linkedMapOf<Uri,Pair<String,Long>>()

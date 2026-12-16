@@ -30,7 +30,7 @@ class Review(val s:Studio){
     val noise=s.number("Threshold",3)
     val gain=s.number("Gain %",100)
     val blend=s.choices("Add","Screen","Residual on black","Linear light")
-    val stack=s.choices("Reference background","Denoise sky","Denoise sky + ground")
+    val stack=s.choices("Reference background","Denoise sky","Denoise sky + ground","Median sky","Sigma clip sky","Median sky + ground")
     val format=s.choices("JPEG","PNG")
     val details=s.label()
     val undo=mutableListOf<List<Streak>>()

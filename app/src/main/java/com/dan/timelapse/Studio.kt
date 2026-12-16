@@ -31,7 +31,7 @@ class Studio:Activity() {
         background=shape(Ink.surface)
         setOnFocusChangeListener { v,on-> v.background=shape(Ink.surface,12,if(on)Ink.mint else null) }
     }
-    val reader by lazy { SequenceReader(contentResolver) }
+    val reader by lazy { SequenceReader(contentResolver,cacheDir) }
     val pool=Executors.newSingleThreadExecutor()
     internal val timeline=Timeline()
     private val previews=ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,ArrayBlockingQueue(1),ThreadPoolExecutor.DiscardOldestPolicy())

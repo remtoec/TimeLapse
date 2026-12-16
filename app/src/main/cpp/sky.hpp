@@ -386,3 +386,63 @@ inline void denoise(Mat& out,const Mat& base,const Mat& src,Mat& counts,
     }
 }
 }
+
+namespace sky {
+// Each tile is in reference coordinates. Alpha zero means missing data,
+// including source landscape that would otherwise warp above the horizon.
+inline void prepareSample(const Mat& src,Mat tile,int y,const Mat& H,double horizon,double tilt,bool ground){
+    SkyCut cut(src.size(),horizon,tilt);
+    Mat shift=(Mat_<double>(3,3)<<1,0,0,0,1,y,0,0,1);
+    Mat inverse=H.inv()*shift;
+    warpPerspective(src,tile,inverse,tile.size(),INTER_LINEAR|WARP_INVERSE_MAP);
+    const auto m=inverse.ptr<double>();
+    for(int j=0;j<tile.rows;j++){
+        auto p=tile.ptr<Vec4b>(j);
+        for(int x=0;x<tile.cols;x++){
+            if(y+j>=cut.bottom[x]){
+                if(ground)p[x]=src.at<Vec4b>(y+j,x);
+                else p[x][3]=0;
+                continue;
+            }
+            double w=m[6]*x+m[7]*j+m[8];
+            double u=(m[0]*x+m[1]*j+m[2])/w,v=(m[3]*x+m[4]*j+m[5])/w;
+            if(!(u>=0 && u<=src.cols-1 && v>=0 && v<=src.rows-1)
+                || ceil(v)>=min(cut.bottom[int(u)],cut.bottom[int(ceil(u))]))p[x][3]=0;
+        }
+    }
+}
+
+inline int middle(int* values,int n){
+    sort(values,values+n);
+    return (values[n/2]+values[(n-1)/2]+1)/2;
+}
+// At most eight neighbours plus the original pixel. Use median absolute
+// deviation to estimate sigma without letting a single streak inflate it.
+inline void robustTile(Mat dst,const Vec4b* samples,int count,bool clip){
+    CV_Assert(count>=2 && count<=8 && dst.type()==CV_8UC4);
+    for(int y=0;y<dst.rows;y++){
+        auto row=dst.ptr<Vec4b>(y);
+        for(int x=0;x<dst.cols;x++){
+            Vec4b valid[9]={row[x]};
+            int n=1;
+            for(int k=0;k<count;k++){
+                auto p=samples[k*dst.total()+y*dst.cols+x];
+                if(p[3]==255)valid[n++]=p;
+            }
+            if(n<3)continue;
+            for(int c=0;c<3;c++){
+                int values[9];
+                for(int i=0;i<n;i++)values[i]=valid[i][c];
+                int median=middle(values,n);
+                if(!clip){ row[x][c]=median;continue; }
+                int deviations[9];
+                for(int i=0;i<n;i++)deviations[i]=abs(values[i]-median);
+                double limit=max(3.,2.5*1.4826*middle(deviations,n));
+                int sum=0,used=0;
+                for(int i=0;i<n;i++)if(abs(values[i]-median)<=limit){sum+=values[i];used++;}
+                row[x][c]=used?(sum+used/2)/used:median;
+            }
+        }
+    }
+}
+}

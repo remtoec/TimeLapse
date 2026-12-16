@@ -5,6 +5,8 @@ import org.json.*
 import kotlin.math.*
 
 object Astro {
+    external fun sampleRows(src:Bitmap,buffer:java.nio.ByteBuffer,y:Int,rows:Int,h:DoubleArray,horizon:Double,tilt:Double,ground:Boolean)
+    external fun mergeRows(dst:Bitmap,buffer:java.nio.ByteBuffer,y:Int,rows:Int,count:Int,clip:Boolean)
     external fun framing(src:Bitmap):LongArray
     external fun stack(dst:Bitmap,base:Bitmap,src:Bitmap,counts:java.nio.ByteBuffer,h:DoubleArray,horizon:Double,ground:Boolean,tilt:Double)
     external fun trail(dst:Bitmap,base:Bitmap,src:Bitmap,horizon:Double,decay:Double,noise:Int,opacity:Double,kind:Int,tilt:Double)
@@ -154,34 +156,43 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
                 setHasAlpha(mode==4)
                 eraseColor(if(mode==4)Color.TRANSPARENT else Color.BLACK)
             }else base.copy(Bitmap.Config.ARGB_8888,true)
-            val layers=candidates.filter { !clean && it.accepted && frames[it.frame] in selected }
-            if(stack>0 && !isolated){
-                val counts=java.nio.ByteBuffer.allocateDirect(base.width*base.height)
-                val samples=measurements.keys.filter { measurements.getValue(it).size>=15 && frames[it] in selected }
-                    .sortedBy { abs(it-reference) }.take(8)
-                require(samples.isNotEmpty()){ "No aligned samples" }
-                samples.forEachIndexed { j,i->
-                    progress(j,samples.size)
-                    val b=reader.bitmap(frames[i],limit)
-                    try { Astro.stack(dst,base,b,counts,transform(i,dst.width),horizon,stack==2 && ground==null,tilt) }
-                    finally { b.recycle() }
-                }
-            }
-            layers.forEachIndexed { i,c->progress(i,layers.size);apply(reader,dst,base,c,gain,mode) }
-            if(ground==null)protect(dst,base,isolated)
-            else {
-                progress(0,1)
-                val fixed=reader.bitmap(ground,limit)
-                try {
-                    require(fixed.width==dst.width && fixed.height==dst.height)
-                    Canvas(dst).apply {
-                        clipOutPath(SkyLine(horizon,tilt).clip(dst.width,dst.height))
-                        drawBitmap(fixed,0f,0f,null)
+            try {
+                val layers=candidates.filter { !clean && it.accepted && frames[it.frame] in selected }
+                if(stack>0 && !isolated){
+                    val samples=measurements.keys.filter { measurements.getValue(it).size>=15 && frames[it] in selected }
+                        .sortedBy { abs(it-reference) }.take(8)
+                    if(stack>=3){
+                        robustBackground(reader,dst,samples,limit,stack==4,stack==5 && ground==null,progress)
+                    }else{
+                        val counts=java.nio.ByteBuffer.allocateDirect(base.width*base.height)
+                        require(samples.isNotEmpty()){ "No aligned samples" }
+                        samples.forEachIndexed { j,i->
+                            progress(j,samples.size)
+                            val b=reader.bitmap(frames[i],limit)
+                            try { Astro.stack(dst,base,b,counts,transform(i,dst.width),horizon,stack==2 && ground==null,tilt) }
+                            finally { b.recycle() }
+                        }
                     }
-                    protect(dst,fixed)
-                }finally { fixed.recycle() }
+                }
+                layers.forEachIndexed { i,c->progress(i,layers.size);apply(reader,dst,base,c,gain,mode) }
+                if(ground==null)protect(dst,base,isolated)
+                else {
+                    progress(0,1)
+                    val fixed=reader.bitmap(ground,limit)
+                    try {
+                        require(fixed.width==dst.width && fixed.height==dst.height)
+                        Canvas(dst).apply {
+                            clipOutPath(SkyLine(horizon,tilt).clip(dst.width,dst.height))
+                            drawBitmap(fixed,0f,0f,null)
+                        }
+                        protect(dst,fixed)
+                    }finally { fixed.recycle() }
+                }
+                return dst
+            }catch(error:Throwable){
+                dst.recycle()
+                throw error
             }
-            return dst
         }finally { base.recycle() }
     }
     fun json()=JSONObject().put("foreground",foreground).put("edge",edge).put("reference",reference).put("horizon",horizon).put("tilt",tilt).put("width",width)

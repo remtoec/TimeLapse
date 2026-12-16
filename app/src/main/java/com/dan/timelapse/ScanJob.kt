@@ -114,7 +114,7 @@ internal class ScanJob private constructor(
 
     private fun run():JSONObject=synchronized(ScanJournal.lock){
         val store=ScanJournal(File(app.filesDir,"meteor-progress"))
-        val reader=SequenceReader(app.contentResolver)
+        val reader=SequenceReader(app.contentResolver,app.cacheDir)
         val plan=request ?: store.load()
         val group=plan.getInt("group")
         val rows=plan.getJSONArray("sequence")
