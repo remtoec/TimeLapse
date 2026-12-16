@@ -13,6 +13,15 @@ class Compositions(private val s:Studio) {
     private var chosen=0
     private val otherSkies=mutableMapOf<Int,Sky>()
     val groupButton=s.button("Group by framing"){ browse() }
+    internal val journal=FramingJournal(java.io.File(s.filesDir,"framing-progress"))
+    private val resume=s.button("Resume grouping"){ resumeDialog(false) }
+    fun recoveryControls(){
+        s.row(resume)
+        refreshRecovery()
+    }
+    fun refreshRecovery(){
+        (resume.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
+    }
     private val allButton=s.button("Show all"){ choose(0) }
 
     internal fun protectedPhotos():Set<android.net.Uri>{
@@ -74,29 +83,41 @@ class Compositions(private val s:Studio) {
 
     private fun browse(){
         if(source.isNotEmpty()){ picker();return }
+        if(s.frames.isEmpty())return
+        if(journal.pending)resumeDialog(true) else group(false)
+    }
+    private fun resumeDialog(replace:Boolean){
+        val dialog=AlertDialog.Builder(s).setTitle(s.local("Resume grouping"))
+            .setMessage(s.explanation("Resume grouping"))
+            .setPositiveButton(s.local("Resume grouping")){_,_->group(true)}
+            .setNegativeButton(s.local("Cancel"),null)
+        if(replace)dialog.setNeutralButton(s.say("Start new","重新分組")){_,_->group(false)}
+        else dialog.setNeutralButton(s.say("Discard","捨棄")){_,_->
+            AlertDialog.Builder(s).setMessage(s.say("Delete only unfinished grouping progress?","只刪除未完成的分組進度？"))
+                .setPositiveButton(s.say("Discard","捨棄")){_,_->s.work { synchronized(FramingJournal.lock){ journal.discard() } }}
+                .setNegativeButton(s.local("Cancel"),null).show()
+        }
+        dialog.show()
+    }
+    internal fun group(recover:Boolean){
         val frames=s.frames
-        if(frames.isEmpty())return
+        val request=if(recover)null else project().put("options",s.projectOptions())
         s.work(true,"Grouping complete"){
-            val index=FramingIndex()
-            val assignments=IntArray(frames.size)
-            var decoded=0
-            frames.forEachIndexed { i,f->
-                s.progress(i,frames.size)
-                val image=try { s.reader.bitmap(f,384) }catch(_:Exception){ null }
-                val signature=if(image==null)longArrayOf() else try {
-                    decoded++
-                    Astro.framing(image)
-                }finally { image.recycle() }
-                assignments[i]=index.assign(f.width,f.height,signature)
-            }
-            check(decoded>0){ s.local("Cannot read photos") }
-            s.progress(frames.size,frames.size)
-            s.saveScan(s.review.sky,assignments)
-            s.runOnUiThread {
-                if(!s.isDestroyed && !s.isFinishing && !s.cancelled){
-                    frames.forEachIndexed { i,f->f.group=assignments[i] }
-                    source=frames
-                    updateLabel()
+            synchronized(FramingJournal.lock){
+                check(!s.cancelled)
+                val plan=request?.also { journal.start(it) } ?: journal.load()
+                val assignments=journal.group(plan,s.reader,s.say("JPEG changed. Start new grouping","相片已更改，請重新分組"),s::progress)
+                check(!s.cancelled)
+                WorkingFiles.write(s.latestScan,plan)
+                journal.discard()
+                if(recover)restore(plan)
+                s.runOnUiThread {
+                    if(s.isDestroyed || s.isFinishing || s.cancelled)return@runOnUiThread
+                    if(!recover){
+                        frames.forEachIndexed { i,f->f.group=assignments[i] }
+                        source=frames
+                        updateLabel()
+                    }
                     picker()
                 }
             }
@@ -148,10 +169,8 @@ class Compositions(private val s:Studio) {
             .show()
     }
 
-    fun project(analysis:Sky?=s.review.sky,groups:IntArray?=null):JSONObject=JSONObject()
-        .put("sequence",JSONArray(source.ifEmpty { s.frames }.mapIndexed { i,f->
-            f.json().also { if(groups!=null)it.put(8,groups[i]) }
-        }))
+    fun project(analysis:Sky?=s.review.sky):JSONObject=JSONObject()
+        .put("sequence",JSONArray(source.ifEmpty { s.frames }.map { it.json() }))
         .put("group",chosen)
         .put("sky",analysis?.json())
         .put("centre",analysis?.horizon ?: s.review.line.centre)

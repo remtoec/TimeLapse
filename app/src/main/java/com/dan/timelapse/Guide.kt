@@ -118,6 +118,8 @@ internal val tips=buildMap<String,Tip> {
     explain("Level line","Remove the tilt and keep the centre at the same height.","取消傾斜，保留中心高度。")
     explain("Interrupted video","Save current edits first. Reopen checks JPEG access and space, then restores the video timeline and settings. Review them and tap Export MP4 to encode from the beginning. Discard forgets this request only.",
         "請先儲存目前的修改。重新開啟會核對相片及儲存空間，再還原影片時間軸和設定。確認後按匯出 MP4 由頭製作。捨棄只會移除此影片設定。")
+    explain("Resume grouping","Reconnect all originals, including excluded photos. Resume checks saved work, restores the earlier timeline and completes grouping. Save current edits first. Starting new discards unfinished grouping.",
+        "請重新連接所有原相片，包括已剔除的相片。繼續分組會核對已完成的記錄，還原之前的時間軸並完成分組。請先儲存目前的修改。重新分組會捨棄未完成的進度。")
     explain("Resume scan","Reconnect the original JPEGs. Astro checks completed frames and continues the interrupted meteor scan with its saved settings. Success replaces the timeline and Last scan. Save current edits first. Discard removes only unfinished progress.",
         "請先重新連接原相片。程式會核對已分析的相片，沿用中斷前的設定繼續篩選流星。完成後會取代目前的時間軸及上次掃描，請先儲存現有修改。「捨棄」只會刪除未完成的進度。")
     explain("Last scan","The last completed grouping or meteor scan is saved separately. Reopen replaces the timeline. Use Save project for later review edits. Keep the original JPEGs available.",

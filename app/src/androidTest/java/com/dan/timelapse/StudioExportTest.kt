@@ -94,6 +94,30 @@ class StudioExportTest {
     private fun groupImport(studio:Studio){
         val input=List(6,::landscape)
         input[2].excluded=true
+        val dir=File(context.cacheDir,"group-check")
+        val interrupted=FramingJournal(dir)
+        val plan=org.json.JSONObject().put("sequence",org.json.JSONArray(input.map { it.json() }))
+        interrupted.start(plan)
+        val failure=runCatching {
+            interrupted.group(plan,studio.reader,"changed"){ i,_-> if(i==3)error("interrupt") }
+        }.exceptionOrNull()
+        assertEquals("interrupt",failure?.message)
+        val file=File(checkNotNull(input.first().uri.path))
+        val original=file.readBytes()
+        try {
+            file.appendBytes(byteArrayOf(7))
+            val wrong=runCatching {
+                interrupted.group(interrupted.load(),studio.reader,"changed"){_,_->}
+            }.exceptionOrNull()
+            assertTrue(wrong?.message?.contains("changed")==true)
+        }finally { file.writeBytes(original) }
+        val resumed=FramingJournal(dir)
+        val replay=resumed.load()
+        val groups=resumed.group(replay,studio.reader,"changed"){_,_->}
+        assertArrayEquals(intArrayOf(1,2,1,2,1,3),groups)
+        assertTrue(replay.getJSONArray("sequence").getJSONArray(2).getBoolean(7))
+        resumed.discard()
+        assertFalse(resumed.pending)
         instrumentation.runOnMainSync {
             studio.compositions.replace(input)
             studio.compositions.groupButton.performClick()

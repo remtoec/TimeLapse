@@ -3,7 +3,6 @@ package com.dan.timelapse
 import android.app.AlertDialog
 import android.content.Context
 import android.text.format.Formatter
-import android.widget.Toast
 import java.io.File
 import java.io.IOException
 import java.util.Date
@@ -45,19 +44,6 @@ object WorkingFiles {
 }
 
 val Studio.latestScan get()=File(filesDir,"scan.json")
-
-// Called on the processing worker after a complete scan, before returning control.
-fun Studio.saveScan(session:Sky?,groups:IntArray?=null){
-    if(cancelled)return
-    try {
-        val data=compositions.project(session,groups)
-        if(!cancelled)WorkingFiles.write(latestScan,data)
-    }catch(e:Exception){
-        runOnUiThread {
-            Toast.makeText(this,say("Automatic save failed. Use Save project.","自動儲存失敗，請按「儲存專案」。"),Toast.LENGTH_LONG).show()
-        }
-    }
-}
 
 fun Studio.scanDialog(){
     val file=latestScan

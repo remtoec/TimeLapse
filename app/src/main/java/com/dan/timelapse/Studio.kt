@@ -164,6 +164,7 @@ class Studio:Activity() {
             resumeScan=button("Resume scan"){ resumeDialog() }
             row(resumeScan)
             (resumeScan.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
+            compositions.recoveryControls()
             videoRestart.controls()
             row(button("Last scan"){ scanDialog() },button("Temporary files"){ cleanupDialog() })
             row(button("Classic editor"){ startActivity(Intent(this,MainActivity::class.java)) })
@@ -334,6 +335,7 @@ class Studio:Activity() {
                 if(ticket!=null)ProcessingService.end(this,ticket)
                 if(isDestroyed)return@runOnUiThread
                 busy=false;workspace.busy(false);seek.progress=index
+                compositions.refreshRecovery()
                 videoRestart.refresh()
                 (resumeScan.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
                 val saved=output

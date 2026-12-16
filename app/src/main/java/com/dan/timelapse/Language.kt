@@ -3,6 +3,7 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Resume grouping" to "繼續分組",
     "Interrupted video" to "未完成的影片",
     "Choose foreground" to "選擇前景","Transparent PNG" to "匯出透明流星 PNG","Linear light" to "線性光混合",
     "Check files" to "檢查檔案",
