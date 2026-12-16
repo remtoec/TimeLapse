@@ -101,17 +101,36 @@ class MovieControls(val s:Studio){
         val frames=s.active.filterIndexed { i,_-> i%options.skip==0 }
         val png=s.review.format.selectedItemPosition==1
         if(preview || m==OutputMode.TRAILS.ordinal){
-            s.work(true,if(preview)"Preview finished • no file saved" else "Done"){ Renderer(s,frames,options).run(png) }
+            s.work(true,if(preview)"Preview finished • no file saved" else "Done"){ Renderer(RenderHost.preview(s),frames,options,s.review.sky).run(png) }
         }else s.videoRestart.confirm {
             val plan=s.compositions.project().put("options",s.projectOptions())
-            s.work(true){ s.videoRestart.encode(Renderer(s,frames,options),plan) }
+            ScanJob.start(s,plan,video=options)
         }
     }
 }
 
-class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
+internal class RenderHost(
+    val app:android.content.Context,val reader:SequenceReader,val publisher:Export,
+    val progress:(Int,Int)->Unit,private val stopped:()->Boolean,
+    val display:((Bitmap)->Unit)?=null
+){
+    val cancelled get()=stopped()
+    companion object {
+        // Only preview and the single still-trail action have screen callbacks.
+        fun preview(s:Studio)=RenderHost(s.applicationContext,s.reader,s.publisher,s::progress,{s.cancelled}){ copy->
+            val ready=java.util.concurrent.CountDownLatch(1)
+            s.runOnUiThread {
+                try {
+                    if(s.isDestroyed || s.cancelled)copy.recycle() else s.displayResult(copy)
+                }finally { ready.countDown() }
+            }
+            ready.await()
+        }
+    }
+}
+
+internal class Renderer(val s:RenderHost,val input:List<Frame>,val o:MovieOptions,val sky:Sky?){
     val first=input.firstOrNull() ?: error("Import JPEGs first")
-    val sky=s.review.sky
     val edge=if(o.preview)960 else o.edge
     val ratio=if(o.mode==0 && !o.preview)1.0 else minOf(1.0,edge.toDouble()/max(first.width,first.height),
         edge*9.0/16/min(first.width,first.height))
@@ -130,9 +149,7 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
         check(!s.cancelled){ "Cancelled" }
         if(o.preview){
             val copy=b.copy(Bitmap.Config.ARGB_8888,false)
-            val ready=java.util.concurrent.CountDownLatch(1)
-            s.runOnUiThread { s.displayResult(copy);ready.countDown() }
-            ready.await()
+            checkNotNull(s.display).invoke(copy)
             Thread.sleep(1000L/o.fps)
         }else encoder!!.submit(b)
     }
@@ -143,9 +160,9 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
     fun run(png:Boolean,pending:(android.net.Uri)->Unit={}){
         require(input.all { it.width==first.width && it.height==first.height }){ "Exclude mismatched frames" }
         if(o.mode==0 || o.preview){ render(png);return }
-        val file=WorkingFiles.startMovie(s.cacheDir)
+        val file=WorkingFiles.startMovie(s.app.cacheDir)
         try {
-            check(s.filesDir.usableSpace>requiredSpace()){ "Insufficient space" }
+            check(s.app.filesDir.usableSpace>requiredSpace()){ "Insufficient space" }
             encoder=VideoEncoder.create(file.path,o.fps,w,h,o.bitrate,o.hevc)
             try { render(png) }finally { encoder!!.release() }
             val checkFile=android.media.MediaExtractor()
@@ -254,7 +271,7 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
         val accumulate=o.style==1
         val cap=if(accumulate)0 else o.overlap
         require(cap==0 || layers.size<=cap.toLong()*ticks){
-            s.say("Increase duration or overlap to show every streak","請增加片長或同時顯示的光跡數目，以顯示全部光跡")
+            s.app.say("Increase duration or overlap to show every streak","請增加片長或同時顯示的光跡數目，以顯示全部光跡")
         }
         val starts=EventClock.starts(layers.map(::position),positions.getValue(order.first().uri),
             positions.getValue(order.last().uri),ticks,o.compact,cap)

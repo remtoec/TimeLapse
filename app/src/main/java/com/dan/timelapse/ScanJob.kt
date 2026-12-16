@@ -12,21 +12,27 @@ import java.util.concurrent.Executors
 /** The request and worker outlive the screen. Only main-thread callbacks see the current viewer. */
 internal class ScanJob private constructor(
     private val app:Context, private val request:JSONObject?,
-    private val profile:Int, private val cool:Boolean, private val grouping:Boolean
+    private val profile:Int, private val cool:Boolean, private val grouping:Boolean, private val video:MovieOptions?
 ){
     companion object {
         private val main=Handler(Looper.getMainLooper())
         private val executor=Executors.newSingleThreadExecutor()
         private var current:ScanJob?=null
-        fun start(s:Studio,request:JSONObject?,grouping:Boolean=false){
+        fun start(s:Studio,request:JSONObject?,grouping:Boolean=false,video:MovieOptions?=null){
             if(s.busy || current!=null)return
-            val job=ScanJob(s.applicationContext,request,s.profile.selectedItemPosition,s.cool.isChecked,grouping)
+            val job=ScanJob(s.applicationContext,request,s.profile.selectedItemPosition,s.cool.isChecked,grouping,video)
             val token=try { ProcessingService.begin(job.app){job.cancelled=true} }
                 catch(e:Exception){ s.message(e.message ?: "Failed");return }
             current=job
             attach(s)
             executor.execute {
-                val outcome=runCatching { LoadedProject(if(grouping)job.group() else job.run()) }
+                val outcome=runCatching {
+                    when {
+                        video!=null->job.encode(checkNotNull(request),video)
+                        grouping->LoadedProject(job.group())
+                        else->LoadedProject(job.run())
+                    }
+                }
                 main.post {
                     ProcessingService.end(job.app,token)
                     if(current===job){
@@ -39,7 +45,9 @@ internal class ScanJob private constructor(
         }
         fun attach(s:Studio){
             val job=current ?: return
+            if(job.viewer!=null && job.viewer!==s)job.reattached=true
             job.viewer=s
+            if(job.video!=null)s.output=null
             s.cancelled=false
             s.explicitCancel=false
             s.busy=true
@@ -47,11 +55,20 @@ internal class ScanJob private constructor(
             s.workspace.busy(true)
             s.status.text=job.message
         }
-        fun detach(s:Studio){ if(current?.viewer===s)current?.viewer=null }
+        fun detach(s:Studio){
+            val job=current ?: return
+            if(job.viewer===s){ job.viewer=null; job.reattached=true }
+        }
         fun pause(s:Studio,value:Boolean){ if(current?.viewer===s)current?.paused=value }
-        fun cancel(s:Studio){ if(current?.viewer===s)current?.cancelled=true }
+        fun cancel(s:Studio){
+            val job=current ?: return
+            if(job.viewer===s){ job.discardVideo=true;job.cancelled=true }
+        }
     }
     private var viewer:Studio?=null
+    private var reattached=false
+    private var saved:SavedMedia?=null
+    @Volatile private var discardVideo=false
     private var message=app.local("Working…")
     @Volatile private var paused=false
     @Volatile private var cancelled=false
@@ -113,6 +130,18 @@ internal class ScanJob private constructor(
             "Free at least $mb MB for scan records and retry.","請預留至少 $mb MB 儲存掃描記錄後再試。"))
     }
 
+    private fun encode(plan:JSONObject,options:MovieOptions):LoadedProject{
+        val loaded=LoadedProject(plan)
+        val group=plan.getInt("group")
+        val input=loaded.frames.filter { !it.excluded && (group==0 || it.group==group) }
+            .filterIndexed { i,_-> i%options.skip==0 }
+        val publisher=Export(app.contentResolver,{check(!cancelled)}){saved=it}
+        val host=RenderHost(app,SequenceReader(app.contentResolver,app.cacheDir),publisher,::progress,{cancelled})
+        phase=app.local("Export MP4")
+        encodeVideo(Renderer(host,input,options,loaded.sky),plan){discardVideo}
+        return loaded
+    }
+
     private fun group():JSONObject=synchronized(FramingJournal.lock){
         val journal=FramingJournal(File(app.filesDir,"framing-progress"))
         val reader=SequenceReader(app.contentResolver,app.cacheDir)
@@ -172,9 +201,16 @@ internal class ScanJob private constructor(
         s.workspace.busy(false)
         (s.resumeScan.parent as View).visibility=if(s.journal.pending)View.VISIBLE else View.GONE
         s.compositions.refreshRecovery()
+        s.videoRestart.refresh()
         outcome.fold({ result->
             s.cancelled=false
-            if(grouping){
+            if(video!=null){
+                if(reattached)s.compositions.restore(result)
+                val output=checkNotNull(saved)
+                s.output=output
+                s.status.text=output.path
+                s.showOutput(output)
+            }else if(grouping){
                 s.compositions.finishGrouping(result)
                 s.message("Grouping complete")
             }else{

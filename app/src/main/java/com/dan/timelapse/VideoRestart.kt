@@ -76,27 +76,30 @@ internal class VideoRestart(private val s:Studio){
             s.compositions.restore(plan)
         }
     }
+}
 
-    fun encode(renderer:Renderer,plan:JSONObject){
-        val frames=renderer.input
-        require(frames.all { it.width==renderer.first.width && it.height==renderer.first.height }){
-            s.say("Exclude mismatched sizes","請剔除尺寸不符的相片")
-        }
-        frames.forEachIndexed { i,f->
-            s.progress(i,frames.size)
-            check(s.reader.header(f)==(f.width to f.height)){ s.local("Cannot read photos")+" · "+f.name }
-        }
-        val required=renderer.requiredSpace()
-        check(s.filesDir.usableSpace>required){s.say("Free storage and retry","請騰出空間後再試")}
-        plan.put("videoSchema",1).put("stride",renderer.o.skip).put("space",required)
-            .put("outputWidth",renderer.w).put("outputHeight",renderer.h)
-        check(!s.cancelled)
-        WorkingFiles.write(file,plan)
-        try {
-            renderer.run(false){uri-> WorkingFiles.write(file,plan.put("pendingUri",uri.toString()))}
-            clear()
-        }finally {
-            if(s.explicitCancel)clear()
-        }
+internal fun encodeVideo(renderer:Renderer,plan:JSONObject,discardOnCancel:()->Boolean){
+    val s=renderer.s
+    val file=File(s.app.filesDir,"video-restart.json")
+    fun clear(){ check(!file.exists() || file.delete()) }
+    val frames=renderer.input
+    require(frames.all { it.width==renderer.first.width && it.height==renderer.first.height }){
+        s.app.say("Exclude mismatched sizes","請剔除尺寸不符的相片")
+    }
+    frames.forEachIndexed { i,f->
+        s.progress(i,frames.size)
+        check(s.reader.header(f)==(f.width to f.height)){ s.app.local("Cannot read photos")+" · "+f.name }
+    }
+    val required=renderer.requiredSpace()
+    check(s.app.filesDir.usableSpace>required){s.app.say("Free storage and retry","請騰出空間後再試")}
+    plan.put("videoSchema",1).put("stride",renderer.o.skip).put("space",required)
+        .put("outputWidth",renderer.w).put("outputHeight",renderer.h)
+    check(!s.cancelled)
+    WorkingFiles.write(file,plan)
+    try {
+        renderer.run(false){uri-> WorkingFiles.write(file,plan.put("pendingUri",uri.toString()))}
+        clear()
+    }finally {
+        if(discardOnCancel())clear()
     }
 }

@@ -412,7 +412,7 @@ class StudioExportTest {
             val deadline=SystemClock.elapsedRealtime()+15000
             while(!studio.videoRestart.pending && SystemClock.elapsedRealtime()<deadline)Thread.sleep(10)
             assertTrue(studio.videoRestart.pending)
-            studio.paused=true
+            instrumentation.runOnMainSync { ScanJob.pause(studio,true) }
             marker.writeText(android.os.Process.myPid().toString())
             Thread.sleep(45000)
             error("Emulator driver should interrupt video export")
@@ -602,6 +602,55 @@ class StudioExportTest {
         }
         replaceScreenDuringScan()
         replaceScreenDuringGrouping()
+        replaceScreenDuringVideo()
+    }
+
+    private fun replaceScreenDuringVideo(){
+        fun launch()=instrumentation.startActivitySync(Intent(context,Studio::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
+        val first=launch()
+        val input=List(31,::fixture).also { it[15].excluded=true }
+        instrumentation.runOnMainSync {
+            first.compositions.replace(input)
+            first.movie.rate.setText("3")
+            first.movie.hold.setText("0")
+            first.movie.launch(false)
+        }
+        val deadline=SystemClock.elapsedRealtime()+15000
+        while(!first.videoRestart.pending && SystemClock.elapsedRealtime()<deadline)Thread.sleep(10)
+        assertTrue(first.videoRestart.pending)
+        instrumentation.runOnMainSync {
+            ScanJob.pause(first,true)
+            first.finish()
+        }
+        instrumentation.waitForIdleSync()
+        val next=launch()
+        try {
+            instrumentation.runOnMainSync {
+                assertTrue(next.busy && next.paused)
+                ScanJob.cancel(first)
+                ScanJob.pause(next,false)
+            }
+            waitForJob(next)
+            val result=checkNotNull(next.output){ next.status.text.toString() }
+            val retriever=MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(context,result.uri)
+                assertEquals("30",retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT))
+                assertFalse(next.videoRestart.pending)
+                instrumentation.runOnMainSync {
+                    assertEquals(30,next.active.size)
+                    assertTrue(next.frames[15].excluded)
+                    assertEquals("3",next.movie.rate.text.toString())
+                }
+            }finally {
+                retriever.release()
+                context.contentResolver.delete(result.uri,null,null)
+            }
+        }finally {
+            instrumentation.runOnMainSync { next.finish() }
+            instrumentation.waitForIdleSync()
+        }
     }
 
     private fun replaceScreenDuringGrouping(){
