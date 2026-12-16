@@ -62,7 +62,13 @@ MeteorFinder now offers Compare, Undo and Redo beside Keep and Skip. Review.crop
 
 EventClock computes ordered integer video ticks. The overlap cap reserves room for later arrivals. The renderer retires the oldest visible layers first. Only the Fade style changes gain between arrivals and retirements. Accumulation adds a streak once. The renderer keeps one scaled source, a stationary base and a destination and releases them explicitly. Alternating simultaneous streaks can still trigger repeated decoding. The source is never modified. ProjectOptions and Presets append settings using backward-compatible defaults. Cover changes with EventClockTest and the decoded green-channel checks in StudioExportTest.
 
-**Next change** — Explain unreadable files skipped at import, offer a reversible exact-duplicate check and add bounded diagnostic workloads. Continue with export job recovery and the photography backlog below.
+## Import and diagnostics in 2.14
+
+SequenceReader.scan reports skipped names to Studio. BatchCheck.kt uses SHA-256 on demand, checks dimensions and suggests exclusions using the current selection. It leaves all originals intact. Compositions.protectedPhotos includes bases and reviewed lines from the live and cached groups. Automatic preflight now uses the most common dimensions. A missing photo or a corrupt header can be detected. Corruption beyond the header may surface only at decode time. Keep folder I/O off the main thread.
+
+Diagnostics.kt can cycle through selected files. Reports include test size, actual source count, timing percentiles and cumulative samples for 100, 500, 1000 and 3000 frames when reached. Benchmark time includes pauses. The per-frame percentile measures decode and orientation. Thermal and heap samples are discrete. Do not present repeated runs as distinct originals.
+
+**Next change** — Export the approved meteor layer as a transparent PNG. Check premultiplied alpha and foreground boundaries. Add an independent foreground and a linear-light still option.
 
 ## Following milestones in order
 
@@ -70,7 +76,7 @@ EventClock computes ordered integer video ticks. The overlap cap reserves room f
 | --- | --- | --- |
 | P0 | Provision a protected signer and verify two real ARM64 updates plus portable restore over USB. Never upload a signing key or publish a release as part of routine work. | Install two signed builds in order on a disposable device. Recover review decisions after an app restart and after reconnecting USB. |
 | P0 | Extend the scan ownership pattern to video and grouping. Test recovery across a real process kill. Restart interrupted encoding from a validated plan. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
-| P1 | Account for unreadable files skipped on import. Make scan diagnostics actionable with an exclusion preview. Version the scan settings and show which changes need a rescan. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
+| P1 | Test large USB folders and diagnostics on device. Version the scan settings and show which changes need a rescan. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
 | P1 | Separate the review workspace from setup. Validate the new comparison and undo controls with long filenames and large text. Preserve multiple streaks per photo, hidden repeats and manual tracing. | A tester can recover a missed streak, skip a branch, undo and export without rescanning. Test zh-HK at large text sizes. |
 | P2 | Profile decoding, orientation, masks, thermal load, memory peaks and MediaCodec on the actual S25 Ultra. Evaluate reduced-copy resizing or GPU only with matched output and measured wins. | Compare cold and warm 100, 500, 1000 and 3000 JPEG runs. Record median/p95 preview latency, peak managed/native memory, storage and thermal state. No host-to-phone extrapolation. |
 

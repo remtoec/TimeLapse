@@ -1,5 +1,13 @@
 # TimeLapse development record
 
+## 2.14 Bulk import and phone benchmarks
+
+* **IMPLEMENTED AND TESTED** — Android 15 synthetic tests passed for skipped files, duplicate identity and preference, resolution and time gaps. The cycled decode test inspected the published JSON for expected metrics and checked for private filenames and paths.
+
+* **IMPLEMENTED AND TESTED** — 17 JVM tests, local ARM64 build, Android test compilation and [package checks](docs/video-export.md#verified-build-02ae6efc) passed. Debug lint reported 0 errors and 163 warnings.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Benchmark the 445-photo OM-1 selection, compare USB with internal storage and test the exclusion dialog at large font sizes. Benchmarks disclose cycling and exclude image bytes, path names and GPS.
+* **PARTIALLY IMPLEMENTED** — Check files compares whole-file hashes and headers. It cannot detect every damaged pixel stream. Time gaps are suggestions. Photos with edited metadata will generally have different hashes.
+
 ## 2.13 Meteor Animation
 
 * **IMPLEMENTED AND TESTED** — Android 15 emulator tests passed including a real process force-stop during matching, recovery under a different PID and decoding the synthetic streak through its rise and fall. [Animation controls](docs/screens/animation.png).

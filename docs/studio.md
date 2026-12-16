@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.13
+# TimeLapse Astro 2.14
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,14 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Check files and measure speed
+
+After import, the app reports unreadable JPEGs by name (up to 20 examples). **Frames → Check files** checks the current selection again. Keep USB storage attached. Reading the full contents may take time. Files are compared using SHA-256. Same-looking photos, renamed files with altered metadata and different JPEG encodings may be distinct.
+
+Only exact duplicate copies start checked. A checked row means **exclude**. Protected rows include saved analysis references and photos with reviewed or kept streaks. The **Check files** dialog prevents excluding those rows. Restore individual exclusions on the timeline, or cancel to leave everything unchanged. A gap means more than 1.8 times the typical positive EXIF interval among the selected photos. A break in shooting or an earlier exclusion can explain the gap. No frames are generated.
+
+Under **Presets → Test JPEG speed**, choose one pass or 100, 500, 1,000 or 3,000 full-size decodes. A test shorter than the selection takes the first frames. A longer one cycles through the photos. The report in Download/TimeLapse records whether photos repeated, elapsed time including pauses, throughput, median and 95th percentile decode time, sampled Java and native heaps, free storage and thermal readings. It includes device model and Android API level. It excludes filenames, URIs, photo data and coordinates. Memory samples can miss short peaks. Decoding speed is different from alignment or export speed.
 
 ## Meteor Animation timing
 

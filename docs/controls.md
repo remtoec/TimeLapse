@@ -40,6 +40,10 @@ Build one photo from moving stars. The first selected photo supplies the landsca
 
 Watch trails grow or fade. The first selected photo supplies the landscape.
 
+**Check files**
+
+Read each selected JPEG to find identical copies, changed dimensions and unusually long capture gaps. Only exact duplicates are preselected. Review before excluding. References and reviewed streaks stay protected. Originals are never deleted.
+
 ## Choosing photos
 
 **Folder**
@@ -426,7 +430,7 @@ Dim the screen and tint the editor red to protect night vision. Saved colours st
 
 **Test JPEG speed**
 
-Time full-size JPEG decoding for selected photos and save a diagnostic report without images or GPS coordinates.
+Decode each selected photo once or choose a test length. Longer tests repeat the selection and can heat the phone. The JSON report omits photos, filenames and GPS.
 
 **Show base**
 

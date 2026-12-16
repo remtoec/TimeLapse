@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.13
+# TimeLapse Astro 2.14
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49746471603/artifacts/16974698407) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49747516338/artifacts/16975228566) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -26,6 +26,12 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 | Make a timelapse | Import, sort and exclude unwanted photos. Choose **Timelapse → Settings → Export MP4**. At 30 fps, 435 photos produce 14.5 seconds with every photo included. |
 
 **北海道流星相片** · 在「相片」選擇資料夾，按構圖分組後選取同一機位。保留沒有流星的相片作比較。選「流星篩選」，調整分界線並掃描。按「對照」逐條檢閱後按「保留」，再選「選擇合成方式 → 流星合成 · 相加」，預覽後匯出相片。
+
+## Check a bulk transfer
+
+**Frames → Check files** reads the selected JPEGs. Exact duplicate copies are preselected for exclusion. Check the list before confirming. Missing files, different resolutions and possible time gaps are listed for inspection. No original files are deleted.
+
+「相片 → 檢查檔案」會讀取已選 JPEG。完全相同的副本會預先勾選，確認前請先核對清單。遺失的檔案、不同尺寸及可能的拍攝空檔只供檢查。原檔不會刪除。
 
 ## Review a faint streak
 
@@ -71,7 +77,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-76126a07)
+[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-02ae6efc)
 
 ## Full HD+ workspace
 
