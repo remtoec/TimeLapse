@@ -127,7 +127,7 @@ class StudioExportTest {
         assertEquals(listOf(1,2,1,2,1,3),List(auto.length()){auto.getJSONArray(it).getInt(8)})
         screen(studio,6)
         instrumentation.runOnMainSync {
-            assertEquals(listOf(1,2,1,2,1,3),input.map { it.group })
+            assertEquals(listOf(1,2,1,2,1,3),studio.frames.map { it.group })
         }
         clickOption("view-0.jpg")
         instrumentation.runOnMainSync {
@@ -601,6 +601,39 @@ class StudioExportTest {
             }
         }
         replaceScreenDuringScan()
+        replaceScreenDuringGrouping()
+    }
+
+    private fun replaceScreenDuringGrouping(){
+        fun launch()=instrumentation.startActivitySync(Intent(context,Studio::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
+        val input=List(6,::landscape)
+        input[2].excluded=true
+        val first=launch()
+        instrumentation.runOnMainSync {
+            first.compositions.replace(input)
+            first.compositions.group(false)
+            ScanJob.pause(first,true)
+            first.finish()
+        }
+        instrumentation.waitForIdleSync()
+        val next=launch()
+        try {
+            instrumentation.runOnMainSync {
+                assertTrue(next.busy && next.paused)
+                ScanJob.cancel(first)
+                ScanJob.pause(next,false)
+            }
+            waitForJob(next)
+            clickOption("view-0.jpg")
+            instrumentation.runOnMainSync {
+                assertEquals(listOf(input[0],input[4]),next.active)
+                assertFalse(next.compositions.journal.pending)
+            }
+        }finally {
+            instrumentation.runOnMainSync { next.finish() }
+            instrumentation.waitForIdleSync()
+        }
     }
 
     private fun checkLayer(studio:Studio){

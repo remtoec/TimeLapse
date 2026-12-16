@@ -12,21 +12,21 @@ import java.util.concurrent.Executors
 /** The request and worker outlive the screen. Only main-thread callbacks see the current viewer. */
 internal class ScanJob private constructor(
     private val app:Context, private val request:JSONObject?,
-    private val profile:Int, private val cool:Boolean
+    private val profile:Int, private val cool:Boolean, private val grouping:Boolean
 ){
     companion object {
         private val main=Handler(Looper.getMainLooper())
         private val executor=Executors.newSingleThreadExecutor()
         private var current:ScanJob?=null
-        fun start(s:Studio,request:JSONObject?){
+        fun start(s:Studio,request:JSONObject?,grouping:Boolean=false){
             if(s.busy || current!=null)return
-            val job=ScanJob(s.applicationContext,request,s.profile.selectedItemPosition,s.cool.isChecked)
+            val job=ScanJob(s.applicationContext,request,s.profile.selectedItemPosition,s.cool.isChecked,grouping)
             val token=try { ProcessingService.begin(job.app){job.cancelled=true} }
                 catch(e:Exception){ s.message(e.message ?: "Failed");return }
             current=job
             attach(s)
             executor.execute {
-                val outcome=runCatching { job.run() }
+                val outcome=runCatching { LoadedProject(if(grouping)job.group() else job.run()) }
                 main.post {
                     ProcessingService.end(job.app,token)
                     if(current===job){
@@ -41,6 +41,7 @@ internal class ScanJob private constructor(
             val job=current ?: return
             job.viewer=s
             s.cancelled=false
+            s.explicitCancel=false
             s.busy=true
             s.paused=job.paused
             s.workspace.busy(true)
@@ -112,6 +113,19 @@ internal class ScanJob private constructor(
             "Free at least $mb MB for scan records and retry.","請預留至少 $mb MB 儲存掃描記錄後再試。"))
     }
 
+    private fun group():JSONObject=synchronized(FramingJournal.lock){
+        val journal=FramingJournal(File(app.filesDir,"framing-progress"))
+        val reader=SequenceReader(app.contentResolver,app.cacheDir)
+        check(!cancelled)
+        val plan=request?.also { journal.start(it) } ?: journal.load()
+        phase=app.local("Group by framing")
+        journal.group(plan,reader,app.say("JPEG changed. Start new grouping","相片已更改，請重新分組"),::progress)
+        check(!cancelled)
+        WorkingFiles.write(File(app.filesDir,"scan.json"),plan)
+        journal.discard()
+        plan
+    }
+
     private fun run():JSONObject=synchronized(ScanJournal.lock){
         val store=ScanJournal(File(app.filesDir,"meteor-progress"))
         val reader=SequenceReader(app.contentResolver,app.cacheDir)
@@ -151,16 +165,22 @@ internal class ScanJob private constructor(
         plan
     }
 
-    private fun finish(s:Studio,outcome:Result<JSONObject>){
+    private fun finish(s:Studio,outcome:Result<LoadedProject>){
         if(s.isDestroyed || s.isFinishing)return
         s.busy=false
         s.paused=false
         s.workspace.busy(false)
         (s.resumeScan.parent as View).visibility=if(s.journal.pending)View.VISIBLE else View.GONE
+        s.compositions.refreshRecovery()
         outcome.fold({ result->
             s.cancelled=false
-            s.compositions.restore(result)
-            s.message("Scan complete")
+            if(grouping){
+                s.compositions.finishGrouping(result)
+                s.message("Grouping complete")
+            }else{
+                s.compositions.restore(result)
+                s.message("Scan complete")
+            }
         },{ e->
             if(cancelled)s.message("Cancelled")
             else if(e is InvalidBatch){

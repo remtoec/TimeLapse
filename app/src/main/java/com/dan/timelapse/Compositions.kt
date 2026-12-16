@@ -100,28 +100,14 @@ class Compositions(private val s:Studio) {
         dialog.show()
     }
     internal fun group(recover:Boolean){
-        val frames=s.frames
         val request=if(recover)null else project().put("options",s.projectOptions())
-        s.work(true,"Grouping complete"){
-            synchronized(FramingJournal.lock){
-                check(!s.cancelled)
-                val plan=request?.also { journal.start(it) } ?: journal.load()
-                val assignments=journal.group(plan,s.reader,s.say("JPEG changed. Start new grouping","相片已更改，請重新分組"),s::progress)
-                check(!s.cancelled)
-                WorkingFiles.write(s.latestScan,plan)
-                journal.discard()
-                if(recover)restore(plan)
-                s.runOnUiThread {
-                    if(s.isDestroyed || s.isFinishing || s.cancelled)return@runOnUiThread
-                    if(!recover){
-                        frames.forEachIndexed { i,f->f.group=assignments[i] }
-                        source=frames
-                        updateLabel()
-                    }
-                    picker()
-                }
-            }
-        }
+        ScanJob.start(s,request,grouping=true)
+    }
+
+    // Called on the main thread on whichever screen is attached at completion.
+    internal fun finishGrouping(plan:LoadedProject){
+        restore(plan)
+        picker()
     }
 
     private fun picker(){
@@ -177,17 +163,14 @@ class Compositions(private val s:Studio) {
         .put("tilt",analysis?.tilt ?: s.review.line.tilt)
         .put("otherSkies",JSONObject().apply { otherSkies.forEach { (id,sky)->put(id.toString(),sky.json()) } })
 
-    fun restore(data:JSONObject){
-        val a=data.getJSONArray("sequence")
-        val frames=List(a.length()){ Frame(a.getJSONArray(it)) }
-        val sky=data.optJSONObject("sky")?.let { Sky.restore(it,frames) }
-        val others=mutableMapOf<Int,Sky>()
-        data.optJSONObject("otherSkies")?.let { saved->
-            saved.keys().forEach { key->others[key.toInt()]=Sky.restore(saved.getJSONObject(key),frames) }
-        }
+    fun restore(data:JSONObject)=restore(LoadedProject(data))
+
+    internal fun restore(loaded:LoadedProject){
+        val data=loaded.data
+        val sky=loaded.sky
         s.runOnUiThread {
             if(s.cancelled || s.isDestroyed)return@runOnUiThread
-            replace(frames,sky,data.optInt("group"),others)
+            replace(loaded.frames,sky,data.optInt("group"),loaded.others)
             if(sky==null)s.review.updateLine(SkyLine(data.optDouble("centre",.75),data.optDouble("tilt",0.0)))
             val options=data.optJSONObject("options")
             if(options!=null)s.projectOptions(options)
@@ -195,6 +178,21 @@ class Compositions(private val s:Studio) {
             s.workspace.updateMode(false)
             if(sky!=null && s.finder.enabled)s.finder.ready()
             else s.workspace.select(if(sky==null)0 else 1)
+        }
+    }
+}
+
+// Build the timeline and review graph on the worker before posting a completed job.
+internal class LoadedProject(val data:JSONObject){
+    val frames:List<Frame>
+    val sky:Sky?
+    val others=mutableMapOf<Int,Sky>()
+    init {
+        val a=data.getJSONArray("sequence")
+        frames=List(a.length()){ Frame(a.getJSONArray(it)) }
+        sky=data.optJSONObject("sky")?.let { Sky.restore(it,frames) }
+        data.optJSONObject("otherSkies")?.let { saved->
+            saved.keys().forEach { key->others[key.toInt()]=Sky.restore(saved.getJSONObject(key),frames) }
         }
     }
 }
