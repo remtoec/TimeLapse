@@ -50,7 +50,7 @@ class Review(val s:Studio){
         val noiseField=field("Threshold",noise)
         movie.group({ it!=OutputMode.TIMELAPSE }){ row(refField,field("Sky %",horizon),noiseField) }
         movie.group({it.sky && sky!=null}){
-            row(button("Adjust sky"){
+            row(button("Scan settings"){ showScanSettings() },button("Adjust sky"){
                 adjusting=!adjusting
                 sky?.let { updateLine(SkyLine(it.horizon,it.tilt)) }
                 workspace.updateMode()
@@ -134,17 +134,19 @@ class Review(val s:Studio){
         }
         if(!finding && sky!=null){
             AlertDialog.Builder(s).setTitle(local("Replace analysis and review decisions?"))
+                .setMessage(scanSummary())
                 .setPositiveButton(local("Analyze")){_,_->runAnalysis(false)}
                 .setNegativeButton(android.R.string.cancel,null).show()
         }else runAnalysis(finding)
     }
     private fun runAnalysis(finding:Boolean)=with(s){
-        val choice=reference.selectedItemPosition
+        val settings=nextSettings()
+        val choice=settings.choice
         if(choice==4 && current !in active)return@with message(say("Restore the base photo first","請先還原底圖"))
         val plan=compositions.project(null).put("options",projectOptions())
-            .put("schema",2).put("edge",if(profile.selectedItemPosition==3)4096 else 2048)
+            .put("schema",2).put("edge",nextEdge())
             .put("choice",choice).put("manual",active.indexOf(current))
-            .put("threshold",noise.value(3,1,10)).put("finding",finding)
+            .put("threshold",settings.threshold).put("detector",settings.version).put("finding",finding)
         if(journal.pending){
             AlertDialog.Builder(s).setTitle(local("Resume scan"))
                 .setMessage(say("A new scan will discard unfinished progress. Resume uses the previous selection and settings. Save current edits first.",

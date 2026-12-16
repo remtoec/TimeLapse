@@ -17,6 +17,7 @@ object Astro {
 data class Streak(val frame:Int,val line:DoubleArray,val score:Double,
                   var label:String="Uncertain",var accepted:Boolean=false,var opacity:Double=1.0,var radius:Double=6.0,var reviewed:Boolean=accepted)
 class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double=0.0){
+    internal var settings:ScanSettings?=null
     var reference=0
     var foreground=-1
     var width=0
@@ -106,6 +107,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
                 }
             }
         }finally{base.recycle()}
+        settings=ScanSettings(DETECTOR_VERSION,choice,threshold.toInt())
         flagTripodRepeats(candidates,width)
         flagMovingTracks(candidates,width){ frames[it].time }
     }
@@ -206,7 +208,9 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
             }
         }finally { base.recycle() }
     }
-    fun json()=JSONObject().put("foreground",foreground).put("edge",edge).put("reference",reference).put("horizon",horizon).put("tilt",tilt).put("width",width)
+    fun json()=JSONObject().apply {
+        settings?.let { put("detector",it.version).put("referenceMode",it.choice).put("strictness",it.threshold) }
+    }.put("foreground",foreground).put("edge",edge).put("reference",reference).put("horizon",horizon).put("tilt",tilt).put("width",width)
         .put("boundary",JSONArray(boundary.map { JSONArray(listOf(it.x,it.y)) }))
         .put("frames",JSONArray(frames.map { it.uri.toString() }))
         .put("matches",JSONObject().apply { measurements.forEach { (i,m)->put(i.toString(),JSONArray(m.toList())) } })
@@ -216,6 +220,11 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
             val lookup=frames.associateBy { it.uri.toString() }
             val ids=a.getJSONArray("frames")
             val sky=Sky(List(ids.length()){ lookup.getValue(ids.getString(it)) },a.getDouble("horizon"),a.optInt("edge",2048),a.optDouble("tilt",0.0))
+            if(a.has("detector")){
+                val data=ScanSettings(a.getInt("detector"),a.getInt("referenceMode"),a.getInt("strictness"))
+                require(data.version>=1 && data.choice in 0..4 && data.threshold in 1..10)
+                sky.settings=data
+            }
             sky.foreground=a.optInt("foreground",-1)
             sky.reference=a.getInt("reference");sky.width=a.getInt("width")
             a.optJSONArray("boundary")?.let { path -> repeat(path.length()){ val p=path.getJSONArray(it);sky.boundary.add(PointF(p.getDouble(0).toFloat(),p.getDouble(1).toFloat())) } }

@@ -208,6 +208,17 @@ class StudioExportTest {
                 assertEquals("41",studio.movie.rate.text.toString())
                 assertEquals(1,studio.finder.accepted)
                 assertTrue(checkNotNull(studio.review.sky).tilt>.09)
+                val session=checkNotNull(studio.review.sky)
+                val settings=checkNotNull(session.settings)
+                assertEquals(DETECTOR_VERSION,settings.version)
+                assertEquals(0,settings.choice)
+                val legacy=session.json().also { it.remove("detector") }
+                assertNull(Sky.restore(legacy,session.frames).settings)
+                val savedThreshold=studio.review.noise.text.toString()
+                studio.review.noise.setText(if(settings.threshold==1)"2" else "1")
+                assertTrue(studio.review.scanSummary().contains("Detection threshold"))
+                studio.review.noise.setText(savedThreshold)
+                assertEquals(1,studio.finder.accepted)
                 assertEquals("Choose merge",studio.workspace.primary.text.toString())
             }
             assertEquals(saved,studio.project.readText())

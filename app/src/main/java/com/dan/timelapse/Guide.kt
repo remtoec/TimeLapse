@@ -126,6 +126,8 @@ internal val tips=buildMap<String,Tip> {
         "程式會另外自動儲存最近一次完成的構圖分組或流星掃描。重新開啟會取代時間軸。檢閱後請按「儲存專案」保留修改。請保留原相片。")
     explain("Temporary files","Clear leftover video files, inactive classic previews and unfinished saves. Original photos, exports, the last scan and your saved project are kept.",
         "清除殘留的影片暫存檔、未使用的傳統編輯器預覽及未完成的儲存檔。原相片、匯出檔、上次掃描及已儲存專案會保留。")
+    explain("Scan settings","Compare your last meteor scan with the next one. The arrows show left and right sky heights. Changing brightness, feathering or output format needs no rescan.",
+        "比較上次及下次流星掃描。箭嘴表示左右兩側天空高度。更改亮度、羽化或輸出格式毋須重新掃描。")
     explain("Threshold","Start at 3. Try 2 for faint meteors or 4 for fewer false alarms. Higher values are stricter. Range 1–10. Scan again to apply.",
         "先試 3。找微弱流星可試 2，誤判太多可試 4。數值愈高愈嚴格，可填 1–10。更改後請重新掃描。")
     explain("Gain %","Brightness of all kept meteors, 0–500%. 100 keeps the extracted brightness. Start there to protect highlights.",

@@ -153,6 +153,10 @@ internal class PortableProject(
             require(centre in .05..1.0 && centre-abs(tilt)/2>=.049999 && centre+abs(tilt)/2<=1.000001)
         }
         private fun validateSky(sky:JSONObject,frames:List<Frame>){
+            if(sky.has("detector")){
+                require(sky.getInt("detector")>=1)
+                require(sky.getInt("referenceMode") in 0..4 && sky.getInt("strictness") in 1..10)
+            }
             val ref=sky.getInt("reference")
             require(ref in frames.indices)
             require(sky.optInt("foreground",-1) in -1 until frames.size)

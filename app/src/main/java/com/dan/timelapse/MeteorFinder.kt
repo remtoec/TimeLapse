@@ -97,6 +97,7 @@ class MeteorFinder(private val s:Studio){
         fun start(){ s.workspace.select(1); review.analyze(true) }
         if(review.sky==null)start()
         else AlertDialog.Builder(s).setTitle(s.local("Replace analysis and review decisions?"))
+            .setMessage(review.scanSummary())
             .setPositiveButton(s.local("Scan")){_,_->start()}.setNegativeButton(android.R.string.cancel,null).show()
     }
     fun ready(){

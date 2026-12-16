@@ -3,6 +3,7 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Scan settings" to "掃描設定",
     "Steady motion across 3+ photos" to "連續三張或以上勻速移動",
     "Sky feather %" to "天空羽化 %",
     "Resume grouping" to "繼續分組",

@@ -116,6 +116,9 @@ internal class ScanJob private constructor(
         val store=ScanJournal(File(app.filesDir,"meteor-progress"))
         val reader=SequenceReader(app.contentResolver,app.cacheDir)
         val plan=request ?: store.load()
+        require(plan.optInt("detector",1)==DETECTOR_VERSION){
+            app.say("Detector changed. Start a new scan.","偵測演算法已更新，請重新掃描。")
+        }
         val group=plan.getInt("group")
         val rows=plan.getJSONArray("sequence")
         val frames=List(rows.length()){ Frame(rows.getJSONArray(it)) }
