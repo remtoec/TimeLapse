@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.18 feature status
+# TimeLapse Astro 2.20 feature status
 
 The [test record](video-export.md) separates host measurements, Android 15 x86_64 emulator output and static ARM64 APK checks. No physical S25 Ultra, Samsung Gallery, production signing certificate, or original Hokkaido sequence was available for this run. Tested means the specific check described here passed. Real-world accuracy and sustained phone performance remain open.
 
@@ -30,10 +30,10 @@ The [test record](video-export.md) separates host measurements, Android 15 x86_6
 | Timing and presets | IMPLEMENTED AND TESTED | Seven starting recipes. Animation tests cover arrivals, ties, compact spacing, overlap and brightness envelopes. |
 | Foreground jobs and resource controls | PARTIALLY IMPLEMENTED | Scan worker attaches to replacement screens, thermal throttling, profile controls and progress. Other operations remain Activity-owned. Grouping verifies completed JPEGs and replays saved measurements. A saved video request restores the timeline for a new encode from frame zero. |
 | Performance and diagnostics | IMPLEMENTED BUT DEVICE TESTING REQUIRED | Optional full-size decode tests for 100, 500, 1,000 and 3,000 frames disclose repeated inputs. Sampled memory can miss transient peaks. |
-| Sky mask | PARTIALLY IMPLEMENTED | Move and rotate a straight line and draw a protected boundary. Freehand paint and erase, polygon operations, inversion and feathered edge editing remain open. |
+| Sky mask | PARTIALLY IMPLEMENTED | Move and rotate a straight line and draw a protected boundary. Adjustable sky-side feather on stills. Freehand paint and erase, polygons, inversion and video feathering remain open. |
 | Wide-angle registration | PARTIALLY IMPLEMENTED | Robust star correspondences and direct homographies. Calibration, explicit spherical rotation, keyframes, lens profiles and field measurements remain open. |
 | Clean background | PARTIALLY IMPLEMENTED | Reference and bounded denoising on nearby aligned images. Separate fixed landscape for meteor stills. Tiled per-channel median and robust sigma-clipped mean for up to eight neighbours plus reference. Optional fixed-camera ground median. Exposure normalization, larger samples and animation integration remain open. |
-| Detection and review | PARTIALLY IMPLEMENTED | Fixed-camera rejection, aligned residuals, line evidence and adjacent tracks. No calibrated meteor probabilities or comprehensive aircraft, flare, cloud or frost model. |
+| Detection and review | PARTIALLY IMPLEMENTED | Fixed-camera repeats, aligned residuals, line evidence, adjacent tracks and three-exposure motion hints. Moving tracks remain reviewable. No calibrated meteor probabilities or comprehensive aircraft, flare, cloud or frost model. |
 | Meteor still formats | PARTIALLY IMPLEMENTED | JPEG, PNG, isolated black residual, transparent layer and separate background. Linear-light option assumes sRGB. Source and output remain 8-bit. |
 | Trails | PARTIALLY IMPLEMENTED | Lighten, intensity and noise-aware accumulation, progressive, comet, fixed-window and build/fade. Fixed window uses two partial accumulators. Terrestrial stabilization, timed or angular windows, motion-based gap filling and selective transient removal remain open. |
 | Timelapse | PARTIALLY IMPLEMENTED | FPS, stride, natural or EXIF sort, optional median-based exposure and white balance smoothing. Astro lacks adjustable crop, stabilization and temporal noise reduction. |

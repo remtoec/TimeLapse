@@ -88,7 +88,15 @@ FramingJournal writes framing-progress/plan.json plus one atomic record per samp
 
 Background indices 3, 4 and 5 append median sky, clipped sky and median sky plus stationary ground to the old list. BackgroundStack.kt decodes once per neighbour and spools RGBA bands into an unlinked private cache file. Band offsets use actual row count including the final short band. The same direct buffer serves both passes. sky.hpp excludes warped ground and invalid borders, then uses per-channel medians or a one-pass clipped mean around the median at 2.5 × 1.4826 MAD with a floor of three code values. Fewer than three valid observations leave the reference unchanged. This is 8-bit processing. The painted protection path is applied after combining. Keep meteor residual extraction relative to the original reference.
 
-**Next implementation** — Add adjustable feathering to the sloping line and protected boundary, check edge seams on rotated source previews, verify preview/export scale and persist settings with backward-compatible defaults. Then address moving-track classification. See [feature matrix](FEATURES.md).
+## Feathered still masks in 2.19
+
+Sky.photo applies the optional smooth transition after the existing protection and stationary foreground pass. featherSky uses the smaller column height of the tilted line and drawn path. The width is a percentage of oriented output height. ProjectOptions stores feather as an integer 0–10, default zero. Isolated transparent output scales premultiplied colour and alpha together. Tests cover scale, angle, ground protection, alpha, JNI and restoring a project option.
+
+## Moving streak review in 2.20
+
+Motion.kt labels triplets of consecutive source exposures after fixed-camera repeat handling. Direction comes from the signed displacement of segment centres along the middle line. It tolerates endpoint reversal and uses EXIF time deltas including reverse order. Without timestamps it assumes uniform sampling. Inconsistent dates and extreme interval ratios do not qualify. It does not track through a reference, skipped detection or change of viewpoint. The label is evidence for review. Bulk keep continues to select only Possible meteor. Old project labels are not rewritten.
+
+**Next implementation** — Store scan parameters and detector revision with completed analyses. Explain when a change in sky boundary, analysis size, sensitivity, order or selection makes the analysis stale. Keep old review decisions available until a replacement scan succeeds. Include backward-compatible JSON and portable restore tests. Then move grouping and video ownership beyond the Activity. See [feature matrix](FEATURES.md).
 
 ## Following milestones in order
 
@@ -102,7 +110,7 @@ Background indices 3, 4 and 5 append median sky, clipped sky and median sky plus
 
 ## Remaining photography work
 
-* Meteor Composite — Compare a calibrated rotation model with star homographies on wide-angle ground truth. Add a feathered sky mask editor, tiled robust background statistics, stationary ground stacking, better satellite tracking and high-bit-depth exports. Current raw line detections include moving satellites.
+* Meteor Composite — Compare a calibrated rotation model with star homographies on wide-angle ground truth. Extend the feathered horizon to brush, polygon and invert tools. Add exposure normalization to robust stacks, distinguish blinking aircraft and support high-bit-depth outputs. Current raw line detections include moving satellites.
 * Star Trails — Check the fixed-window approximation against an exact rolling maximum. Add transient rejection, static feature registration, optional motion-based gap filling and independent foreground selection.
 * Timelapse and video — Add crop and stabilization, benchmark high-resolution HEVC and AVC on the actual device and validate codec fallback under thermal load. Keep original photos read-only. Reject silent upscaling.
 * Delivery — Measure the real OM-1 sequence and collect diagnostics without GPS, photos or private file paths. Validate protected signing separately. Document all remaining partial and blocked work honestly.

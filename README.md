@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.18
+# TimeLapse Astro 2.20
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49752182900/artifacts/16977476230) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49808632227/artifacts/17006331135) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -23,6 +23,10 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 **Clean sky for a meteor photo** · In Meteor Composite, try **Background → Median sky**. Preview before saving. Include at least two aligned neighbours in addition to the reference. Keep ordinary frames in your selection.
 
 **清除天空的短暫光跡** · 在「流星合成」試用「背景 → 天空中位數」。除參考相片外，請保留至少兩張已對齊的相片，包括沒有流星的相片。先預覽再儲存。
+
+**Review a mixed night sky** · Scan one tripod group in capture order. **Show repeats** brings back possible branch detections. **Steady motion across 3+ photos** stays visible for review. Use **Sky feather %** in Meteor Composite to soften a visible seam, starting at 1%.
+
+**檢閱夜空相片** · 按拍攝時間排列同一機位的相片再掃描。可顯示重複光跡檢查樹枝誤判。「連續三張或以上勻速移動」的光跡仍可檢閱。如有接縫，在「流星合成」將「天空羽化 %」設為 1 試看。
 
 ## Start with your photos
 
@@ -97,7 +101,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-e2be3cf2)
+[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-2bf3513c)
 
 ## Full HD+ workspace
 

@@ -262,6 +262,10 @@ Export only kept streaks with transparent surroundings at full size. This always
 
 Add gives natural light trails. Screen softens bright highlights. Residual on black isolates just the streaks for further editing.
 
+**Sky feather %**
+
+Soften a visible seam above the sky line or your drawn horizon in a still. Try 1% of image height. Higher values fade more of a low meteor. Use 0 to turn off. Range 0–10%.
+
 **Background**
 
 Denoise averages similar pixels. Median removes brief streaks. Sigma clip averages values close to the median. These last two need at least two aligned neighbours and up to 620 MiB of temporary space at 20 MP. Pick + ground to combine the landscape without moving it.
@@ -330,7 +334,7 @@ Choose an aligned photo other than the background and drag along the real streak
 
 **Classification**
 
-Label a streak for your review. Only Keep or Accept adds it to your output.
+Steady motion means a similar speed and direction over three or more photos. It may be a satellite, aircraft or meteor train. Inspect the frames and choose Keep to include it.
 
 **Edit streak**
 

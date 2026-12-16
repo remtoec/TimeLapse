@@ -127,9 +127,25 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 2bf3513c
+
+[Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49808632227) and [2.20 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49808632227/artifacts/17006331135). Verified version code 28, target API 37, one Studio launcher, package com.dan.timelapse.astro, checksum, signing and 16 KiB ZIP and ELF alignment for libc++_shared, libopencv_java4 and libtimelapse. The temporary certificate differs from 2.19. Read [installation and backup instructions](../BUILDING.md) before replacing any build.
+
+* APK SHA-256 `5ab1389bf2e4b98a4fe0fe80bbb6649eef103b8c2d326699e332cdc6f670abef`
+* Certificate SHA-256 `99010f7bae958c90429949f5b8c6723c996993aac786443b4fa69557e225dbaa`
+
+## Verified build e5161287
+
+[Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49808032198) and [2.19 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49808032198/artifacts/17005302736). Verified version 27, target API 37, one Studio launcher, signature, checksum and 16 KiB ZIP and ELF alignment for all three libraries. Temporary signer differs from 2.18.
+
+* APK SHA-256 `d06c193b6681473095a3f6f91ded6dfed3fa71441cf86fe5e8af6a3b8f9e0949`
+* Certificate SHA-256 `0c73275fc69489e43d7fe8441764bacb971171ef28ae0dbb4e1fca431460d79f`
+
+The [Android 15 emulator results](https://github.com/remtoec/TimeLapse/actions/runs/49808032198/artifacts/17006831530) include mask blending via JNI, project option restoration and a zero fallback for older options. The suite and both force-stop recovery checks passed. FFprobe counted four AVC files with 60 frames each, 360 × 480 at 30 fps, 2 seconds.
+
 ## Verified build e2be3cf2
 
-[Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49752182900) and [2.18 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49752182900/artifacts/16977476230). Verified version 26, target API 37, one Studio launcher, signature, checksum and 16 KiB ZIP and ELF alignment for all three libraries. Temporary signer differs from 2.17. The first emulator attempt stopped at the group picker when a Pixel Launcher system dialog covered the expected row.
+[Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49752182900) and [2.18 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49752182900/artifacts/16977476230). Verified version 26, target API 37, one Studio launcher, signature, checksum and 16 KiB ZIP and ELF alignment for all three libraries. Temporary signer differs from 2.17. The first emulator attempt stopped at the group picker when a Pixel Launcher system dialog covered the expected row. The [fresh emulator run](https://github.com/remtoec/TimeLapse/actions/runs/49752182900/artifacts/17006585249) passed the all-mode suite, including both robust sky modes, median ground and cancelling the stack. Scan and video process recovery passed. Four AVC clips decoded to 60 frames each at 360 × 480, 30 fps, 2 seconds.
 
 * APK SHA-256 `0b671d459caae110fad5de164d9449c2933ee8ec33df9e990a27eaff48c9cbc2`
 * Certificate SHA-256 `3879c5bf0e833736066bc630aea8fb0dea8f25e73e5716b0205f5a7758b62c92`

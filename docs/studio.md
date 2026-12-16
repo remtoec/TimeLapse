@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.18
+# TimeLapse Astro 2.20
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,18 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Check a moving streak
+
+Sort by capture time, select one tripod group and scan. **Steady motion across 3+ photos** means the line appears to travel at a similar speed in the same direction over at least three consecutive analysed photos. A plane or satellite can do this. A long meteor event is also possible. Inspect the preceding and following exposures before tapping **Keep**. The app retains these candidates and leaves them out of bulk acceptance.
+
+A stationary branch can instead appear under **Show repeats**. Check this list for persistent trains. A different meteor in the same photo remains eligible for ordinary review. Missing times assume equal spacing. A missing detection or the reference photo breaks a track. To apply the new labels to an older project, save your existing review before rescanning. Reopening alone preserves old decisions.
+
+## Soften a visible horizon seam
+
+In **Meteor Composite**, set **Sky feather %** to 1 and preview the trees at high zoom. It softens the sky above the higher of the tilted line and the drawn horizon. The ground below stays untouched. The value is a percentage of the oriented photo height, so a 5184-pixel-tall photo uses about 52 rows at 1%. Set 0 for a sharp boundary. The maximum is 10%. Use the smallest effective value to avoid dimming low streaks.
+
+The transition uses the reference or your chosen foreground. It fades to black or transparency for isolated layers. Save the project to keep the setting. This control affects stills only.
 
 ## Remove short-lived objects from a still background
 

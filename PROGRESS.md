@@ -1,5 +1,17 @@
 # TimeLapse development record
 
+## 2.20 Moving tracks
+
+* **IMPLEMENTED AND TESTED** — Local ARM64 assembly, 19 JVM tests and Android test compilation passed. Debug lint reported 0 errors and 168 warnings.
+
+* **IMPLEMENTED AND TESTED** — MotionTest replays six rounded detections from the synthetic JPEG fixture. Frames 3–6 receive the steady-motion label. The injected streaks in frames 2 and 7 retain their original labels. Tests also check reverse order, uneven intervals, crossing objects, repeated positions, missing detections and manual decisions. Raw native precision on the original fixture remains 2/6. A label does not prove the physical identity of a moving object.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Evaluate consecutive OM-1 exposures including persistent meteor trains, missing EXIF, branches moving in wind and lens distortion. Check the small-screen labels at large font sizes.
+
+## 2.19 Feathered horizon
+
+* **IMPLEMENTED AND TESTED** — [ARM64 artifact](docs/video-export.md#verified-build-e5161287), local assembly, 17 JVM tests, instrumentation compilation, debug lint and the extended native suite passed. Synthetic masks checked both scales and isolated alpha. Zero is the default. Stills only.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Inspect a real low meteor near the trees and snow in preview and original-size export. Moving subjects in a separately selected foreground can still leave double edges.
+
 ## 2.18 Background stacking
 
 * **IMPLEMENTED AND TESTED** — Host native suite passed, including invalid warp borders, foreground rejection, outlier clipping, tripod JPEG checks and the full-resolution synthetic stack below. Local ARM64 assembly, Android test compilation and 17 JVM tests passed. Debug lint reported 0 errors and 168 warnings, including a suggestion to count reclaimable cache space. The stack checks currently free space.
