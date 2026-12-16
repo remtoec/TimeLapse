@@ -697,6 +697,16 @@ class StudioExportTest {
             assertEquals("3",studio.review.feather.text.toString())
             studio.projectOptions(initial)
         }
+        val trailBase=Bitmap.createBitmap(120,300,Bitmap.Config.ARGB_8888)
+        trailBase.eraseColor(Color.BLACK)
+        val trailSrc=trailBase.copy(Bitmap.Config.ARGB_8888,true)
+        val trailOut=trailBase.copy(Bitmap.Config.ARGB_8888,true)
+        try {
+            Canvas(trailSrc).drawLine(50f,12f,50f,260f,Paint().apply { color=Color.WHITE;strokeWidth=3f })
+            Astro.trail(trailOut,trailBase,trailSrc,.95,1.0,0,1.0,0,0.0,doubleArrayOf(50.0,12.0,50.0,260.0,4.0,42.0,128.0,58.0,128.0,-1.0))
+            assertEquals(Color.WHITE,trailOut.getPixel(50,128))
+            assertEquals(Color.BLACK,trailOut.getPixel(50,256))
+        }finally { trailSrc.recycle();trailOut.recycle();trailBase.recycle() }
         val mask=Bitmap.createBitmap(100,200,Bitmap.Config.ARGB_8888)
         val ground=Bitmap.createBitmap(100,200,Bitmap.Config.ARGB_8888)
         try {

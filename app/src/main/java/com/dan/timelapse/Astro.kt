@@ -10,7 +10,7 @@ object Astro {
     external fun mergeRows(dst:Bitmap,buffer:java.nio.ByteBuffer,y:Int,rows:Int,count:Int,clip:Boolean)
     external fun framing(src:Bitmap):LongArray
     external fun stack(dst:Bitmap,base:Bitmap,src:Bitmap,counts:java.nio.ByteBuffer,h:DoubleArray,horizon:Double,ground:Boolean,tilt:Double)
-    external fun trail(dst:Bitmap,base:Bitmap,src:Bitmap,horizon:Double,decay:Double,noise:Int,opacity:Double,kind:Int,tilt:Double)
+    external fun trail(dst:Bitmap,base:Bitmap,src:Bitmap,horizon:Double,decay:Double,noise:Int,opacity:Double,kind:Int,tilt:Double,mask:DoubleArray?)
     external fun measure(src:Bitmap,ref:Bitmap?,horizon:Double,threshold:Double,tilt:Double):DoubleArray
     external fun blend(output:Bitmap,ref:Bitmap,src:Bitmap,values:DoubleArray,mode:Int)
 }

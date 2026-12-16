@@ -81,6 +81,8 @@ internal val tips=buildMap<String,Tip> {
         "減少相片之間突然的明暗變化。如想保留刻意調整的曝光，請關閉。")
     explain("Smooth WB","Smooth shifts in colour and brightness together. Try this if the sky changes between orange and blue.",
         "同時減少色溫及亮度跳動。若天空忽藍忽橙，可試用此選項。")
+    explain("Hide marked tracks","In Meteor Finder, label an aircraft or satellite under Edit streak and leave it unkept. This skips the marked strip in that exposure only. Use a clean first photo. A crossing star may lose a short segment.",
+        "先在流星篩選的「編輯光跡」標記飛機或衛星，不要按「保留」。只會略過該張相片的標記區域。請使用沒有光跡的首張相片。交疊的星軌可能出現小缺口。")
     explain("Trail style","Progressive keeps earlier stars. Comet fades older light. Fixed window keeps roughly the most recent photos. Build and fade adds a two-second return to the first sky in video.",
         "「漸進星軌」保留之前的星光。「彗星」讓舊星光逐漸變暗。「固定長度」只保留最近一段星軌。「累積及淡出」會在影片結尾用兩秒淡回最初的星空。")
     explain("Trail frames","Set 1–5000 retained photos. A larger number gives a longer comet tail or a longer rolling window. The window length is approximate.",

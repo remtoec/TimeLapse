@@ -33,6 +33,21 @@ int main(){
         assert(dst.at<Vec4b>(129*scale,99*scale)[3]==255);
         assert(dst.at<Vec4b>(120*scale,0)[0]<=dst.at<Vec4b>(120*scale,0)[3]);
     }
+    {
+        Mat base(300,120,CV_8UC4,Scalar(11,11,11,255)),frame=base.clone();
+        line(frame,{50,12},{50,260},Scalar(190,190,190,255),3);
+        line(frame,{42,128},{58,128},Scalar(220,220,220,255));
+        frame.at<Vec4b>(126,60)=Vec4b(99,99,99,255);
+        vector<double> mask={50,12,50,260,4,42,128,58,128,-1};
+        for(int kind:{0,1})for(double decay:{1.,.5}){
+            Mat acc=base.clone();acc.at<Vec4b>(132,50)=Vec4b(111,111,111,255);
+            trail(acc,base,frame,.95,decay,0,1,kind,0,mask);
+            assert(acc.at<Vec4b>(128,50)[0]==220);
+            assert(acc.at<Vec4b>(132,50)[0]==11+int(100*decay));
+            assert(acc.at<Vec4b>(126,60)[0]==99);
+            for(int y:{12,80,126,130,255,256,260})assert(acc.at<Vec4b>(y,50)[0]==11);
+        }
+    }
     RNG rng(731);
     Mat ref(972,1296,CV_8U,Scalar(18));
     for(int i=0;i<650;i++)circle(ref,{rng.uniform(4,1290),rng.uniform(4,695)},1,Scalar(rng.uniform(90,250)),-1);

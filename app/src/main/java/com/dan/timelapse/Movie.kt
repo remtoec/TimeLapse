@@ -9,7 +9,7 @@ import kotlin.math.*
 data class MovieOptions(val mode:Int,val style:Int,val fps:Int,val edge:Int,val bitrate:Int,val hevc:Boolean,
     val hold:Int,val length:Int,val skip:Int,val horizon:Double,val tilt:Double,val opacity:Double,val threshold:Int,
     val kind:Int,val linear:Boolean,val duration:Int,val visibility:Int,val gain:Double,val preview:Boolean,val deflicker:Boolean,val wb:Boolean,
-    val compact:Boolean,val overlap:Int,val fadeIn:Int,val fadeOut:Int,val background:Int)
+    val compact:Boolean,val overlap:Int,val fadeIn:Int,val fadeOut:Int,val background:Int,val removeTracks:Boolean)
 
 class MovieControls(val s:Studio){
     val mode=s.choices(*OutputMode.entries.map { it.title }.toTypedArray()).apply {
@@ -35,6 +35,7 @@ class MovieControls(val s:Studio){
     val fadeIn=s.number("Fade in (ms)",0)
     val fadeOut=s.number("Fade out (ms)",0)
     val brightness=s.number("Base light %",100)
+    val removeTracks=CheckBox(s).apply { text=s.local("Hide marked tracks");s.explain(this,"Hide marked tracks") }
     val smooth=CheckBox(s).apply { text=s.local("Deflicker");s.explain(this,"Deflicker") }
     val balance=CheckBox(s).apply { text=s.local("Smooth WB");s.explain(this,"Smooth WB") }
     private val groups=mutableListOf<Pair<android.view.View,(OutputMode)->Boolean>>()
@@ -78,6 +79,7 @@ class MovieControls(val s:Studio){
         trackView(ending){it==OutputMode.TRAIL_VIDEO || it==OutputMode.METEORS}
         trackView(stride){it!=OutputMode.METEORS && it!=OutputMode.COMPOSITE}
         group({it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){
+            row(removeTracks)
             val tail=field("Trail frames",length)
             val filter=field("Noise",threshold)
             row(field("Trail blend",kind),linear)
@@ -97,8 +99,18 @@ class MovieControls(val s:Studio){
             if(kind.selectedItemPosition==0) threshold.value(6,0,100) else 0,kind.selectedItemPosition,
             linear.isChecked,duration.value(10,1,600),visible.value(700,1,60000),s.review.gain.value(100,0,500)/100.0,preview,smooth.isChecked,balance.isChecked,
             compact.isChecked,overlap.value(0,0,1000),fadeIn.value(0,0,60000),fadeOut.value(0,0,60000),
-            brightness.value(100,0,200))
+            brightness.value(100,0,200),removeTracks.isChecked)
         val frames=s.active.filterIndexed { i,_-> i%options.skip==0 }
+        if(options.removeTracks && (m==OutputMode.TRAILS.ordinal || m==OutputMode.TRAIL_VIDEO.ordinal)){
+            val session=s.review.sky
+            val selected=frames.map { it.uri }.toHashSet()
+            val marked=session?.candidates.orEmpty().filter { it.removeFromTrails() && session!!.frames[it.frame].uri in selected }
+            if(marked.isEmpty())return s.message(s.say("Mark an aircraft or satellite first, or switch off Hide marked tracks.",
+                "請先標記飛機或衛星，或關閉隱藏已標記光跡。"))
+            if(marked.any { session!!.frames[it.frame].uri==frames.first().uri })
+                return s.message(s.say("The first photo contains a marked track. Exclude it or choose a clean first photo.",
+                    "第一張相片有已標記光跡，請剔除或改用沒有光跡的首張相片。"))
+        }
         val png=s.review.format.selectedItemPosition==1
         if(preview || m==OutputMode.TRAILS.ordinal){
             s.work(true,if(preview)"Preview finished • no file saved" else "Done"){ Renderer(RenderHost.preview(s),frames,options,s.review.sky).run(png) }
@@ -208,6 +220,11 @@ internal class Renderer(val s:RenderHost,val input:List<Frame>,val o:MovieOption
             }
             return
         }
+        val masks=if(o.removeTracks && sky!=null && sky.width>0){
+            sky.candidates.groupBy { sky.frames[it.frame].uri }.mapValues { (_,lines)->
+                trailMask(lines,w.toDouble()/sky.width)
+            }
+        }else emptyMap()
         val base=read(first)
         var acc=base.copy(Bitmap.Config.ARGB_8888,true)
         var previous:Bitmap?=null
@@ -223,12 +240,12 @@ internal class Renderer(val s:RenderHost,val input:List<Frame>,val o:MovieOption
                         acc=base.copy(Bitmap.Config.ARGB_8888,true)
                     }
                     val src=read(f)
-                    try { Astro.trail(acc,base,src,o.horizon,decay,o.threshold,o.opacity,if(o.kind==2)1 else 0,o.tilt) }
+                    try { Astro.trail(acc,base,src,o.horizon,decay,o.threshold,o.opacity,if(o.kind==2)1 else 0,o.tilt,masks[f.uri]) }
                     finally { src.recycle() }
                 }
                 if(o.mode==1 || i==input.lastIndex){
                     val out=if(previous==null)acc else acc.copy(Bitmap.Config.ARGB_8888,true).apply {
-                        Astro.trail(this,base,previous!!,o.horizon,1.0,0,1.0,0,o.tilt)
+                        Astro.trail(this,base,previous!!,o.horizon,1.0,0,1.0,0,o.tilt,null)
                     }
                     sky?.protect(out,base)
                     if(o.mode==0){

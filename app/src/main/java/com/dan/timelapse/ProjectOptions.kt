@@ -29,9 +29,9 @@ internal fun Studio.projectOptions(saved:JSONObject?=null):JSONObject{
         if(value in 0..60000)view.setText(value.toString())
         view.text.toString().toIntOrNull()?.let { result.put(key,it) }
     }
-    mapOf("reverse" to reverse,"linear" to movie.linear,"deflicker" to movie.smooth,"wb" to movie.balance,"compact" to movie.compact)
+    mapOf("removeTracks" to movie.removeTracks,"reverse" to reverse,"linear" to movie.linear,"deflicker" to movie.smooth,"wb" to movie.balance,"compact" to movie.compact)
         .forEach { (key,view)->
-            if(saved!=null)view.isChecked=saved.optBoolean(key,if(key=="compact")false else view.isChecked)
+            if(saved!=null)view.isChecked=saved.optBoolean(key,if(key=="compact" || key=="removeTracks")false else view.isChecked)
             result.put(key,view.isChecked)
         }
     return result

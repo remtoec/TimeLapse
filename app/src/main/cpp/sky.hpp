@@ -319,17 +319,33 @@ inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
 namespace sky {
 // Decay the excess above the stationary photo. Never fade the landscape.
 inline void trail(Mat& acc,const Mat& base,const Mat& frame,double horizon,
-                  double decay,int threshold,double opacity,int kind,double tilt=0){
+                  double decay,int threshold,double opacity,int kind,double tilt=0,const vector<double>& strokes={}){
     SkyCut cut(acc.size(),horizon,tilt);
     int end=cut.rows;
-    parallel_for_(Range(0,end),[&](Range range){
-        for(int y=range.start;y<range.end;y++){
+    // Paint at most 128 rows per worker. Kept lines are drawn last with value zero.
+    CV_Assert(strokes.size()%5==0);
+    parallel_for_(Range(0,(end+127)/128),[&](Range range){
+        Mat mask;
+        for(int y=range.start*128;y<min(end,range.end*128);y++){
+            if(!strokes.empty() && y%128==0){
+                mask.create(min(128,end-y),acc.cols,CV_8U);
+                mask.setTo(0);
+                for(size_t k=0;k<strokes.size();k+=5){
+                    int radius=clamp(cvRound(abs(strokes[k+4])),1,4096);
+                    if(max(strokes[k+1],strokes[k+3])+radius<y ||
+                       min(strokes[k+1],strokes[k+3])-radius>=y+mask.rows)continue;
+                    line(mask,{cvRound(strokes[k]),cvRound(strokes[k+1])-y},
+                        {cvRound(strokes[k+2]),cvRound(strokes[k+3])-y},
+                        Scalar(strokes[k+4]>0?255:0),2*radius,LINE_8);
+                }
+            }
+            auto blocked=mask.empty()?nullptr:mask.ptr<uchar>(y%128);
             auto row=acc.ptr<Vec4b>(y);
             auto original=base.ptr<Vec4b>(y);
             auto src=frame.ptr<Vec4b>(y);
             for(int x=0;x<acc.cols;x++){
                 if(y>=cut.bottom[x])continue;
-                auto b=original[x],f=src[x];
+                auto b=original[x],f=(blocked && blocked[x])?b:src[x];
                 int signal=0,prev=0;
                 for(int c=0;c<3;c++){
                     signal+=f[c]-b[c];prev+=row[x][c]-b[c];

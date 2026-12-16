@@ -3,6 +3,7 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Hide marked tracks" to "隱藏已標記光跡",
     "Scan settings" to "掃描設定",
     "Steady motion across 3+ photos" to "連續三張或以上勻速移動",
     "Sky feather %" to "天空羽化 %",
