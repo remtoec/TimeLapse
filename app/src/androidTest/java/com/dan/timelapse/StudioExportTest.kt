@@ -321,6 +321,10 @@ class StudioExportTest {
         assertEquals(manual,studio.project.readText())
         screen(studio,5)
         maskChecks(studio)
+        lateinit var queue:android.app.AlertDialog
+        instrumentation.runOnMainSync { queue=studio.finder.openQueue(checkNotNull(studio.review.sky)) }
+        screen(studio,15)
+        instrumentation.runOnMainSync { queue.dismiss() }
         instrumentation.runOnMainSync { studio.review.crop(true,true) }
         waitForJob(studio)
         assertTrue(studio.info.text.toString(),studio.info.text.contains("aligned base"))

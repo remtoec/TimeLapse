@@ -162,8 +162,8 @@ internal val tips=buildMap<String,Tip> {
         "用至少兩張相同解像度、相同構圖的相片比較。重新掃描會取代目前的對齊、描繪及檢閱記錄。")
     explain("Choose merge","Keep at least one streak. Choose a still photo or an animation, then preview and export separately.",
         "先保留最少一條光跡，再選擇合成相片或動畫，然後預覽及匯出。")
-    explain("Photo list","Each photo appears once. The score measures how clear a line looks. Aircraft and satellites can also score highly.",
-        "每張相片只列出一次。評分反映光跡的清晰程度，飛機及衛星也可能得高分。")
+    explain("Photo list","Filter individual streaks by review status, revisit repeats or open aligned photos with no detections. The score measures line clarity.",
+        "按檢閱狀態篩選個別光跡、重看重複光跡，或開啟沒有偵測結果的已對齊相片。評分反映清晰程度。")
     explain("Unaligned","Photos with too few matching stars may still contain meteors. Select one and match four stars manually.",
         "星點配對不足的相片仍可能有流星。選取相片後可手動配對四顆星。")
     explain("Show repeats","Inspect lines that recur at the same camera position. Tree branches are common. Keep any real meteor train you find.",

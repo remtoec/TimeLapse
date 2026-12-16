@@ -48,15 +48,21 @@ class Review(val s:Studio){
         finder.controls()
         val refField=field("Reference",reference)
         val noiseField=adjustment("Threshold",noise,1,10)
-        movie.group({ it!=OutputMode.TIMELAPSE }){ row(refField,field("Sky %",horizon)) }
-        movie.group({ it.sky }){ row(noiseField) }
+        fun setup(mode:OutputMode)=mode!=OutputMode.FINDER || sky==null || adjusting
+        movie.group({ it!=OutputMode.TIMELAPSE && setup(it) }){ row(refField,field("Sky %",horizon)) }
+        movie.group({ it.sky && setup(it) }){ row(noiseField) }
         movie.group({it.sky && sky!=null}){
-            row(button("Scan settings"){ showScanSettings() },button("Adjust sky"){
+            val adjust=button("Adjust sky"){
                 adjusting=!adjusting
                 sky?.let { updateLine(SkyLine(it.horizon,it.tilt)) }
                 workspace.updateMode()
                 show(index)
-            })
+            }
+            row(button("Scan settings"){ showScanSettings() },adjust)
+            movie.trackView(adjust){
+                adjust.text=if(adjusting)say("Back to review","返回檢閱") else local("Adjust sky")
+                it.sky && sky!=null
+            }
         }
         movie.group({(it.sky && (sky==null || adjusting)) || it==OutputMode.TRAILS || it==OutputMode.TRAIL_VIDEO}){
             val caption=label().apply { setTextColor(Ink.mint) }
@@ -90,21 +96,21 @@ class Review(val s:Studio){
             row(slider,button("Level line"){ updateLine(line.copy(tilt=0.0)) })
             panel.addView(caption)
         }
-        movie.trackView(refField){it.sky}
-        movie.trackView(noiseField){it.sky}
+        movie.trackView(refField){it.sky && setup(it)}
+        movie.trackView(noiseField){it.sky && setup(it)}
         movie.group({ it.sky && it!=OutputMode.FINDER }){
             row(button("Analyze"){ analyze(false) },button("Review"){ gallery() },button("Trace"){ trace() })
         }
-        movie.group({ it==OutputMode.FINDER && sky!=null }){
+        movie.group({ it==OutputMode.FINDER && sky!=null && !adjusting }){
             row(button("Trace"){ trace() },button("Class / width"){ adjust() },button("Metadata"){ metadata() })
         }
         panel.addView(details)
         val analyzeStart=panel.childCount
-        movie.trackView(details){it.sky && sky!=null}
+        movie.trackView(details){it.sky && sky!=null && !adjusting}
         row(button("Protect areas"){ editProtection() })
         row(button("Horizon"){ boundary() },button("Aligned"){ alignment() },button("Original"){ selected=null;show(index) })
         row(button("Manual alignment • match 4 stars"){ matchManually() })
-        movie.track(analyzeStart){ it.sky && sky!=null }
+        movie.track(analyzeStart){ it.sky && sky!=null && !adjusting }
         val normalStart=panel.childCount
         row(button("Crop"){ crop(false) },button("Bright crop"){ crop(true) },button("Metadata"){ metadata() })
         row(button("Accept"){ edit { accepted=true;reviewed=true } },button("Reject"){ edit { accepted=false;reviewed=true } },
@@ -113,7 +119,7 @@ class Review(val s:Studio){
         val historyStart=panel.childCount
         row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) })
         movie.track(historyStart){ it.sky && it!=OutputMode.FINDER && sky!=null }
-        movie.group({ it.sky && sky!=null }){ row(button("Bulk ≥"){ bulk() }) }
+        movie.group({ it.sky && sky!=null && !adjusting }){ row(button("Bulk ≥"){ bulk() }) }
         movie.group({ it==OutputMode.COMPOSITE }){
             row(field("Background",stack))
             row(adjustment("Sky feather %",feather,0,10))

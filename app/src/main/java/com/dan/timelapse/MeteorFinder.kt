@@ -3,8 +3,7 @@ package com.dan.timelapse
 import android.app.AlertDialog
 import android.view.Gravity
 import android.widget.TextView
-import java.text.DateFormat
-import java.util.Date
+
 
 /** A view of the analysis, never a destructive change to the user's input selection. */
 data class Hit(val frame:Int,val lines:List<Streak>)
@@ -24,7 +23,7 @@ fun shortlist(lines:List<Streak>,included:(Int)->Boolean):List<Hit> {
 class MeteorFinder(private val s:Studio){
     private val review get()=s.review
     val enabled get()=s.movie.mode.selectedItemPosition==OutputMode.FINDER.ordinal
-    private val caption=s.label().apply { gravity=Gravity.CENTER;setTextColor(Ink.mint) }
+    private val caption=s.label().apply { maxLines=2;ellipsize=android.text.TextUtils.TruncateAt.END; gravity=Gravity.CENTER;setTextColor(Ink.mint) }
     private var hits=emptyList<Hit>()
     private var lines=emptyList<Streak>()
     private var skipped=emptyList<Int>()
@@ -66,10 +65,10 @@ class MeteorFinder(private val s:Studio){
     }
 
     fun controls()=with(s){
-        movie.group({it==OutputMode.FINDER}){
+        movie.group({it==OutputMode.FINDER && !review.adjusting}){
             panel.addView(caption)
         }
-        movie.group({it==OutputMode.FINDER && lines.isNotEmpty()}){
+        movie.group({it==OutputMode.FINDER && !review.adjusting && lines.isNotEmpty()}){
             panel.addView(finderDetails)
             val actions=android.widget.LinearLayout(s).apply { gravity=Gravity.CENTER_VERTICAL }
             actions.addView(symbol(R.drawable.studio_left,"‹ Streak"){ if(!busy)step(-1) },dp(48),dp(48))
@@ -93,12 +92,12 @@ class MeteorFinder(private val s:Studio){
                     button("Full frame"){ review.selected?.let { review.select(it) } ?: photos() })
             }
         }
-        movie.group({it==OutputMode.FINDER && review.sky!=null}){
+        movie.group({it==OutputMode.FINDER && !review.adjusting && review.sky!=null}){
             row(button("Photo list"){ photos() },button("Unaligned"){ failures() })
         }
         movie.group({it.sky && repeats>0}){ row(repeatButton) }
     }
-    private val finderDetails:TextView=s.label().apply { gravity=Gravity.CENTER }
+    private val finderDetails:TextView=s.label().apply { maxLines=2;ellipsize=android.text.TextUtils.TruncateAt.END; gravity=Gravity.CENTER }
     fun describe(c:Streak?){
         val i=lines.indexOfFirst { it===c }
         finderDetails.text=if(i<0 || c==null)"" else {
@@ -118,7 +117,7 @@ class MeteorFinder(private val s:Studio){
     }
     fun ready(){
         s.workspace.select(1)
-        lines.firstOrNull()?.let { review.select(it) } ?: s.show(s.frames.indexOf(review.sky!!.ref))
+        (lines.firstOrNull { !it.reviewed && !it.accepted } ?: lines.firstOrNull())?.let { review.select(it) } ?: s.show(s.frames.indexOf(review.sky!!.ref))
     }
     private fun step(delta:Int){
         if(lines.isEmpty()){photos();return}
@@ -161,18 +160,20 @@ class MeteorFinder(private val s:Studio){
     }
     fun photos(){
         val sky=review.sky ?: return s.message(s.local("Scan first"))
-        if(hits.isEmpty())return s.message(s.local(if(repeats>0)"Check Show repeats" else "No hits. Inspect frames or trace manually."))
-        val date=DateFormat.getDateTimeInstance()
-        val names=hits.map { hit->
-            val f=sky.frames[hit.frame]
-            val stamp=if(f.time>0)date.format(Date(f.time)) else ""
-            val best=hit.lines.first()
-            "${f.name}  $stamp\n${s.local(best.label)} · ${(best.score*100).toInt()}% · ✓ ${hit.lines.count { it.accepted }}/${hit.lines.size}"
+        openQueue(sky)
+    }
+    internal fun openQueue(sky:Sky)=s.reviewQueue(sky,lines){ item->
+        val streak=item.streak
+        if(streak!=null && !visible(streak)){
+            showRepeats=true
+            rebuild()
         }
-        AlertDialog.Builder(s).setTitle(s.local("Candidate photos by line score")).setItems(names.toTypedArray()){_,i->
-            val group=hits[i].lines
-            review.select(group.firstOrNull { !it.reviewed && !it.accepted } ?: group.first())
-        }.show()
+        s.workspace.select(1)
+        if(streak!=null)review.select(streak)
+        else {
+            review.selected=null
+            s.show(s.frames.indexOf(sky.frames[item.frame]))
+        }
     }
     private fun failures(){
         val sky=review.sky ?: return s.message(s.local("Scan first"))
