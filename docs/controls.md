@@ -220,7 +220,7 @@ JPEG is smaller and easy to share. PNG avoids extra compression loss and usually
 
 ## Finding and reviewing meteors
 
-**Scan / Analyze**
+**Scan / Rescan / Analyze**
 
 Compare at least two same-size photos of one view. A new scan replaces the current alignment, traces and decisions.
 
@@ -391,3 +391,7 @@ Dim the screen and tint the editor red to protect night vision. Saved colours st
 **Test JPEG speed**
 
 Time full-size JPEG decoding for selected photos and save a diagnostic report without images or GPS coordinates.
+
+**Show base**
+
+Open the excluded base photo in Frames. Tap Restore to use the analysis again.

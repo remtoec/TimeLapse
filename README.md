@@ -1,12 +1,16 @@
-# TimeLapse Astro 2.8
+# TimeLapse Astro 2.9
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49677602282/artifacts/16943859570) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49679526443/artifacts/16944873795) · [Installation and signature compatibility](BUILDING.md)
 
 Extract **app-astro.apk**. All six modes and the classic editor are in this one app. Keep any older installation that holds projects you need. Android blocks updates signed with a different key.
 
 解壓縮後開啟 **app-astro.apk**。六種模式及傳統編輯器已整合在同一個程式。若舊版仍有重要專案，請勿解除安裝。簽署憑證不同時，Android 會阻止覆蓋安裝。
 
 [English guide](docs/studio.md) · [香港繁體中文操作指南](docs/studio-hk.md) · [Video implementation and tests](docs/video-export.md) · [Control reference](docs/controls.md) · [操作速查表](docs/controls-hk.md)
+
+The bottom buttons follow your progress. Start with **Folder**, then use **Scan** in Meteor Finder. **Choose merge** appears after you keep a streak. Photo and video modes show the appropriate export when ready.
+
+底部按鈕會隨進度改變。先按「選擇資料夾」，進入「流星篩選」後按「掃描」。保留光跡後便可「選擇合成方式」，再匯出相片或影片。
 
 ## Start with your photos
 
@@ -39,7 +43,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-3a6e7f02)
+[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-cf5bb4ed)
 
 ## Full HD+ workspace
 

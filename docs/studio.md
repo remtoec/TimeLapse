@@ -1,6 +1,21 @@
-# TimeLapse Astro 2.8
+# TimeLapse Astro 2.9
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
+
+## Follow the bottom buttons
+
+The mint button changes as you work. You can always use the mode menu and the Frames, Settings and Presets tabs.
+
+| What you see | What to do |
+| --- | --- |
+| Folder or Pick photos | Import a folder or select individual JPEGs. Use Reopen or Last scan if you already started. |
+| Frames | Select at least two photos for meteor analysis. Restore a photo if everything is excluded. |
+| Scan | Adjust the line, then scan your selected photos. Rescan asks before replacing existing decisions. |
+| Photo list | Open a candidate. Check its location and crop before keeping it. The lower count shows visible streaks still to review. |
+| Trace | No visible lines are available. Inspect the timeline or choose a registered source and draw the streak yourself. Check hidden repeats and unaligned frames separately. |
+| Show base | The reference was excluded. Open it and tap Restore to reuse the analysis. |
+| Choose merge | At least one streak is kept. Review any remaining lines first if needed. Choose a still or animation. |
+| Export photo or Export MP4 | Check the format or duration, preview, then export. For a background alone, use Save background in Meteor Composite. |
 
 ## Get help while editing
 

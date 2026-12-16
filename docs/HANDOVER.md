@@ -19,7 +19,13 @@ The last documented milestone is b458c45 on codex/astro-arm64. Read [the workflo
 | Runtime | Studio.work, ProcessingService.kt, VideoEncoder | Work and state belong to an Activity. The foreground service supports long work, but process death still interrupts it. |
 | Delivery | app/build.gradle, android-build.yml | Development certificates vary by runner. Permanent protected signing and a tested upgrade are still required. |
 
-## First implementation slice
+## Implementation starting at cf5bb4ed
+
+The first pass adds `Workflow.kt` for action selection and `Timeline.kt` for preview ownership and thumbnail caching. `Workspace.refresh` binds labels, icons, actions and guide keys from the same plan. `Studio.show` issues a request ticket. `displayResult` supersedes timeline reads when a crop or render reaches the screen. Replacement imports and project loads evict cached content. The cache budget is one sixty-fourth of managed heap capacity, clamped from 512 KiB through 4 MiB. Only the sampled 256-pixel-edge thumbnails are cached. Cache hits still require a larger preview decode for inspection.
+
+See [workflow tests](../app/src/test/java/com/dan/timelapse/WorkflowTest.kt) and [emulator tests](../app/src/androidTest/java/com/dan/timelapse/StudioExportTest.kt). Confirmed cache reuse alone does not establish a frame rate or latency improvement on the phone. The next performance experiment should record the number of actual source opens and the time from touch to the correct sharp preview for a fixed forward and reverse scrub.
+
+### Acceptance criteria for the first pass
 
 1. Derive the bottom actions from selection and review state in a JVM-testable function. Offer import on an empty timeline. Give Scan primary emphasis before review, show the count left to review, and promote merge when a streak is kept. Explain blocked actions in English and Hong Kong Chinese. Retain a route to inspect missed frames. Keep the export estimate visible once ready.
 2. Give each preview request a generation. Reject stale bitmap, thumbnail and error callbacks, including repeat visits to one frame. Keep only a byte-limited cache of sampled thumbnails. Invalidate on new imports and memory pressure. Never recycle a bitmap still owned by the UI. Keep full-size inspection out of the cache.

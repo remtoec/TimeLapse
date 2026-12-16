@@ -1,5 +1,13 @@
 # TimeLapse development record
 
+## 2.9 Workflow and timeline
+
+* **IMPLEMENTED AND TESTED** — [Handover](docs/HANDOVER.md) and task-based README landed first in ef4409e. The follow-up cf5bb4ed centralizes the bottom actions. Empty, excluded, unscanned, missing-base, manual trace, review, merge and export routes have JVM coverage. Direct analysis also asks before replacing existing decisions.
+* **IMPLEMENTED AND TESTED** — All 14 local JVM tests passed. Debug lint finished with 0 errors and 152 warnings. Preview requests reject stale callbacks on an A → B → A sequence. The native host suite passed with the same synthetic tripod rejection and 2/6 JPEG line precision as 2.8. No detector thresholds changed.
+* **IMPLEMENTED AND TESTED** — [Android 15 and artifact verification](docs/video-export.md#verified-build-cf5bb4ed) passed. The test checked the new action labels, cache reuse, scan recovery and all output modes. The downloaded development APK uses a different signing certificate from 2.8.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Verify thumb reach, the language layout with large fonts, peak memory and rapid back-and-forth scrubbing over the full OM-1 sequence. LRU thumbnail reuse does not remove full preview decoding or guarantee a particular playback rate.
+* **PARTIALLY IMPLEMENTED** — Action gating covers the common selection and meteor prerequisites. Mixed resolutions, missing content grants and insufficient space can still reach worker checks. The next work is persistent signing, project portability, and job ownership across interruption. See the handover for tests.
+
 ## 2.8 Tilted sky, recovery and cleanup
 
 * **IMPLEMENTED AND TESTED** — [One ARM64 download](docs/video-export.md#verified-build-3a6e7f02). The local build, Android test compilation and 11 JVM tests passed. Debug lint reported 0 errors and 154 warnings. Cleanup tests verify protection of active movies, unrelated files and both private saves.

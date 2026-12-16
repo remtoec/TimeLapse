@@ -1,5 +1,11 @@
 # TimeLapse Astro export implementation
 
+## Workflow and thumbnail reuse in 2.9
+
+The same action plan drives both labels and tap handlers. On an empty timeline, import actions occupy the bottom bar. A missing reference leads to Show base. No visible candidates leads to manual tracing. An accepted streak enables merge. Export modes retain separate preview and save actions. A background-only still remains available through Save background.
+
+The timeline keeps a single decoder worker and one pending request. Every selection receives a monotonically increasing ticket. A stale worker may finish decoding the JPEG in progress, but its result cannot replace the current image. Only a private, undisplayed preview is recycled directly. Thumbnails in the LRU cache can also be held by the five visible ImageViews. Eviction releases the cache reference, leaving Android to reclaim unreferenced bitmaps. Memory pressure evicts the cache. Import and project replacement clear the cached URI mapping.
+
 ## Sky boundary and storage in 2.8
 
 **Geometry.** The sky boundary is defined on the EXIF-oriented image. The centre height and right-minus-left height are stored as fractions. At horizontal fraction x the height is centre + tilt × (x − 0.5). Drag events are converted through the live zoom rectangle. Moving the centre preserves the slope until an endpoint reaches the permitted range. Each ring pivots the line around its centre. The numeric control rounds to the nearest percentage for display. Earlier projects default to zero tilt.
@@ -120,6 +126,17 @@ Use a clean test runner with no other device connected. The script creates or re
 3. Repeat with 435 selected photos, stride 1. Expect 435 video frames and 14.5 seconds before any holds. Record codec name, dimensions and measured time. Repeat with HEVC and 4K if the phone accepts those settings.
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
+
+## Verified build cf5bb4ed
+
+[Actions run 49679526443](https://github.com/remtoec/TimeLapse/actions/runs/49679526443) built [TimeLapse Astro 2.9](https://github.com/remtoec/TimeLapse/actions/runs/49679526443/artifacts/16944873795). The downloaded APK passed checksum, APK signature, ZIP alignment and ARM64 ELF alignment checks. It has one launcher, package `com.dan.timelapse.astro`, version code 17 and target API 37.
+
+* APK SHA-256 `9df449052f93c6e4bb13f2f47ec5a7bd6223d784ab91503b1aad7fe2d8d4d348`
+* Certificate SHA-256 `36c401499c4ad61b610aec94aefb6da191686835375f745d9d8a0d1d06cf45ed`
+
+This development certificate differs from the 2.8 build below. Android blocks a direct upgrade between those two packages. Preserve any installation containing private project data. See [signing and compatibility](../BUILDING.md#existing-installations).
+
+The [Android 15 emulator suite](https://github.com/remtoec/TimeLapse/actions/runs/49679526443/artifacts/16943829163) passed in 89.775 seconds. It checked import, scan, candidate list and merge actions, reusing the same cached thumbnail during a forward and reverse step, grouped import, recovery, tilted geometry, photo exports and four MP4s. Independent ffprobe checks returned H.264, 360 × 480, 60 frames at 30 fps and 2 seconds for each movie. The emulator used the x86_64 debug build. Physical ARM64 timing, heat and codec behavior remain unmeasured.
 
 ## Verified build 3a6e7f02
 
