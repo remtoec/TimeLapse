@@ -222,6 +222,10 @@ Edit the line on the photo for a new scan. Tap again to restore the scanned line
 
 Remove the tilt and keep the centre at the same height.
 
+**Interrupted video**
+
+Save current edits first. Reopen checks JPEG access and space, then restores the video timeline and settings. Review them and tap Export MP4 to encode from the beginning. Discard forgets this request only.
+
 **Resume scan**
 
 Reconnect the original JPEGs. Astro checks completed frames and continues the interrupted meteor scan with its saved settings. Success replaces the timeline and Last scan. Save current edits first. Discard removes only unfinished progress.

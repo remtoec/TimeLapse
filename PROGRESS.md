@@ -1,5 +1,13 @@
 # TimeLapse development record
 
+## 2.16 Video restart
+
+* **IMPLEMENTED AND TESTED** — Android 15 emulator tests passed after an intentional force-stop during video work and fresh 60-frame export. The scan recovery check also passed.
+
+* **IMPLEMENTED AND TESTED** — 17 JVM tests, local assembly, Android test compilation and [download checks](docs/video-export.md#verified-build-3f3acf71) passed. Debug lint reported 0 errors and 167 warnings.
+* **PARTIALLY IMPLEMENTED** — A private snapshot supports restarting an interrupted export at frame zero. Recovery validates headers and space and can recognize an already published output. Matching dimensions do not establish byte identity. An in-progress encoder is still Activity-owned.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check foreground timeouts, removal of external storage and free space under One UI. Verify pending MediaStore behavior if interrupted while copying a large movie.
+
 ## 2.15 Meteor layer and landscape
 
 * **IMPLEMENTED AND TESTED** — [Android 15 integration and ARM64 package checks](docs/video-export.md#verified-build-d577c0e3) passed, including a transparent PNG read back from MediaStore and a separate foreground in a linear-light composite.

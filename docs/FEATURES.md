@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.15 feature status
+# TimeLapse Astro 2.16 feature status
 
 The [test record](video-export.md) separates host measurements, Android 15 x86_64 emulator output and static ARM64 APK checks. No physical S25 Ultra, Samsung Gallery, production signing certificate, or original Hokkaido sequence was available for this run. Tested means the specific check described here passed. Real-world accuracy and sustained phone performance remain open.
 
@@ -28,7 +28,7 @@ The [test record](video-export.md) separates host measurements, Android 15 x86_6
 | Project and scan recovery | IMPLEMENTED AND TESTED | Private manual save, completed scan and separate interrupted meteor scan. Portable JSON relinks exact JPEGs. Reviewed edits need explicit save. |
 | File checking and grouping | IMPLEMENTED AND TESTED | Explicit review before excluding duplicate copies. Composition grouping uses sampled landscape features. It cannot reliably distinguish all dark or featureless views. |
 | Timing and presets | IMPLEMENTED AND TESTED | Seven starting recipes. Animation tests cover arrivals, ties, compact spacing, overlap and brightness envelopes. |
-| Foreground jobs and resource controls | PARTIALLY IMPLEMENTED | Scan worker attaches to replacement screens, thermal throttling, profile controls and progress. Other operations remain Activity-owned. Grouping and interrupted MP4 export restart from the beginning. |
+| Foreground jobs and resource controls | PARTIALLY IMPLEMENTED | Scan worker attaches to replacement screens, thermal throttling, profile controls and progress. Other operations remain Activity-owned. Grouping still restarts. A saved video request restores the timeline for a new encode from frame zero. |
 | Performance and diagnostics | IMPLEMENTED BUT DEVICE TESTING REQUIRED | Optional full-size decode tests for 100, 500, 1,000 and 3,000 frames disclose repeated inputs. Sampled memory can miss transient peaks. |
 | Sky mask | PARTIALLY IMPLEMENTED | Move and rotate a straight line and draw a protected boundary. Freehand paint and erase, polygon operations, inversion and feathered edge editing remain open. |
 | Wide-angle registration | PARTIALLY IMPLEMENTED | Robust star correspondences and direct homographies. Calibration, explicit spherical rotation, keyframes, lens profiles and original-scale error benchmarks remain open. |

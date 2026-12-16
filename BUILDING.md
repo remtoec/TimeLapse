@@ -3,7 +3,7 @@
 ## Install on a phone
 
 1. Download the **TimeLapse-Astro** artifact from the [Android APK workflow](https://github.com/remtoec/TimeLapse/actions/workflows/android-build.yml?query=branch%3Acodex%2Fastro-arm64). GitHub requires sign-in. Choose a successful build on the development branch. APK artifacts expire after 30 days. Test evidence contains synthetic media and logs only.
-2. Extract the ZIP in My Files. Check the APK SHA-256 against the [verification record](docs/video-export.md#verified-build-d577c0e3). Open **app-astro.apk**. Only allow an installer you trust.
+2. Extract the ZIP in My Files. Check the APK SHA-256 against the [verification record](docs/video-export.md#verified-build-3f3acf71). Open **app-astro.apk**. Only allow an installer you trust.
 3. Open **TimeLapse Astro**, select **Frames → Folder**, and grant access to your JPEG folder. All six modes are available in the top menu. The classic editor is on the Frames tab.
 
 ## Existing installations
@@ -14,7 +14,7 @@ Older Studio and original TimeLapse installations have separate private storage.
 
 From 2.10 onward, use **Frames → Back up project** first. Copy the JSON out of Downloads and keep all original JPEGs. Test a restore on another device before removing an installation. Version 2.9 has no portable export. Its private review history cannot be migrated by installing an incompatible build.
 
-The emulator upgrade check installs two debug packages from the same checkout with version codes 17 and 23 and the same temporary key. It verifies that a file survives an in-place update. It does not test private signing, a historical APK or an upgrade between hosted builds.
+The emulator upgrade check installs two debug packages from the same checkout with version codes 17 and 24 and the same temporary key. It verifies that a file survives an in-place update. It does not test private signing, a historical APK or an upgrade between hosted builds.
 
 ## Cloud terminal
 

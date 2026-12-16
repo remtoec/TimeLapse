@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.15
+# TimeLapse Astro 2.16
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49748513524/artifacts/16975222646) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49749533937/artifacts/16975123717) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -63,6 +63,12 @@ Reconnect your JPEGs and open **Frames → Resume scan**. Astro checks the compl
 
 重新連接原相片，選「相片 → 繼續掃描」。程式會先核對已分析的相片，再沿用已完成的量度結果。請保留原有檔案位置，並先儲存目前的修改。「上次掃描」仍會開啟最近一次已完成的結果。[續掃步驟](docs/studio-hk.md#繼續篩選流星)
 
+## After an interrupted video export
+
+Open **Frames → Interrupted video → Reopen**. Reconnect the same folder first. Check the restored settings and tap **Export MP4**. Astro encodes a new movie from the first frame. The unfinished request is separate from your manual project. [Video recovery](docs/studio.md#restart-an-interrupted-movie)
+
+先重新連接原相片資料夾，再選「相片 → 未完成的影片 → 重新開啟」。檢查還原的設定，按「匯出 MP4」由第一格重新製作。未完成的影片設定與手動儲存的專案分開保存。
+
 ## Working safely
 
 **Sky boundary** · On the photo, drag the solid centre dot up or down. Drag an outer ring to tilt the line. **Frames → Last scan** reopens the latest completed grouping or meteor analysis. Save later decisions with **Save project**. **Temporary files** shows the amount of removable working data.
@@ -83,7 +89,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-d577c0e3)
+[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-3f3acf71)
 
 ## Full HD+ workspace
 

@@ -127,6 +127,15 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 3f3acf71
+
+[Actions run 49749533937](https://github.com/remtoec/TimeLapse/actions/runs/49749533937) built [Astro 2.16-dev](https://github.com/remtoec/TimeLapse/actions/runs/49749533937/artifacts/16975123717). Version code 24 targets API 37 with the existing launcher. The downloaded ARM64 APK passed signature, checksum and 16 KiB ZIP and library alignment checks. Temporary certificate differs from 2.15.
+
+* APK SHA-256 `713a780218244660c80453b7399be10b997520b269c46af54c6b95fb47de8727`
+* Certificate SHA-256 `5949b84aa7ada7a335dada479231c368bca7652c21bf92f44221f7bd1affa0e4`
+
+The [Android 15 emulator tests](https://github.com/remtoec/TimeLapse/actions/runs/49749533937/artifacts/16975818307) passed including separate process kills during scan and video work. The new process recovered a 61-photo timeline with one exclusion and 3 Mbps bitrate, restarted from frame zero and verified 60 frames and removal of the request. FFprobe decoded four AVC files, each 360 × 480, 60 frames, 30 fps, 2 seconds.
+
 ## Verified build d577c0e3
 
 [Actions run 49748513524](https://github.com/remtoec/TimeLapse/actions/runs/49748513524) built [Astro 2.15-dev](https://github.com/remtoec/TimeLapse/actions/runs/49748513524/artifacts/16975222646). The downloaded ARM64 package passed checksum, signature and 16 KiB ZIP and ELF alignment checks. Version code 23 targets API 37 with one launcher. The temporary signer differs from 2.14.

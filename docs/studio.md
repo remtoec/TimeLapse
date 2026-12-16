@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.15
+# TimeLapse Astro 2.16
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,15 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Restart an interrupted movie
+
+After the file checks, Astro keeps one private export request before encoding begins. If the process stops during a timelapse, meteor movie or trail movie, reconnect storage and save any new edits before reopening the request.
+
+1. Open **Frames → Interrupted video → Reopen**. This button appears only when a request is present. Astro checks access, JPEG dimensions and estimated free space. Keep the same unedited originals. A same-size replacement can pass these checks.
+2. Check the restored timeline, exclusions, mode and settings. If a finished movie is already linked to the request, Astro can open it directly. Check Movies/TimeLapse before exporting another copy.
+3. Tap **Export MP4** and confirm replacement of the saved request. The encoder restarts at frame zero, with fresh codec capability checks. It cannot append to a partial MP4. A complete export clears the request.
+4. **Discard** forgets the request. **Temporary files** can remove abandoned cache movies. Neither action removes the source photos, manual project or finished movies. The in-app Cancel button clears an active encode request. An Android notification stop, an error or an interruption may leave it available.
 
 ## Choose a landscape and save a layer
 
