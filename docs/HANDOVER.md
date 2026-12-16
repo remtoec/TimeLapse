@@ -2,7 +2,13 @@
 
 ## Current checkpoint
 
-2.24-dev, code 32, source 67f5e1ba on codex/astro-arm64. [Build and evidence](video-export.md#verified-build-67f5e1ba) passed. Resume at [Reviewed trail filtering](#reviewed-trail-filtering-in-224) for the next foreground task. The starting point below is historical. Check signing before installing over any saved projects.
+2.25-dev, code 33, source c41518ad on codex/astro-arm64. [Build and evidence](video-export.md#verified-build-c41518ad) passed. Resume at [Reviewed trail filtering](#reviewed-trail-filtering-in-224) for the next foreground task. The starting point below is historical. Check signing before installing over any saved projects.
+
+## Responsive editor in 2.25
+
+Read the [layout guide and comparison](editor-layout.md) before adding controls. StudioLayout owns split bounds and keyboard behaviour. Workspace owns the pinned Frames filmstrip and tabs. EditorTools handles expandable rows, sliders and switches. Preserve field instances when hiding sections so presets, restoration and serialization continue to work. Movie provides the video summary. Keep MeteorFinder decisions visible before inspection tools.
+
+The Full HD+ emulator workflow passed in both orientations. Check large fonts, soft keyboard, night mode, TalkBack and zh-HK on One UI. For the next functional milestone keep the independent static trail foreground selection described below.
 
 ## Start with the photograph
 

@@ -127,6 +127,15 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build c41518ad
+
+[GitHub run](https://github.com/remtoec/TimeLapse/actions/runs/49818543979) and [2.25 download](https://github.com/remtoec/TimeLapse/actions/runs/49818543979/artifacts/17008484171). The APK has version code 33, package com.dan.timelapse.astro and a single Studio launcher. Checksum, signing and 16 KiB ZIP and ELF alignment checks passed for ARM64. The target SDK is 37. The temporary certificate differs from 2.24. Follow [backup instructions](../BUILDING.md) before switching.
+
+* APK SHA-256 `c7e5f906198638bfb1885f09300b6a059de4e365b9abb6bc60b0808c83d02c23`
+* Certificate SHA-256 `5875661835383adc3618c10759b11244db50829870d4d27016546a3d82138305`
+
+[Test evidence](https://github.com/remtoec/TimeLapse/actions/runs/49818543979/artifacts/17008534306) includes 14 synthetic captures. The Android emulator export test and both recovery tests passed. Interruption logs record deliberate process stops. The upgrade marker was retained in the test environment. That check does not establish signer compatibility between hosted APKs. FFprobe decoded 60 frames from each of four 360 × 480 AVC clips at 30 fps, 2 seconds each. These small fixtures do not establish Galaxy hardware encoder performance.
+
 ## Verified build 67f5e1ba
 
 [GitHub build](https://github.com/remtoec/TimeLapse/actions/runs/49812544572) and [TimeLapse Astro 2.24 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49812544572/artifacts/17005984813). The downloaded app-astro.apk passed checksum, signing, 16 KiB ZIP and ELF alignment checks on all three libraries. Version code 32 targets API 37. Package com.dan.timelapse.astro has one Studio launcher. The temporary certificate differs from 2.23 and 2.20. Read [installation and backup instructions](../BUILDING.md) before changing builds.

@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.24
+# TimeLapse Astro 2.25
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49812544572/artifacts/17005984813) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49818543979/artifacts/17008484171) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -15,6 +15,14 @@ Extract **app-astro.apk**. All six modes and the classic editor are in this one 
 The bottom buttons follow your progress. Start with **Folder**, then use **Scan** in Meteor Finder. **Choose merge** appears after you keep a streak. Photo and video modes show the appropriate export when ready.
 
 底部按鈕會隨進度改變。先按「選擇資料夾」，進入「流星篩選」後按「掃描」。保留光跡後便可「選擇合成方式」，再匯出相片或影片。
+
+## A workspace for your photos
+
+Drag the short bar under the timeline to give the photograph or controls more room. Tap it to cycle through sizes. Turn the phone sideways for a split view. **Frames** keeps the filmstrip visible as you scroll. **Settings → Video output** shows the selected resolution, frame rate and codec before you expand it. **Frames → Project tools** holds backup, restore, cleanup and the classic editor.
+
+上下拖動時間軸下方的短橫條，調整相片和工具區的比例。輕按可切換大小。橫向使用時左右分欄。「相片」分頁會固定顯示縮圖。「設定 → 影片輸出」會顯示解像度、幀率和編碼。「相片 → 專案工具」可備份、還原、清除暫存檔及進入傳統編輯器。
+
+[Editor layout and control map](docs/editor-layout.md)
 
 **Interrupted while sorting a large folder?** Use **Frames → Resume grouping** with the original files attached. Save any current edits first. Recovery reopens the timeline from the start of grouping.
 
@@ -49,9 +57,9 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 
 ## Check a bulk transfer
 
-**Frames → Check files** reads the selected JPEGs. Exact duplicate copies are preselected for exclusion. Check the list before confirming. Missing files, different resolutions and possible time gaps are listed for inspection. No original files are deleted.
+**Frames → Source photos → Check files** reads the selected JPEGs. Exact duplicate copies are preselected for exclusion. Check the list before confirming. Missing files, different resolutions and possible time gaps are listed for inspection. No original files are deleted.
 
-「相片 → 檢查檔案」會讀取已選 JPEG。完全相同的副本會預先勾選，確認前請先核對清單。遺失的檔案、不同尺寸及可能的拍攝空檔只供檢查。原檔不會刪除。
+「相片 → 原相片 → 檢查檔案」會讀取已選 JPEG。完全相同的副本會預先勾選，確認前請先核對清單。遺失的檔案、不同尺寸及可能的拍攝空檔只供檢查。原檔不會刪除。
 
 ## Review a faint streak
 
@@ -73,9 +81,9 @@ Choose **Meteor Animation → Fade**. For a compact highlight reel, enable **Ski
 
 ## Move a project between phones
 
-Choose **Frames → Back up project**. Keep the **Astro-project** JSON in **Download/TimeLapse** and all the original JPEGs, including excluded frames. **Restore backup** asks you to pick the JSON and then the JPEGs. It matches the contents of each file. [Backup instructions](docs/studio.md#back-up-a-night-of-work)
+Choose **Frames → Project tools → Back up project**. Keep the **Astro-project** JSON in **Download/TimeLapse** and all the original JPEGs, including excluded frames. **Restore backup** asks you to pick the JSON and then the JPEGs. It matches the contents of each file. [Backup instructions](docs/studio.md#back-up-a-night-of-work)
 
-按「相片 → 備份專案」。請保留 Download/TimeLapse 內的 **Astro-project** JSON 檔案及全部原相片，包括已剔除的相片。「從備份還原」會要求先選 JSON，再選原相片並核對檔案內容。[備份及還原步驟](docs/studio-hk.md#備份整晚的拍攝專案)
+按「相片 → 專案工具 → 備份專案」。請保留 Download/TimeLapse 內的 **Astro-project** JSON 檔案及全部原相片，包括已剔除的相片。「從備份還原」會要求先選 JSON，再選原相片並核對檔案內容。[備份及還原步驟](docs/studio-hk.md#備份整晚的拍攝專案)
 
 ## Continue an interrupted meteor scan
 
@@ -109,7 +117,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-67f5e1ba)
+[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-c41518ad)
 
 ## Full HD+ workspace
 
@@ -123,7 +131,7 @@ Read the [engineering handover](docs/HANDOVER.md) for the code map, current risk
 
 ## Classic editor
 
-The original controls below are available under **Classic editor**.
+Open **Frames → Project tools → Classic editor** to find the original controls below.
 
 Create timelapse videos from another video or a series of photos (the photos will be sorted alphabetically).
 

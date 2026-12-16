@@ -1,6 +1,20 @@
-# TimeLapse Astro 2.24
+# TimeLapse Astro 2.25
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
+
+## Give the photo more room
+
+After importing, drag the short bar below the timeline **down** to inspect the photo or **up** to expose more controls. A tap cycles through three positions. Tap the expand icon on the picture to hide controls, then tap it again to return. Landscape uses a split view. The lower mint action stays in reach as you scroll the controls.
+
+| Task | Where to look |
+| --- | --- |
+| Review a batch | **Frames** pins five neighbouring photos. Tap a thumbnail or scrub above the tabs. Expand **Sequence order**, **Range** or **Source photos** as needed. |
+| Find a faint meteor | **Settings** in Meteor Finder. Slide **Strictness** or tap the number to enter an exact value. Use 2 for a more sensitive scan. |
+| Review streaks | Use the arrows beside Skip and Keep to move between streaks. The arrows beside the scrubber move between photos. Curved arrows undo or redo a decision. Expand **Inspect streak** for crop and full-frame views. |
+| Change export quality | **Settings → Video output** opens resolution, FPS, codec and bitrate. The collapsed row summarizes the requested settings. The export result reports actual dimensions and encoder. |
+| Fine-tune an effect | Open **Trail adjustments** or **Animation timing**. Drag a slider to explore a value or tap its number. Press Preview to render changes. |
+| Manage projects | **Frames → Project tools** holds backup, restore, temporary files and the classic editor. **Last scan** and recovery actions remain separate. |
+| Manage battery and heat | **Presets → Performance**. Red night mode has a dedicated switch. |
 
 ## Follow the bottom buttons
 
@@ -114,11 +128,11 @@ After the file checks, Astro keeps one private export request before encoding be
 
 ## Check files and measure speed
 
-After import, the app reports unreadable JPEGs by name (up to 20 examples). **Frames → Check files** checks the current selection again. Keep USB storage attached. Reading the full contents may take time. Files are compared using SHA-256. Same-looking photos, renamed files with altered metadata and different JPEG encodings may be distinct.
+After import, the app reports unreadable JPEGs by name (up to 20 examples). **Frames → Source photos → Check files** checks the current selection again. Keep USB storage attached. Reading the full contents may take time. Files are compared using SHA-256. Same-looking photos, renamed files with altered metadata and different JPEG encodings may be distinct.
 
 Only exact duplicate copies start checked. A checked row means **exclude**. Protected rows include saved analysis references and photos with reviewed or kept streaks. The **Check files** dialog prevents excluding those rows. Restore individual exclusions on the timeline, or cancel to leave everything unchanged. A gap means more than 1.8 times the typical positive EXIF interval among the selected photos. A break in shooting or an earlier exclusion can explain the gap. No frames are generated.
 
-Under **Presets → Test JPEG speed**, choose one pass or 100, 500, 1,000 or 3,000 full-size decodes. A test shorter than the selection takes the first frames. A longer one cycles through the photos. The report in Download/TimeLapse records whether photos repeated, elapsed time including pauses, throughput, median and 95th percentile decode time, sampled Java and native heaps, free storage and thermal readings. It includes device model and Android API level. It excludes filenames, URIs, photo data and coordinates. Memory samples can miss short peaks. Decoding speed is different from alignment or export speed.
+Under **Presets → Performance → Test JPEG speed**, choose one pass or 100, 500, 1,000 or 3,000 full-size decodes. A test shorter than the selection takes the first frames. A longer one cycles through the photos. The report in Download/TimeLapse records whether photos repeated, elapsed time including pauses, throughput, median and 95th percentile decode time, sampled Java and native heaps, free storage and thermal readings. It includes device model and Android API level. It excludes filenames, URIs, photo data and coordinates. Memory samples can miss short peaks. Decoding speed is different from alignment or export speed.
 
 ## Meteor Animation timing
 
@@ -147,9 +161,9 @@ One interrupted meteor scan is kept on this device. **Resume scan → Discard** 
 
 ## Back up a night of work
 
-Use **Frames → Back up project** while the right project is open. The app reads every original JPEG once, including excluded photos and other framing groups. Keep USB storage connected. Progress, pause and cancellation are available. Look for **Astro-project_…json** under **My Files → Internal storage → Download → TimeLapse**. Each backup has a separate name. Keep the JSON and the original JPEGs together when moving to another phone. The JSON alone cannot reproduce your photos.
+Use **Frames → Project tools → Back up project** while the right project is open. The app reads every original JPEG once, including excluded photos and other framing groups. Keep USB storage connected. Progress, pause and cancellation are available. Look for **Astro-project_…json** under **My Files → Internal storage → Download → TimeLapse**. Each backup has a separate name. Keep the JSON and the original JPEGs together when moving to another phone. The JSON alone cannot reproduce your photos.
 
-**To restore**, tap **Frames → Restore backup** and pick the project JSON. Then choose the JPEG folder or select all original JPEGs. Scanning a folder reads its direct children. For a large mixed folder, selecting only the relevant originals can save time. The app reads the JPEG contents again and matches exact copies even if files moved or changed names. Matching requires the original bytes. Editing, recompressing or stripping EXIF changes a file. For identical duplicates, keep their original filenames. If a match is missing or ambiguous, the current project stays open.
+**To restore**, tap **Frames → Project tools → Restore backup** and pick the project JSON. Then choose the JPEG folder or select all original JPEGs. Scanning a folder reads its direct children. For a large mixed folder, selecting only the relevant originals can save time. The app reads the JPEG contents again and matches exact copies even if files moved or changed names. Matching requires the original bytes. Editing, recompressing or stripping EXIF changes a file. For identical duplicates, keep their original filenames. If a match is missing or ambiguous, the current project stays open.
 
 After a successful restore, check the selected count, sky line and kept streaks. Tap **Save project** to update your private manual save. Restore replaces your working timeline, leaving the private manual and automatic files untouched. Save current changes before starting. A backup preserves the order, groups, exclusions, reviewed lines, alignments, boundaries and editing controls. It excludes image bytes, storage URIs, undo history, device performance policy and private preset slots. The JSON includes filenames, timestamps and file fingerprints. Treat it as private.
 
@@ -226,7 +240,7 @@ Older Studio projects and folder grants remain private to the older app. Keep an
 1. Download the [TimeLapse Astro ZIP](../README.md), extract **app-astro.apk** and install it. Open **TimeLapse Astro**. All modes are in this app.
 2. The **Mode** picker at the top defaults to **Timelapse**. Under **Frames**, tap **Folder** and select the directory containing the JPEG files. The file picker can open a USB drive if its provider exposes a directory. Keep it connected until export completes.
 3. Check the selected count and scrub the timeline. Tap **Exclude** or **Restore** to toggle the current picture. For a range, choose the first picture, tap **Mark start**, move to the other endpoint and tap **Exclude range** or **Restore range**. Both endpoints are included. Choose **Save project** to keep a private snapshot.
-4. Tap **Settings**. Start with 1080p, 30 fps, AVC, 12 Mbps and **Every Nth photo** set to 1. This preserves portrait orientation. A 3888 × 5184 JPEG fits inside the 1080p bounding box at 1080 × 1440 before codec alignment. Use 10 to try a shorter export. Setting 1 again restores every selected input.
+4. Tap **Settings → Video output**. Start with 1080p, 30 fps, AVC, 12 Mbps and **Every Nth photo** set to 1. This preserves portrait orientation. A 3888 × 5184 JPEG fits inside the 1080p bounding box at 1080 × 1440 before codec alignment. Use 10 to try a shorter export. Setting 1 again restores every selected input.
 5. Tap **Export MP4** at the bottom. **Preview** plays smaller frames inside Astro and creates no file. The import completion message only confirms that the sequence is ready.
 6. After verification, use **Play** or **Share** in the completion dialog. It shows the encoder, actual dimensions, frame count, frame rate, duration and filename. Look in **My Files → Internal storage → Movies → TimeLapse** for the MP4. JPEGs and PNGs are in **Pictures/TimeLapse**. Metadata and diagnostics are in **Download/TimeLapse**.
 
@@ -256,7 +270,7 @@ The picker and action buttons stay outside the scrollable controls. **Frames** h
 
 The first included frame anchors the landscape. Set **Sky area %** from the top of the image. A value of 70 protects the bottom 30%. A previous meteor horizon curve can also protect the foreground. No star alignment is applied. Progressive extends trails through the retained sequence. Comet decays brightness above the first frame. Fixed window uses two half-window maxima and drops groups of old frames. Build and fade appends a two-second fade after the hold for video. The corresponding still shows the accumulated result.
 
-Trail length controls the decay or approximate window in retained frames. The linear checkbox applies to Comet. Noise aware ignores small brightness increases. Lighten uses per-channel maxima. Intensity selects by summed RGB. Stride greater than one can leave gaps. A 435-frame progressive export with a two-second hold at 30 fps contains 495 frames and lasts 16.5 seconds.
+Trail length controls the decay or approximate window in retained frames. The linear switch applies to Comet. Noise aware ignores small brightness increases. Lighten uses per-channel maxima. Intensity selects by summed RGB. Stride greater than one can leave gaps. A 435-frame progressive export with a two-second hold at 30 fps contains 495 frames and lasts 16.5 seconds.
 
 ### Meteors
 

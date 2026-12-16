@@ -1,5 +1,11 @@
 # TimeLapse development record
 
+## 2.25 Responsive editor and meteor review
+
+* **IMPLEMENTED AND TESTED** — [Editor layout](docs/editor-layout.md), collapsible controls, pinned filmstrip, adjustable viewer, output summary and streamlined meteor review. All 23 local JVM tests passed. ARM64 assembly and Android test compilation passed. Debug lint reported 0 errors and 183 warnings.
+* **IMPLEMENTED AND TESTED** — [Workflow and APK](docs/video-export.md#verified-build-c41518ad). Android emulator workflow and both recovery tests passed. Inspected synthetic portrait and landscape captures and decoded four AVC videos.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check physical Galaxy ergonomics, accessibility, translated layouts, keyboard and low-light contrast. Hosted signing differs from 2.24. Back up before switching.
+
 ## 2.24 Selective aircraft and satellite masks
 
 * **IMPLEMENTED AND TESTED** — [Final workflow and verified download](docs/video-export.md#verified-build-67f5e1ba) passed with the isolated recovery fixture. Screen replacements during grouping and video encoding, independent force-stops, four decoded AVC clips and portrait and landscape captures passed.

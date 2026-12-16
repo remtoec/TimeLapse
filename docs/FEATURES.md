@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.24 feature status
+# TimeLapse Astro 2.25 feature status
 
 The [test record](video-export.md) separates host measurements, Android 15 x86_64 emulator output and static ARM64 APK checks. No physical S25 Ultra, Samsung Gallery, production signing certificate, or original Hokkaido sequence was available for this run. Tested means the specific check described here passed. Real-world accuracy and sustained phone performance remain open.
 
@@ -24,7 +24,7 @@ The [test record](video-export.md) separates host measurements, Android 15 x86_6
 
 | Area | Status | Current boundary |
 | --- | --- | --- |
-| One application, six modes, classic editor | IMPLEMENTED AND TESTED | One launcher, one development artifact. English and Hong Kong Chinese control references. Full HD+ emulator layouts. |
+| One application, six modes, classic editor | IMPLEMENTED AND TESTED | One launcher, one development artifact. English and Hong Kong Chinese control references. [Adjustable viewer, pinned filmstrip and grouped controls](editor-layout.md) verified at Full HD+ on emulator. |
 | Project and scan recovery | IMPLEMENTED AND TESTED | Private manual save, completed scan and separate interrupted meteor scan. Portable JSON relinks exact JPEGs. Scan settings compare input order, selection, reference, threshold, sky, size and detector revision. Reviewed edits need explicit save. |
 | File checking and grouping | IMPLEMENTED AND TESTED | Explicit review before excluding duplicate copies. Composition grouping uses sampled landscape features. It cannot reliably distinguish all dark or featureless views. |
 | Timing and presets | IMPLEMENTED AND TESTED | Seven starting recipes. Animation tests cover arrivals, ties, compact spacing, overlap and brightness envelopes. |

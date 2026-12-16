@@ -2,6 +2,30 @@
 
 [Workflow guide](studio.md) · [香港繁體中文](controls-hk.md)
 
+**Video output**
+
+Open to set resolution, frame rate, encoder and bitrate. The summary follows your selection.
+
+**Project tools**
+
+Back up or restore projects, check temporary files, or open the classic editor.
+
+**Source photos**
+
+Check your current sequence or replace it with a new import. Save your review first.
+
+**Trail adjustments**
+
+Change brightness, blending, decay and marked track removal.
+
+**Animation timing**
+
+Set how many streaks appear together and adjust fading.
+
+**Inspect streak**
+
+Compare a normal crop with a brighter crop, or return to the whole frame.
+
 ## Getting started
 
 **Frames**
