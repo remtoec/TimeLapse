@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.12
+# TimeLapse Astro 2.13
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49745253729/artifacts/16974253394) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49746471603/artifacts/16974698407) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -32,6 +32,12 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 **Meteor Finder → Compare** shows the same patch of sky in two exposures. The candidate appears first, on the left or above the divider. The second view shows the aligned base. Both are brightened for inspection. If the same stars appear in both and a streak appears in just one, check the neighboring frames for satellites or aircraft before tapping **Keep**. **Undo** returns to the previous decision. [See the comparison](docs/screens/compare.png)
 
 「流星篩選 → 對照」顯示兩次曝光的相同星空位置。左方或上方是候選相片，另一邊是已對齊的底圖。兩邊均會提亮，方便檢閱。若只有一邊有光跡，請再檢查前後相片，排除飛機或衛星後才按「保留」。按「復原」可返回上一次決定。
+
+## Animate the meteors you kept
+
+Choose **Meteor Animation → Fade**. For a compact highlight reel, enable **Skip empty gaps**. Try 1,000 ms visible, 200 ms fade-in and 300 ms fade-out. **Max overlap** of 0 allows all streaks. Use 2 to keep at most two on screen. Use **Accumulation** to keep every accepted streak through the end. [Timing details](docs/studio.md#meteor-animation-timing)
+
+選「流星動畫 → 淡出」。製作精華短片時可開啟「略過空檔」。試用顯示 1,000 毫秒、淡入 200 毫秒、淡出 300 毫秒。「同時顯示上限」設為 0 代表不限，設為 2 則最多同時顯示兩條。選「累積」可保留所有已接受的光跡至片尾。
 
 ## Move a project between phones
 
@@ -65,7 +71,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-0a6a736f)
+[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-76126a07)
 
 ## Full HD+ workspace
 

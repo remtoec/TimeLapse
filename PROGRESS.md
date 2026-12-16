@@ -1,5 +1,13 @@
 # TimeLapse development record
 
+## 2.13 Meteor Animation
+
+* **IMPLEMENTED AND TESTED** — Android 15 emulator tests passed including a real process force-stop during matching, recovery under a different PID and decoding the synthetic streak through its rise and fall. [Animation controls](docs/screens/animation.png).
+
+* **IMPLEMENTED AND TESTED** — 17 JVM tests passed including simultaneous arrivals, compressed gaps, capacity checks and fade timing. Local ARM64 assembly and instrumentation compilation passed. Debug lint reported 0 errors and 162 warnings. [APK record](docs/video-export.md#verified-build-76126a07).
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Verify sustained 4K playback, thermal load and overlap on the S25 Ultra. A cap can shift neighboring display times. The hold freezes the last image. An event at the movie boundary can be cut short. A physical capture time is never used to invent a flight path.
+* **PARTIALLY IMPLEMENTED** — Unchanged animation frames reuse the rendered image. The single-source cache avoids retaining an entire sequence, but overlapping exposures can cause more JPEG reads.
+
 ## 2.12 Background scans, review and faint streaks
 
 * **IMPLEMENTED AND TESTED** — [Android 15 evidence](docs/video-export.md#verified-build-0a6a736f) covers invalid input rejection, replacing the screen mid-scan, stale cancellation, Compare, Undo and Redo. All four movies decoded correctly. Local assembly, Android test compilation and 14 JVM tests passed. Debug lint reported 0 errors and 161 warnings.

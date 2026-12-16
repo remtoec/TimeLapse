@@ -172,6 +172,26 @@ Fade the comet tail by a fixed amount each photo. Turn off for a fast initial fa
 
 Chronological follows capture order. Accumulation keeps all earlier meteors visible. Fade gradually dims each streak.
 
+**Skip empty gaps**
+
+Space photos with kept streaks evenly. Leave off to use the original capture times, or the timeline order when dates are missing.
+
+**Base light %**
+
+Adjust the base exposure for the movie from 0 to 200%. Start at 100. The extracted streak brightness has a separate control.
+
+**Max overlap**
+
+0 means unlimited. A limit of 2 keeps the two newest streaks. Crowded events may shift a few frames to give each streak screen time. Accumulation always keeps all streaks.
+
+**Fade in (ms)**
+
+In Fade mode, increase brightness over the first part of each appearance. 0 gives immediate full brightness. The fade fits inside Visible.
+
+**Fade out (ms)**
+
+In Fade mode, 0 fades over all remaining visibility after fade-in. Set 200 to fade over the final 0.2 seconds. The movie end can cut a fade short.
+
 **Duration (s)**
 
 Fit the sequence into 1–600 seconds before the final hold. Longer movies space the events further apart.

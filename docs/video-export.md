@@ -127,6 +127,15 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 76126a07
+
+[Actions run 49746471603](https://github.com/remtoec/TimeLapse/actions/runs/49746471603) built [Astro 2.13-dev](https://github.com/remtoec/TimeLapse/actions/runs/49746471603/artifacts/16974698407). The downloaded ARM64 package passed checksum, signature, ZIP and ELF alignment checks for 16 KiB pages. Version code 21 targets API 37 with one launcher. The temporary certificate differs from 2.12.
+
+* APK SHA-256 `81279738789042b79d7a43fd9b371276b8ef0efb49e9f1b3fa8e0f1a500ac214`
+* Certificate SHA-256 `cd8e620b2cc5615bc0de5cea120549e2b111479b4e29fb5900c84da6412f49c5`
+
+The [Android 15 evidence](https://github.com/remtoec/TimeLapse/actions/runs/49746471603/artifacts/16974452769) includes an intentional process termination in interruption.log. The disposable emulator driver force-stops the app after a match is checkpointed. recovery.log confirms that a different process verified the same reference and candidate JSON, then removed unfinished progress. The ordinary suite took 78.521 s and the recovery test 4.164 s. Independent ffprobe counts gave 60 H.264 frames at 30 fps and 360 × 480 for all four two-second clips. In movie-3.mp4 the peak green sample at y=160 and x=297…303 was 45, 206, 54 and 10 on frames 0, 12, 28 and 40 respectively. This measures the synthetic injected streak after encoding.
+
 ## Verified build 0a6a736f
 
 [Actions run 49745253729](https://github.com/remtoec/TimeLapse/actions/runs/49745253729) built [Astro 2.12-dev](https://github.com/remtoec/TimeLapse/actions/runs/49745253729/artifacts/16974253394). The downloaded ARM64 package passed checksum, signature, ZIP and ELF alignment checks for 16 KiB pages. The single launcher and application ID are unchanged. Version code 20 targets API 37.

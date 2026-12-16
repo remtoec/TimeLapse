@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.12
+# TimeLapse Astro 2.13
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,15 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Meteor Animation timing
+
+Use **Choose merge** after keeping at least one streak. With **Skip empty gaps** off, the duration compresses the complete capture interval into the requested number of seconds. If any EXIF dates are missing, Astro uses timeline order and spacing. Turn it on to distribute only the exposures with kept lines evenly. Lines in the same photo appear together unless a limit requires separate display frames. The last event can be cut short at the movie boundary. The hold repeats the final frame.
+
+* **Chronological** keeps each streak visible for the chosen time. **Accumulation** keeps every streak. **Fade** adjusts brightness within the visibility period. There is no synthesized flight path.
+* **Max overlap** applies to Chronological and Fade. Zero disables it. A positive limit retires older streaks first. When several events land on one video frame, Astro can shift their timing to give each one at least one frame. Increase duration or the limit if there are more events than available slots.
+* **Fade in** and **Fade out** use milliseconds. Zero fade-in starts at full brightness. Zero fade-out uses all remaining time. Fade-in takes priority if the sum exceeds visibility. Very short intervals are quantized to video frames.
+* **Base light %** adjusts the background independently of meteor gain. Start at 100. A hand-drawn protected foreground retains its original exposure. Keep the background near 100 for natural color.
 
 ## Check and review a scan
 

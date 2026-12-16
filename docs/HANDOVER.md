@@ -58,7 +58,11 @@ Preflight checks only selected files. It opens JPEG headers before replacing a p
 
 MeteorFinder now offers Compare, Undo and Redo beside Keep and Skip. Review.crop uses the inverse registration to sample the base in camera coordinates, clips the two previews separately and labels their order. Check black image borders for low overlap. In sky.hpp, the lower threshold in quiet areas is paired with a stricter two-sided ridge and a fixed-camera comparison. JPEG quality tests are synthetic. Revisit the thresholds with real positives and negatives.
 
-**Next change** — Improve Meteor Animation timing and remove redundant frame processing. Preserve chronological ordering, simultaneous events, exact frame counts and separate final hold. Follow with export recovery, process-boundary tests and the remaining image-processing work below.
+## Meteor timing in 2.13
+
+EventClock computes ordered integer video ticks. The overlap cap reserves room for later arrivals. The renderer retires the oldest visible layers first. Only the Fade style changes gain between arrivals and retirements. Accumulation adds a streak once. The renderer keeps one scaled source, a stationary base and a destination and releases them explicitly. Alternating simultaneous streaks can still trigger repeated decoding. The source is never modified. ProjectOptions and Presets append settings using backward-compatible defaults. Cover changes with EventClockTest and the decoded green-channel checks in StudioExportTest.
+
+**Next change** — Explain unreadable files skipped at import, offer a reversible exact-duplicate check and add bounded diagnostic workloads. Continue with export job recovery and the photography backlog below.
 
 ## Following milestones in order
 
