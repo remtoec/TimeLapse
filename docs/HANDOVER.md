@@ -1,5 +1,9 @@
 # TimeLapse Astro engineering handover
 
+## Current checkpoint
+
+2.20-dev, code 28, source 2bf3513c on codex/astro-arm64. [Build and evidence](video-export.md#verified-build-2bf3513c) passed. Resume at [Moving streak review](#moving-streak-review-in-220) for the next scan settings task. The starting point below is historical. Check signing before installing over any saved projects.
+
 ## Start with the photograph
 
 The owner imports a mixed DCIM folder, picks one fixed tripod view, reviews faint potential meteors and exports a still or movie offline. A typical project has 445 portrait JPEGs, 435 usable, each 3888 × 5184. One ARGB image takes about 77 MiB before rotation, OpenCV buffers or encoder surfaces. Reviewing 435 images in sequence would mean 33 GiB of decoded pixels if retained together. Retain the selection, a small preview working set and compact measurements. Give the user a way back to every original.

@@ -134,6 +134,8 @@ Use a clean test runner with no other device connected. The script creates or re
 * APK SHA-256 `5ab1389bf2e4b98a4fe0fe80bbb6649eef103b8c2d326699e332cdc6f670abef`
 * Certificate SHA-256 `99010f7bae958c90429949f5b8c6723c996993aac786443b4fa69557e225dbaa`
 
+The [Android 15 x86_64 test evidence](https://github.com/remtoec/TimeLapse/actions/runs/49808632227/artifacts/17005761633) contains the passing all-mode test (82.551 s), independent scan and movie restart tests (3.854 and 8.416 s), the retained upgrade probe, ten portrait 1080 × 2340 screenshots and one landscape 2340 × 1080 screenshot. FFprobe decoded all four H.264 files, each 360 × 480, 60 frames, 30 fps and 2 seconds. At row 160, columns 297–303 of movie-3, maximum green values at frames 0, 12, 28 and 40 were 45, 206, 54 and 10. This confirms a visible rise and fall on the synthetic fixture. Physical HEVC, 4K and screen-off behaviour remain unverified.
+
 ## Verified build e5161287
 
 [Workflow](https://github.com/remtoec/TimeLapse/actions/runs/49808032198) and [2.19 ARM64 package](https://github.com/remtoec/TimeLapse/actions/runs/49808032198/artifacts/17005302736). Verified version 27, target API 37, one Studio launcher, signature, checksum and 16 KiB ZIP and ELF alignment for all three libraries. Temporary signer differs from 2.18.

@@ -2,6 +2,8 @@
 
 ## 2.20 Moving tracks
 
+* **IMPLEMENTED AND TESTED** — [Artifact and emulator checks](docs/video-export.md#verified-build-2bf3513c) passed, including decoded playback, restart after two separate force-stops and Full HD+ captures. ARM64 hardware behaviour still needs a physical device.
+
 * **IMPLEMENTED AND TESTED** — Local ARM64 assembly, 19 JVM tests and Android test compilation passed. Debug lint reported 0 errors and 168 warnings.
 
 * **IMPLEMENTED AND TESTED** — MotionTest replays six rounded detections from the synthetic JPEG fixture. Frames 3–6 receive the steady-motion label. The injected streaks in frames 2 and 7 retain their original labels. Tests also check reverse order, uneven intervals, crossing objects, repeated positions, missing detections and manual decisions. Raw native precision on the original fixture remains 2/6. A label does not prove the physical identity of a moving object.
