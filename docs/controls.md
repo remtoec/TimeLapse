@@ -242,6 +242,14 @@ Start at 3. Try 2 for faint meteors or 4 for fewer false alarms. Higher values a
 
 Brightness of all kept meteors, 0–500%. 100 keeps the extracted brightness. Start there to protect highlights.
 
+**Choose foreground**
+
+Move the timeline to the landscape you prefer, then tap its filename here. It stays fixed below the sky line and inside your protected area. Reset returns to the background setting. Applies to meteor stills only.
+
+**Transparent PNG**
+
+Export only kept streaks with transparent surroundings at full size. This always saves PNG, independent of the photo format. The layer uses the reference sky coordinates.
+
 **Blend**
 
 Add gives natural light trails. Screen softens bright highlights. Residual on black isolates just the streaks for further editing.

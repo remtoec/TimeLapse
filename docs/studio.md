@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.14
+# TimeLapse Astro 2.15
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,14 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Choose a landscape and save a layer
+
+1. Scan and keep streaks in **Meteor Finder**, then choose **Meteor Composite**. Keep the reference photo and source frames selected.
+2. Scrub to an included photo with a clear foreground in the same scan. Tap **Choose foreground** and confirm its filename. Check **Preview** for a seam, trees or changes in exposure. The custom photo supplies the area below the tilted line and any hand-protected area. It overrides ground denoising. **Reset** returns to the regular background setting. Save the project to remember your choice. This setting applies to meteor stills only.
+3. Select **Add**, **Screen** or **Linear light**. The last option assumes sRGB, estimates excess light in linear space and rolls off bright colors. It still uses 8-bit JPEG data and an 8-bit output. It cannot recover clipped pixels.
+4. **Export photo** uses the selected photo format. **Residual on black** produces an opaque isolated image. **Transparent PNG** immediately saves an independent full-resolution layer regardless of format. The layer keeps the sky coordinates, gain, individual opacity and clipping. It uses maximum residual per channel for overlapping streaks. Over black it looks like the black residual. For light over another photo, try additive blending in your editor. Save the base separately with **Save background**. A meteor already in the base stays there.
+5. **Check files** protects a chosen foreground from bulk exclusion. If you manually exclude it, restore that frame or reset the foreground before rendering the still.
 
 ## Check files and measure speed
 

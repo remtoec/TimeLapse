@@ -1,6 +1,6 @@
-# TimeLapse Astro 2.14
+# TimeLapse Astro 2.15
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49747516338/artifacts/16975228566) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49748513524/artifacts/16975222646) · [Installation and signature compatibility](BUILDING.md)
 
 **Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
@@ -39,6 +39,12 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 
 「流星篩選 → 對照」顯示兩次曝光的相同星空位置。左方或上方是候選相片，另一邊是已對齊的底圖。兩邊均會提亮，方便檢閱。若只有一邊有光跡，請再檢查前後相片，排除飛機或衛星後才按「保留」。按「復原」可返回上一次決定。
 
+## Save a still or a separate meteor layer
+
+In **Meteor Composite**, move to the frame with the best landscape. Tap **Choose foreground** and confirm its filename. The ground stays in the camera position while the streaks follow the reference stars. Use **Preview** to check the boundary. Try **Linear light** if the brightest streaks lose color with Add. **Transparent PNG** exports just your kept streaks at full resolution to Pictures/TimeLapse. [Still export guide](docs/studio.md#choose-a-landscape-and-save-a-layer)
+
+在「流星合成」移至地景最好的一張，按「選擇前景」並確認檔名。地景保持原位，流星會按底圖的星空對齊。先預覽分界，若「相加」令亮部失去色彩可試「線性光混合」。按「匯出透明流星 PNG」只會將已保留的光跡以原尺寸儲存至 Pictures/TimeLapse。
+
 ## Animate the meteors you kept
 
 Choose **Meteor Animation → Fade**. For a compact highlight reel, enable **Skip empty gaps**. Try 1,000 ms visible, 200 ms fade-in and 300 ms fade-out. **Max overlap** of 0 allows all streaks. Use 2 to keep at most two on screen. Use **Accumulation** to keep every accepted streak through the end. [Timing details](docs/studio.md#meteor-animation-timing)
@@ -69,7 +75,7 @@ Reconnect your JPEGs and open **Frames → Resume scan**. Astro checks the compl
 
 **Group by framing / 按構圖分組** sorts a mixed folder into sets based on fixed features like mountains and trees. After **Frames → Folder**, tap **Group by framing** and choose a thumbnail. Only that group enters the timeline and export. **Show all** restores the full batch with your exclusions intact. [View the group chooser](docs/screens/framing.png).
 
-**Meteor Finder / 流星篩選** screens a folder before you decide how to combine the photos. From your selected timeline, choose **Meteor Finder → Scan**. Review the yellow boxes, **Keep** or **Skip** each streak, then tap **Choose merge** for three photo blends or three animation styles. The candidate list is a starting point for human review.
+**Meteor Finder / 流星篩選** screens a folder before you decide how to combine the photos. From your selected timeline, choose **Meteor Finder → Scan**. Review the yellow boxes, **Keep** or **Skip** each streak, then tap **Choose merge** for four photo blends or three animation styles. The candidate list is a starting point for human review.
 
 For fixed-tripod sequences, Astro compares both the aligned stars and the stationary landscape. **Show repeats / 顯示重複光跡** lets you recover recurring detections hidden from the main list. Use a fresh scan to run the updated detector. [Tripod tips](docs/studio.md#tripod-sequences-and-faint-streaks).
 
@@ -77,7 +83,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-02ae6efc)
+[Feature status](docs/FEATURES.md) · [Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-d577c0e3)
 
 ## Full HD+ workspace
 

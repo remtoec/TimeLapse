@@ -1,5 +1,14 @@
 # TimeLapse development record
 
+## 2.15 Meteor layer and landscape
+
+* **IMPLEMENTED AND TESTED** — [Android 15 integration and ARM64 package checks](docs/video-export.md#verified-build-d577c0e3) passed, including a transparent PNG read back from MediaStore and a separate foreground in a linear-light composite.
+
+* **IMPLEMENTED AND TESTED** — Native tests checked the linear blend, transparent boundaries and exact RGB agreement with black residual output. All 17 JVM tests and local ARM64 and Android test builds passed. Debug lint reported 0 errors and 163 warnings.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check the independent foreground, dark edges in third-party PNG viewers, original-size memory and color on real photos. [Status of the complete requested scope](docs/FEATURES.md).
+* **PARTIALLY IMPLEMENTED** — The linear option assumes sRGB, subtracts a local offset and rolls off highlights. Storage and interpolation remain 8-bit. Custom foreground applies only to stills and clean backgrounds. There is no automatic seam correction.
+* **BLOCKED** — Ordinary hosted keys change between builds. Protect any private projects before replacing an installation.
+
 ## 2.14 Bulk import and phone benchmarks
 
 * **IMPLEMENTED AND TESTED** — Android 15 synthetic tests passed for skipped files, duplicate identity and preference, resolution and time gaps. The cycled decode test inspected the published JSON for expected metrics and checked for private filenames and paths.

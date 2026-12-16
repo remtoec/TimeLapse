@@ -127,6 +127,15 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build d577c0e3
+
+[Actions run 49748513524](https://github.com/remtoec/TimeLapse/actions/runs/49748513524) built [Astro 2.15-dev](https://github.com/remtoec/TimeLapse/actions/runs/49748513524/artifacts/16975222646). The downloaded ARM64 package passed checksum, signature and 16 KiB ZIP and ELF alignment checks. Version code 23 targets API 37 with one launcher. The temporary signer differs from 2.14.
+
+* APK SHA-256 `56b315202894666f046d65e84d54ee4b726f6a7fee11c8d7539eb46faccfc1e3`
+* Certificate SHA-256 `9db9a345449cad90bf165b94b1d9e879bd92ad5b1286e6e09a1140dc7229d37c`
+
+The [Android 15 suite](https://github.com/remtoec/TimeLapse/actions/runs/49748513524/artifacts/16976101216) passed in 80.154 seconds plus 3.733 seconds for scan recovery. It reopened a MediaStore PNG to check alpha, empty sky, ground and a blue synthetic streak. It restored a selected foreground and checked a known landscape color in the linear-light output.
+
 ## Verified build 02ae6efc
 
 [Actions run 49747516338](https://github.com/remtoec/TimeLapse/actions/runs/49747516338) built [Astro 2.14-dev](https://github.com/remtoec/TimeLapse/actions/runs/49747516338/artifacts/16975228566). The downloaded ARM64 package passed checksum, signature and 16 KiB ZIP and ELF alignment verification. Version code 22 targets API 37 with one launcher. The development certificate differs from 2.13.

@@ -68,7 +68,13 @@ SequenceReader.scan reports skipped names to Studio. BatchCheck.kt uses SHA-256 
 
 Diagnostics.kt can cycle through selected files. Reports include test size, actual source count, timing percentiles and cumulative samples for 100, 500, 1000 and 3000 frames when reached. Benchmark time includes pauses. The per-frame percentile measures decode and orientation. Thermal and heap samples are discrete. Do not present repeated runs as distinct originals.
 
-**Next change** — Export the approved meteor layer as a transparent PNG. Check premultiplied alpha and foreground boundaries. Add an independent foreground and a linear-light still option.
+## Meteor layers in 2.15
+
+See the [feature matrix](FEATURES.md) before selecting further work. Keep the numeric blend choices stable. In sky.hpp, 0 is Add, 1 is Screen, 2 is black residual, 3 is the optional linear sRGB path and 4 is an isolated transparent signal. The last is a dedicated export action. The source is an 8-bit JPEG. The 16-bit transfer lookup is internal. A linear residual is encoded back to 8-bit before interpolation. This is not a high-bit-depth pipeline. For the transparent layer, the maximum RGB component supplies alpha on a premultiplied Android bitmap. Compositing the layer on black should match mode 2. Keep the transparent mask clear when clipping the foreground.
+
+Sky.foreground is an index in the scanned list, with -1 meaning use the background setting. Apply it only to normal stills and clean backgrounds, after celestial stacking and blending. Do not transform the ground. Sky.restore and PortableProject validate the surrounding sequence. Check files protects the selected ground against bulk exclusion. Changing sky alignment creates a fresh Sky and clears this choice.
+
+**Next implementation** — Give interrupted video exports a validated restart plan. Start from MovieControls.launch and Renderer.run. Snapshot source order, exclusions, mode, accepted layers, options and output dimensions before opening MediaCodec. Use a distinct atomic file. Never resume a partially muxed MP4 by appending bytes. On restart, offer a fresh encode after validating input access and free space. Keep cancellation distinct from an unexpected interruption. The emulator driver already exercises force-stop between two instrumentation invocations. Add an export case that checks for duplicate or visible partial output and a playable second run. Then address grouping recovery and the remaining [feature matrix](FEATURES.md) rows.
 
 ## Following milestones in order
 
@@ -82,7 +88,7 @@ Diagnostics.kt can cycle through selected files. Reports include test size, actu
 
 ## Remaining photography work
 
-* Meteor Composite — Compare a calibrated rotation model with star homographies on wide-angle ground truth. Add a feathered sky mask editor, tiled robust background statistics, independent foreground options, better satellite tracking and high-bit-depth and transparent layer exports. Current raw line detections include moving satellites.
+* Meteor Composite — Compare a calibrated rotation model with star homographies on wide-angle ground truth. Add a feathered sky mask editor, tiled robust background statistics, stationary ground stacking, better satellite tracking and high-bit-depth exports. Current raw line detections include moving satellites.
 * Star Trails — Check the fixed-window approximation against an exact rolling maximum. Add transient rejection, static feature registration, optional motion-based gap filling and independent foreground selection.
 * Timelapse and video — Add crop and stabilization, benchmark high-resolution HEVC and AVC on the actual device and validate codec fallback under thermal load. Keep original photos read-only. Reject silent upscaling.
 * Delivery — Measure the real OM-1 sequence and collect diagnostics without GPS, photos or private file paths. Validate protected signing separately. Document all remaining partial and blocked work honestly.
