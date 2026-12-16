@@ -39,6 +39,12 @@ The private signing job checks an independently configured certificate fingerpri
 
 **Next code change** — Move the scan request and progress out of Studio.work. Snapshot ordered source identities, exclusion flags, reference, horizon and analysis settings. Write a separate versioned checkpoint after each completed frame. Reject a resume when inputs differ. Promote to scan.json only after completion. Recreate the Activity and kill the process at different frame boundaries in tests. Keep portable backup, manual save and last completed scan independent.
 
+## Recovery contract for the next build
+
+A cancelled scan must be distinguishable from a completed one. Store a single private request with its own ordered selection and settings. Record quality and matching separately. Recompute candidate labels in sequence order, including across the interruption. Check for changed JPEG content before reusing measurements. Resume must require an explicit choice before replacing a working timeline. Keep the last completed scan accessible if a resume fails. Provide a way to discard progress without deleting a project.
+
+Test early and late interruption, a changed source at the same URI, and a resumed scan against a continuous run. Document the cost of checking the source files. A checkpoint does not guarantee that Android keeps a running process alive.
+
 ## Following milestones in order
 
 | Priority | Change | Acceptance check |

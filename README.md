@@ -33,6 +33,12 @@ Choose **Frames → Back up project**. Keep the **Astro-project** JSON in **Down
 
 按「相片 → 備份專案」。請保留 Download/TimeLapse 內的 **Astro-project** JSON 檔案及全部原相片，包括已剔除的相片。「從備份還原」會要求先選 JSON，再選原相片並核對檔案內容。[備份及還原步驟](docs/studio-hk.md#備份整晚的拍攝專案)
 
+## If a scan stops in 2.10
+
+**Last scan** only opens completed work. Keep your JPEG folder connected and use **Save project** before a long scan. If Android stops the app, reopen the project and scan again. Interrupted scan recovery is the next milestone.
+
+「上次掃描」只會開啟已完成的結果。長時間掃描前請按「儲存專案」，並保持原相片資料夾連線。如程式中途停止，請重開專案再掃描。
+
 ## Working safely
 
 **Sky boundary** · On the photo, drag the solid centre dot up or down. Drag an outer ring to tilt the line. **Frames → Last scan** reopens the latest completed grouping or meteor analysis. Save later decisions with **Save project**. **Temporary files** shows the amount of removable working data.
