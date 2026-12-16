@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.10
+# TimeLapse Astro 2.11
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -42,6 +42,14 @@ Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Tra
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
 
+## Resume a meteor scan
+
+If a meteor scan or analysis stops, reconnect the same storage and open **Frames → Resume scan**. The button appears only while an unfinished scan is saved. Save current edits first. Successful recovery replaces your working timeline and Last scan with the recovered project. Your manual save stays intact.
+
+During **Checking JPEGs**, Astro rereads each previously measured JPEG. A large folder on USB may take time. Then the analysis counter starts again and advances through saved results. The reference check and candidate classification run again. The scan uses its original selection, order, sky line, strictness and analysis resolution. If a completed JPEG changed, restore the exact original at the same location or start a new scan. Avoid changing any photos during a scan.
+
+One interrupted meteor scan is kept on this device. **Resume scan → Discard** removes only unfinished progress. A new scan also asks before replacing it. Clearing temporary files leaves progress intact. Portable backups exclude incomplete scans. Grouping and video exports must restart after interruption.
+
 ## Back up a night of work
 
 Use **Frames → Back up project** while the right project is open. The app reads every original JPEG once, including excluded photos and other framing groups. Keep USB storage connected. Progress, pause and cancellation are available. Look for **Astro-project_…json** under **My Files → Internal storage → Download → TimeLapse**. Each backup has a separate name. Keep the JSON and the original JPEGs together when moving to another phone. The JSON alone cannot reproduce your photos.
@@ -63,7 +71,7 @@ Under **Frames**, scroll down to **Project**.
 | Reopen | Loads the manual save, replacing the current timeline. Both saves refer to the original files. Keep them available and reconnect USB storage as needed. |
 | Temporary files | Reports the count and total size of removable files. Confirm to remove unused video previews, interrupted internal MP4s and unfinished project writes. Close the classic editor first to release its preview. |
 
-The automatic save is a snapshot at scan completion. Later edits require a manual save. Neither slot resumes an interrupted scan or partial movie. Clearing temporary files leaves both saves, original photos and finished exports intact. Uninstalling the app or clearing its data erases its private saves.
+The automatic save is a snapshot at scan completion. Later edits require a manual save. Resume scan uses a separate private folder. Partial movies cannot resume. Clearing temporary files leaves both saves, original photos and finished exports intact. Uninstalling the app or clearing its data erases its private saves.
 
 ## Group a mixed folder by framing
 

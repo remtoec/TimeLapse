@@ -1,5 +1,14 @@
 # TimeLapse development record
 
+## 2.11 Interrupted meteor scans
+
+* **IMPLEMENTED AND TESTED** — 2774d96e builds locally for ARM64. All 14 JVM tests passed. Debug lint reported 0 errors and 154 warnings. The native host suite passed, including 0/8 false branch frames and 1/1 injected meteor on the uncompressed tripod fixture. The separate JPEG sequence still has 2/6 raw precision. No detector changes in this build.
+* **IMPLEMENTED AND TESTED** — [Android 15 emulator and ARM64 verification](docs/video-export.md#verified-build-2774d96e) passed. Two simulated interruptions, reuse of both measurement types, changed-source rejection, previous-scan retention and equivalent resumed results passed. All four test movies decoded to 60 frames each.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — [Resume scan](docs/studio.md#resume-a-meteor-scan) and [繼續掃描](docs/studio-hk.md#繼續篩選流星) use a private snapshot independent of the last completed analysis, manual save and portable backup. Test USB reconnection, Samsung process termination, wall time and temporary storage on the 445-photo folder. A resumed scan reads completed JPEGs again to check their contents.
+* **PARTIALLY IMPLEMENTED** — Saved work survives worker interruption on disk. Foreground progress is still tied to the Activity. See [handover](docs/HANDOVER.md#interrupted-meteor-scans-in-211) for the next worker lifecycle and device tests.
+* **NOT IMPLEMENTED** — Partial grouping and interrupted movie encoding cannot resume.
+* **BLOCKED** — In-place upgrade across disposable development keys requires the original signer. Protect older installations and back up projects on 2.10 or later.
+
 ## 2.10 Portable projects and upgrade checks
 
 * **IMPLEMENTED AND TESTED** — 8949735b adds content-based JPEG relinking, project JSON export and restore, editor settings and bilingual guidance. All 14 JVM tests passed. Debug lint reported 0 errors and 154 warnings. The [downloaded APK](docs/video-export.md#verified-build-8949735b) passed signature, checksum and 16 KiB verification.

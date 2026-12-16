@@ -37,20 +37,27 @@ Start at 8949735b. ProjectTransfer.kt owns the two picker stages and MediaStore 
 
 The private signing job checks an independently configured certificate fingerprint. Ordinary development runs still sign with temporary keys. Never infer upgrade compatibility from matching package names or a successful emulator fixture. See [build instructions](../BUILDING.md).
 
-**Next code change** — Move the scan request and progress out of Studio.work. Snapshot ordered source identities, exclusion flags, reference, horizon and analysis settings. Write a separate versioned checkpoint after each completed frame. Reject a resume when inputs differ. Promote to scan.json only after completion. Recreate the Activity and kill the process at different frame boundaries in tests. Keep portable backup, manual save and last completed scan independent.
+## Interrupted meteor scans in 2.11
 
-## Recovery contract for the next build
+Start at 2774d96e. Review.runAnalysis records the sequence, group, exclusions, reference choice and index, sky geometry, threshold, analysis edge and editor options. Review.process runs the saved request on a worker. The running worker still belongs to Studio. The application never starts a background job just because a checkpoint exists.
 
-A cancelled scan must be distinguishable from a completed one. Store a single private request with its own ordered selection and settings. Record quality and matching separately. Recompute candidate labels in sequence order, including across the interruption. Check for changed JPEG content before reusing measurements. Resume must require an explicit choice before replacing a working timeline. Keep the last completed scan accessible if a resume fails. Provide a way to discard progress without deleting a project.
+* ScanJournal uses files/meteor-progress/plan.json (schema 1) and one atomic JSON record per active index. Plan, quality and registration use WorkingFiles.write. A process-wide lock serializes scan workers. The plan is invalidated before record cleanup. Incompatible changes to frame order, measurement layout or detector semantics require a schema change.
+* SequenceReader computes a SHA-256 fingerprint during the first measured decode, including trailing bytes. Resume rereads the JPEGs with saved records. A changed or unavailable completed input stops recovery before publication. A photo with no record has no baseline fingerprint. Keep the whole folder unchanged. Disk sync and hashing have costs, especially on USB. Measure them on the phone.
+* Sky.analyze replays quality and registration by index, repeats the small reference comparison, and reconstructs streak labels in order. A registration is reused only for its recorded reference. Candidate decisions belong to the completed project. Resume never reads edits from the active timeline.
+* Completion publishes scan.json atomically, then discards unfinished records. A process kill between those operations can leave a complete result and a resumable request. Manual sequence.json and exported backups stay independent. Temporary file cleanup deliberately ignores recoverable progress. One scan at a time can be resumed. Grouping and movie encoding have no checkpoint.
 
-Test early and late interruption, a changed source at the same URI, and a resumed scan against a continuous run. Document the cost of checking the source files. A checkpoint does not guarantee that Android keeps a running process alive.
+### Physical acceptance test
+
+Use disposable JPEG copies and a saved reference project. Start automatic Meteor Finder. Stop after several quality estimates. Reopen with Frames → Resume scan. Repeat in the matching pass. Test both cancellation and an Android force stop on the test device. Verify that Last scan remains accessible before a successful resume, the tilted line survives, the base and candidate counts match a continuous run and a previous manual save is unchanged. Disconnect USB during verification and retry after reconnecting. Test Discard separately. Check storage before and after a 445-frame run. Do not uninstall to simulate process death.
+
+**Next change** — Give the foreground worker an owner separate from the Activity. Bind replacement screens to one job ID. Stop old callbacks from changing the current notification or progress. Add a process boundary to the emulator test and measure verification latency on real storage.
 
 ## Following milestones in order
 
 | Priority | Change | Acceptance check |
 | --- | --- | --- |
 | P0 | Provision a protected signer and verify two real ARM64 updates plus portable restore over USB. Never upload a signing key or publish a release as part of routine work. | Install two signed builds in order on a disposable device. Recover review decisions after an app restart and after reconnecting USB. |
-| P0 | Split immutable job settings, source selection and progress from the Activity. Store interruption state and resumable per-frame analysis records. Restart interrupted encoding from a validated plan. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
+| P0 | Move worker ownership and progress out of the Activity. Test recovery across a real process kill. Restart interrupted encoding from a validated plan. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
 | P1 | Add import diagnostics and a preflight summary for unreadable files, mixed dimensions, excluded reference and space. Version the scan settings and show which changes need a rescan. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
 | P1 | Separate the review workspace from setup. Use a zoomable crop with the aligned comparison, one-handed decisions and immediate undo. Preserve multiple streaks per photo, hidden repeats and manual tracing. | A tester can recover a missed streak, skip a branch, undo and export without rescanning. Test zh-HK at large text sizes. |
 | P2 | Profile decoding, orientation, masks, thermal load, memory peaks and MediaCodec on the actual S25 Ultra. Evaluate reduced-copy resizing or GPU only with matched output and measured wins. | Compare cold and warm 100, 500, 1000 and 3000 JPEG runs. Record median/p95 preview latency, peak managed/native memory, storage and thermal state. No host-to-phone extrapolation. |

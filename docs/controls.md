@@ -198,6 +198,10 @@ Edit the line on the photo for a new scan. Tap again to restore the scanned line
 
 Remove the tilt and keep the centre at the same height.
 
+**Resume scan**
+
+Reconnect the original JPEGs. Astro checks completed frames and continues the interrupted meteor scan with its saved settings. Success replaces the timeline and Last scan. Save current edits first. Discard removes only unfinished progress.
+
 **Last scan**
 
 The last completed grouping or meteor scan is saved separately. Reopen replaces the timeline. Use Save project for later review edits. Keep the original JPEGs available.

@@ -1,10 +1,10 @@
-# TimeLapse Astro 2.10
+# TimeLapse Astro 2.11
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49681802413/artifacts/16947370237) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49705143311/artifacts/16957332238) · [Installation and signature compatibility](BUILDING.md)
 
-**2.9 users** — This development build has a different signature. Keep 2.9 installed if you need its private projects. The backup feature starts in 2.10.
+**Before changing builds** — Hosted builds use temporary signing keys. On 2.10, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
-**2.9 用戶** · 此版本的簽署憑證與 2.9 不同。若仍需要舊專案，請保留 2.9。專案備份功能由 2.10 起提供。
+**更換版本前** · 測試版使用臨時簽署金鑰。使用 2.10 時，請先備份專案及保留全部原相片。2.9 或更早版本沒有匯出專案功能，如仍需要舊專案，請勿解除安裝。
 
 Extract **app-astro.apk**. All six modes and the classic editor are in this one app. Keep any older installation that holds projects you need. Android blocks updates signed with a different key.
 
@@ -33,11 +33,11 @@ Choose **Frames → Back up project**. Keep the **Astro-project** JSON in **Down
 
 按「相片 → 備份專案」。請保留 Download/TimeLapse 內的 **Astro-project** JSON 檔案及全部原相片，包括已剔除的相片。「從備份還原」會要求先選 JSON，再選原相片並核對檔案內容。[備份及還原步驟](docs/studio-hk.md#備份整晚的拍攝專案)
 
-## If a scan stops in 2.10
+## Continue an interrupted meteor scan
 
-**Last scan** only opens completed work. Keep your JPEG folder connected and use **Save project** before a long scan. If Android stops the app, reopen the project and scan again. Interrupted scan recovery is the next milestone.
+Reconnect your JPEGs and open **Frames → Resume scan**. Astro checks the completed photos before reusing measurements. Keep the files in their original locations. Save current edits before resuming. **Last scan** still opens the last completed result. [Recovery guide](docs/studio.md#resume-a-meteor-scan)
 
-「上次掃描」只會開啟已完成的結果。長時間掃描前請按「儲存專案」，並保持原相片資料夾連線。如程式中途停止，請重開專案再掃描。
+重新連接原相片，選「相片 → 繼續掃描」。程式會先核對已分析的相片，再沿用已完成的量度結果。請保留原有檔案位置，並先儲存目前的修改。「上次掃描」仍會開啟最近一次已完成的結果。[續掃步驟](docs/studio-hk.md#繼續篩選流星)
 
 ## Working safely
 
@@ -59,7 +59,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-8949735b)
+[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-2774d96e)
 
 ## Full HD+ workspace
 

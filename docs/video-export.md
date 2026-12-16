@@ -127,6 +127,17 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 2774d96e
+
+[Actions run 49705143311](https://github.com/remtoec/TimeLapse/actions/runs/49705143311) built [TimeLapse Astro 2.11-dev](https://github.com/remtoec/TimeLapse/actions/runs/49705143311/artifacts/16957332238). The downloaded package passed checksum, signature and 16 KiB ZIP and ELF alignment checks for libc++_shared, OpenCV and timelapse. It targets API 37 and uses the same ARM64 package and single Studio launcher with version code 19.
+
+* APK SHA-256 `84bc97d7de79a63a76263f4b2915b93b86561690ec1793cc358f1ebd3b9ec979`
+* Certificate SHA-256 `48b0e529aaef50a536092326ecb4e09aa3ece6912d6987bd8a8143b014e419f3`
+
+The hosted build has a different signer from the 2.10 artifact below. Keep existing installations with important data. Use [project backups](studio.md#back-up-a-night-of-work) before replacing a 2.10 installation. An interrupted scan is private to its installation.
+
+The [Android 15 emulator evidence](https://github.com/remtoec/TimeLapse/actions/runs/49705143311/artifacts/16956349230) records 75.821 seconds for the x86_64 instrumentation suite. The test interrupted automatic quality scoring and registration via the progress callback. Fresh journal instances read saved records, verified a changed JPEG blocked recovery and confirmed the prior completed scan survived. After restoring the JPEG, the resumed reference, measurements (tolerance 0.00001) and candidate JSON agreed with a continuous scan. This simulates worker interruption within a process. It does not exercise a force stop or physical USB. The debug upgrade fixture retained a private file. Independent ffprobe checks counted 60 H.264 frames at 360 × 480, 30 fps and 2 seconds in each of four movies.
+
 ## Verified build 8949735b
 
 [Actions run 49681802413](https://github.com/remtoec/TimeLapse/actions/runs/49681802413) built [TimeLapse Astro 2.10-dev](https://github.com/remtoec/TimeLapse/actions/runs/49681802413/artifacts/16947370237). The downloaded APK passed checksum, signature and 16 KiB ZIP and ELF alignment checks for all three ARM64 libraries. One launcher opens Studio in package `com.dan.timelapse.astro`, version code 18, target API 37.
