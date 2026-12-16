@@ -30,9 +30,9 @@ fun List<Frame>.ordered(sort:Int, reverse:Boolean):List<Frame> {
     return if(reverse) result.reversed() else result
 }
 
-class SequenceReader(private val resolver:ContentResolver) {
+class SequenceReader(internal val resolver:ContentResolver) {
     private val date = SimpleDateFormat("yyyy:MM:dd HH:mm:ss",Locale.US).apply { isLenient=false }
-    fun scan(uris:List<Uri>, tree:Boolean, progress:(Int,Int)->Unit):List<Frame> {
+    fun scan(uris:List<Uri>, tree:Boolean, progress:(Int,Int)->Unit, skipped:(String)->Unit={}):List<Frame> {
         val items = linkedMapOf<Uri,Pair<String,Long>>()
         val columns = arrayOf("document_id","_display_name","last_modified")
         for(uri in uris.distinct()){
@@ -68,7 +68,7 @@ class SequenceReader(private val resolver:ContentResolver) {
                 val t=runCatching { date.parse(exif?.getAttribute("DateTimeOriginal").orEmpty())!!.time+sub }.getOrDefault(0L)
                 Frame(uri,info.first,t,info.second,if(o in 5..8)opt.outHeight else opt.outWidth,
                     if(o in 5..8)opt.outWidth else opt.outHeight,o)
-            } catch(_:Exception){ null }
+            } catch(_:Exception){ skipped(info.first);null }
         }
     }
 

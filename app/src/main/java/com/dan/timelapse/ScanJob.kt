@@ -3,7 +3,6 @@ package com.dan.timelapse
 import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.os.*
 import android.view.View
 import org.json.JSONObject
@@ -87,21 +86,15 @@ internal class ScanJob private constructor(
     }
 
     private class InvalidBatch(text:String):Exception(text)
-    private fun preflight(frames:List<Frame>,base:Frame){
+    private fun preflight(reader:SequenceReader,frames:List<Frame>,base:Frame){
         phase=app.say("Checking photos","檢查相片")
         val issues=mutableListOf<String>()
         frames.forEachIndexed { i,f->
             progress(i,frames.size)
-            val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
-            val valid=try {
-                app.contentResolver.openInputStream(f.uri)?.use { BitmapFactory.decodeStream(it,null,bounds) }
-                bounds.outMimeType=="image/jpeg" && bounds.outWidth>0 && bounds.outHeight>0
-            }catch(_:Exception){false}
-            val rotated=f.orientation in 5..8
-            val w=if(rotated)bounds.outHeight else bounds.outWidth
-            val h=if(rotated)bounds.outWidth else bounds.outHeight
+            val dimensions=reader.header(f)
+            val (w,h)=dimensions ?: (0 to 0)
             val reason=when {
-                !valid->app.say("Cannot read JPEG","無法讀取 JPEG")
+                dimensions==null->app.say("Cannot read JPEG","無法讀取 JPEG")
                 w!=f.width || h!=f.height->app.say("Dimensions changed","尺寸已更改")
                 w!=base.width || h!=base.height->"$w × $h"
                 else->null
@@ -131,12 +124,13 @@ internal class ScanJob private constructor(
         val choice=plan.getInt("choice")
         val manual=frames.getOrNull(plan.getInt("manual"))
         val base=when(choice){
+            0->frames.groupBy { it.width to it.height }.maxBy { it.value.size }.value.first()
             2->frames[frames.size/2]
             3->frames.last()
             4->requireNotNull(manual)
             else->frames.first()
         }
-        preflight(frames,base)
+        preflight(reader,frames,base)
         check(!cancelled)
         if(request!=null)store.start(plan)
         else {

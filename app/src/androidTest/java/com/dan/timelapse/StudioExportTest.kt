@@ -512,6 +512,38 @@ class StudioExportTest {
         replaceScreenDuringScan()
     }
 
+    private fun checkBatch(studio:Studio){
+        val same=night(0)
+        val original=File(checkNotNull(same.uri.path))
+        val duplicate=File(context.cacheDir,"extra-copy.jpg")
+        original.copyTo(duplicate,overwrite=true)
+        val copy=same.copy(uri=Uri.fromFile(duplicate),name=duplicate.name)
+        val broken=File(context.cacheDir,"broken.jpg").apply { writeText("bad data") }
+        val skipped=mutableListOf<String>()
+        val scanned=studio.reader.scan(listOf(same.uri,copy.uri,Uri.fromFile(broken)),false,{_,_->}){skipped.add(it)}
+        assertEquals(2,scanned.size)
+        assertEquals(listOf(broken.name),skipped)
+        val issue=same.copy(uri=Uri.fromFile(broken),name=broken.name)
+        val candidates=listOf(copy,same,issue,landscape(1).copy(time=3000),night(1),night(2),night(3).copy(time=10000))
+        val report=studio.reader.audit(candidates,setOf(same.uri),same){_,_->}
+        assertEquals(listOf(copy to same),report.duplicates)
+        assertEquals(listOf(issue),report.inaccessible)
+        assertEquals(1,report.mismatched.size)
+        assertEquals(1,report.gaps.size)
+        assertTrue(candidates.none { it.excluded })
+        instrumentation.runOnMainSync { studio.benchmarkFrames(listOf(same,copy),3) }
+        waitForJob(studio)
+        val result=checkNotNull(studio.output)
+        try {
+            val text=checkNotNull(context.contentResolver.openInputStream(result.uri)).bufferedReader().use { it.readText() }
+            val json=org.json.JSONObject(text)
+            assertTrue(json.getBoolean("cycled"))
+            assertEquals(2,json.getInt("sourceCount"))
+            assertEquals(3,json.getInt("frames"))
+            assertTrue(json.getDouble("p95DecodeMs")>=json.getDouble("medianDecodeMs"))
+            assertFalse(text.contains(copy.name) || text.contains(same.name) || text.contains("file://"))
+        }finally { context.contentResolver.delete(result.uri,null,null) }
+    }
     private fun replaceScreenDuringScan(){
         fun launch()=instrumentation.startActivitySync(Intent(context,Studio::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
@@ -544,6 +576,7 @@ class StudioExportTest {
             assertNotNull(next.status.text.toString(),next.review.sky)
             assertFalse(next.journal.pending)
             assertTrue(next.review.sky!!.candidates.any { it.frame==1 })
+            checkBatch(next)
         }finally {
             instrumentation.runOnMainSync { ScanJob.cancel(next);next.finish() }
         }

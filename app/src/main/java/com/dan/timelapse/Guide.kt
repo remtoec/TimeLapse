@@ -31,6 +31,8 @@ internal val tips=buildMap<String,Tip> {
         "把星星移動的軌跡合成一張相片，前景取自第一張已選相片。")
     explain("Star Trails Video","Watch trails grow or fade. The first selected photo supplies the landscape.",
         "製作星軌逐漸延長或淡出的影片，前景取自第一張已選相片。")
+    explain("Check files","Read each selected JPEG to find identical copies, changed dimensions and unusually long capture gaps. Only exact duplicates are preselected. Review before excluding. References and reviewed streaks stay protected. Originals are never deleted.",
+        "讀取所選 JPEG，檢查完全相同的副本、尺寸變化及較長的拍攝間隔。只有相同副本會預先勾選，請確認後才剔除。底圖及已檢閱的光跡受保護。原相片不會刪除。")
     explain("Folder","Load JPEGs directly inside one folder. A new import replaces the timeline. Save the current project first.",
         "載入這個資料夾內的 JPEG，不包括子資料夾。重新匯入會取代目前的時間軸，請先儲存專案。")
     explain("JPEG +","Select individual JPEGs for a new timeline. This replaces the current selection.",
@@ -203,8 +205,8 @@ internal val tips=buildMap<String,Tip> {
         "手機發出嚴重過熱警告時自動暫停，降溫後繼續處理。")
     explain("Red night mode","Dim the screen and tint the editor red to protect night vision. Saved colours stay unchanged.",
         "調暗螢幕並將編輯畫面轉為紅色，方便夜間使用。匯出色彩不變。")
-    explain("Benchmark JPEG → Downloads JSON","Time full-size JPEG decoding for selected photos and save a diagnostic report without images or GPS coordinates.",
-        "測試讀取已選原圖的速度，儲存不含相片及 GPS 座標的診斷報告。")
+    explain("Benchmark JPEG → Downloads JSON","Decode each selected photo once or choose a test length. Longer tests repeat the selection and can heat the phone. The JSON report omits photos, filenames and GPS.",
+        "逐張測試原圖或選擇測試長度。較長測試會循環讀取相片，手機可能會發熱。JSON 報告不含相片、檔名及 GPS 座標。")
     explain("Radius px","Distance from the line to each edge of the mask, 1–80 analysis pixels. A wider mask includes more glow and nearby stars.",
         "光跡中心線至遮罩邊緣的距離，可填 1–80 個分析影像像素。範圍愈闊，保留的光暈及附近星光愈多。")
     explain("Minimum %","Only unreviewed possible meteors at this score or higher will be kept. Check bright aircraft tracks afterwards.",

@@ -140,6 +140,7 @@ class Studio:Activity() {
             }
             inclusion=button("Exclude"){ current?.let { it.excluded=!it.excluded;selectionChanged=true;show(index) } }
             row(inclusion,button("Inspect"){ show(index,Int.MAX_VALUE) })
+            row(button("Check files"){ checkFiles() })
             heading("Sequence order")
             sort=choices("EXIF","Filename","Modified")
             reverse=CheckBox(this).apply { text=local("Reverse");explain(this,"Reverse") }
@@ -206,10 +207,28 @@ class Studio:Activity() {
         val order=sort.selectedItemPosition
         val rev=reverse.isChecked
         work(true,local("Imported • choose a mode or export")) {
-            val scanned=reader.scan(list,code==1,::progress).ordered(order,rev)
-            require(scanned.isNotEmpty()){ "No readable JPEG" }
-            runOnUiThread { compositions.replace(scanned) }
+            val skipped=mutableListOf<String>()
+            val scanned=reader.scan(list,code==1,::progress){ skipped.add(it) }.ordered(order,rev)
+            check(!cancelled)
+            require(scanned.isNotEmpty()){ say("No readable JPEG","沒有可讀取的 JPEG")+" · "+skipped.take(3).joinToString() }
+            runOnUiThread {
+                if(isDestroyed || isFinishing || cancelled)return@runOnUiThread
+                compositions.replace(scanned)
+                if(skipped.isNotEmpty()){
+                    AlertDialog.Builder(this).setTitle(say("${scanned.size} imported · ${skipped.size} skipped",
+                        "已匯入 ${scanned.size} 張 · 已略過 ${skipped.size} 張"))
+                        .setMessage(say("These files could not be read as JPEGs. Check storage and permissions.",
+                            "以下檔案無法以 JPEG 讀取，請檢查儲存裝置及權限。")+"\n\n"+skipped.take(20).joinToString("\n")+
+                            if(skipped.size>20)"\n… +${skipped.size-20}" else "")
+                        .setPositiveButton(android.R.string.ok,null).show()
+                }
+            }
         }
+    }
+    internal fun excludeChecked(remove:List<Frame>){
+        remove.forEach { it.excluded=true }
+        selectionChanged=true
+        show(index)
     }
     fun range(value:Boolean){
         if(frames.isEmpty())return

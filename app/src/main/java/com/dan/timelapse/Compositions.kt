@@ -15,6 +15,14 @@ class Compositions(private val s:Studio) {
     val groupButton=s.button("Group by framing"){ browse() }
     private val allButton=s.button("Show all"){ choose(0) }
 
+    internal fun protectedPhotos():Set<android.net.Uri>{
+        val result=mutableSetOf<android.net.Uri>()
+        for(sky in otherSkies.values+listOfNotNull(s.review.sky)){
+            result.add(sky.ref.uri)
+            for(c in sky.candidates)if(c.accepted || c.reviewed)result.add(sky.frames[c.frame].uri)
+        }
+        return result
+    }
     fun controls(){
         s.row(groupButton,allButton)
         updateLabel()
