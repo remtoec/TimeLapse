@@ -446,3 +446,33 @@ inline void robustTile(Mat dst,const Vec4b* samples,int count,bool clip){
     }
 }
 }
+
+namespace sky {
+// Blend only on the sky side. The fixed landscape below the mask is untouched.
+// The path and width are normalized to survive changes in preview resolution.
+inline void featherSky(Mat& dst,const Mat& base,double horizon,double tilt,
+                       const vector<Point2f>& path,double width,int mode){
+    CV_Assert(dst.type()==CV_8UC4 && base.type()==CV_8UC4 && base.size()==dst.size());
+    if(!(width>0 && width<=.1))return;
+    SkyCut cut(dst.size(),horizon,tilt);
+    size_t next=1;
+    const double span=max(1.,width*dst.rows);
+    for(int x=0;x<dst.cols;x++){
+        double u=(x+.5)/dst.cols;
+        double end=cut.bottom[x];
+        if(path.size()>=2){
+            while(next+1<path.size() && path[next].x<u)next++;
+            const auto a=path[next-1],b=path[next];
+            double t=b.x>a.x?clamp((u-a.x)/(b.x-a.x),0.,1.):0;
+            end=min(end,(a.y+t*(b.y-a.y))*dst.rows);
+        }
+        for(int y=max(0,int(floor(end-span)));y<end;y++){
+            double t=clamp((end-y-.5)/span,0.,1.);
+            double weight=t*t*(3-2*t);
+            auto& p=dst.at<Vec4b>(y,x);
+            Vec4b bg=mode==4?Vec4b(0,0,0,0):mode==2?Vec4b(0,0,0,255):base.at<Vec4b>(y,x);
+            for(int c=0;c<4;c++)p[c]=saturate_cast<uchar>(bg[c]+weight*(p[c]-bg[c]));
+        }
+    }
+}
+}

@@ -136,6 +136,8 @@ internal val tips=buildMap<String,Tip> {
         "只匯出已保留的光跡，其他位置透明，並按底圖星空位置對齊。此功能會以原尺寸儲存 PNG，不受相片格式選項影響。")
     explain("Blend","Add gives natural light trails. Screen softens bright highlights. Residual on black isolates just the streaks for further editing.",
         "「相加」自然疊加光跡。「濾色」減少高光過亮。「黑底流星」將光跡放在黑底上，方便後製。")
+    explain("Sky feather %","Soften a visible seam above the sky line or your drawn horizon in a still. Try 1% of image height. Higher values fade more of a low meteor. Use 0 to turn off. Range 0–10%.",
+        "如合成相片的天空分界或手繪地平線有接縫，可先試相片高度的 1%。數值越高，低空流星會越淡。輸入 0 關閉，範圍為 0 至 10%。")
     explain("Background","Denoise averages similar pixels. Median removes brief streaks. Sigma clip averages values close to the median. These last two need at least two aligned neighbours and up to 620 MiB of temporary space at 20 MP. Pick + ground to combine the landscape without moving it.",
         "降噪會平均相近的像素。中位數可去除短暫光跡。剔除離群值後平均可減低雜訊。後兩種方法最少要兩張已對齊的鄰近相片，二千萬像素約需最多 620 MiB 暫存空間。選「及前景」可同時合成固定地景。")
     explain("Format","JPEG is smaller and easy to share. PNG avoids extra compression loss and usually needs more space.",

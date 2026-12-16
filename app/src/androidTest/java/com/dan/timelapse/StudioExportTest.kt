@@ -348,7 +348,17 @@ class StudioExportTest {
         val ui=instrumentation.uiAutomation
         val choice=checkNotNull((1..50).firstNotNullOfOrNull {
             Thread.sleep(100)
-            ui.rootInActiveWindow?.findAccessibilityNodeInfosByText(label)?.firstOrNull()
+            val root=ui.rootInActiveWindow ?: return@firstNotNullOfOrNull null
+            // Cold software-rendered AVDs sometimes show a launcher ANR above our dialog.
+            // Never dismiss an Astro failure or another application's dialog.
+            if(root.packageName?.toString()=="android" &&
+                root.findAccessibilityNodeInfosByText("Pixel Launcher").isNotEmpty()){
+                root.findAccessibilityNodeInfosByText("Wait").firstOrNull {
+                    it.text?.toString()=="Wait" && it.isClickable
+                }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+                return@firstNotNullOfOrNull null
+            }
+            root.findAccessibilityNodeInfosByText(label).firstOrNull()
         }){ "Missing option $label" }
         var clickable:android.view.accessibility.AccessibilityNodeInfo=choice
         while(!clickable.isClickable)clickable=checkNotNull(clickable.parent)
@@ -584,6 +594,25 @@ class StudioExportTest {
 
     private fun checkLayer(studio:Studio){
         val sky=checkNotNull(studio.review.sky)
+        instrumentation.runOnMainSync {
+            val initial=studio.projectOptions()
+            studio.review.feather.setText("3")
+            val saved=studio.projectOptions()
+            studio.projectOptions(org.json.JSONObject())
+            assertEquals("0",studio.review.feather.text.toString())
+            studio.projectOptions(saved)
+            assertEquals("3",studio.review.feather.text.toString())
+            studio.projectOptions(initial)
+        }
+        val mask=Bitmap.createBitmap(100,200,Bitmap.Config.ARGB_8888)
+        val ground=Bitmap.createBitmap(100,200,Bitmap.Config.ARGB_8888)
+        try {
+            mask.eraseColor(Color.WHITE)
+            ground.eraseColor(Color.BLACK)
+            Astro.feather(mask,ground,.75,.2,floatArrayOf(0f,.5f,1f,.5f),.1,0)
+            assertTrue(Color.red(mask.getPixel(40,90)) in 110..128)
+            assertEquals(Color.WHITE,mask.getPixel(40,79))
+        }finally { mask.recycle();ground.recycle() }
         val stackSky=Sky(List(3,::night),.8,480).apply {
             width=360
             for(i in 1..2)measurements[i]=DoubleArray(6)+doubleArrayOf(1.0,0.0,-8.0*i,0.0,1.0,0.0,0.0,0.0,1.0)

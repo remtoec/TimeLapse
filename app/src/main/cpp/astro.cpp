@@ -120,3 +120,16 @@ Java_com_dan_timelapse_Astro_mergeRows(JNIEnv* e,jobject,jobject output,jobject 
         robustTile(dst.mat.rowRange(y,y+rows),data,count,clip);
     }catch(const exception& ex){fail(e,ex.what());}
 }
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_dan_timelapse_Astro_feather(JNIEnv* e,jobject,jobject output,jobject reference,
+    jdouble horizon,jdouble tilt,jfloatArray path,jdouble width,jint mode){
+    try{
+        Pixels dst(e,output),base(e,reference);
+        vector<jfloat> values(e->GetArrayLength(path));
+        vector<Point2f> edge;
+        if(!values.empty())e->GetFloatArrayRegion(path,0,values.size(),values.data());
+        for(size_t i=1;i<values.size();i+=2)edge.emplace_back(values[i-1],values[i]);
+        featherSky(dst.mat,base.mat,horizon,tilt,edge,width,mode);
+    }catch(const exception& ex){fail(e,ex.what());}
+}

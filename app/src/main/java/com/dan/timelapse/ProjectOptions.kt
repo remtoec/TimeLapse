@@ -17,14 +17,14 @@ internal fun Studio.projectOptions(saved:JSONObject?=null):JSONObject{
         result.put(key,view.selectedItemPosition)
     }
     val numbers=mapOf(
-        "strictness" to review.noise, "gain" to review.gain, "rate" to movie.rate,
+        "feather" to review.feather, "strictness" to review.noise, "gain" to review.gain, "rate" to movie.rate,
         "hold" to movie.hold, "length" to movie.length, "step" to movie.skip,
         "opacity" to movie.opacity, "noise" to movie.threshold,
         "fadeIn" to movie.fadeIn, "fadeOut" to movie.fadeOut, "overlap" to movie.overlap,
         "baseLight" to movie.brightness, "duration" to movie.duration, "visibility" to movie.visible
     )
     numbers.forEach { (key,view)->
-        val fallback=when(key){ "baseLight"->100; "fadeIn","fadeOut","overlap"->0; else->-1 }
+        val fallback=when(key){ "baseLight"->100; "feather","fadeIn","fadeOut","overlap"->0; else->-1 }
         val value=saved?.optInt(key,fallback) ?: -1
         if(value in 0..60000)view.setText(value.toString())
         view.text.toString().toIntOrNull()?.let { result.put(key,it) }

@@ -5,6 +5,7 @@ import org.json.*
 import kotlin.math.*
 
 object Astro {
+    external fun feather(dst:Bitmap,base:Bitmap,horizon:Double,tilt:Double,path:FloatArray,width:Double,mode:Int)
     external fun sampleRows(src:Bitmap,buffer:java.nio.ByteBuffer,y:Int,rows:Int,h:DoubleArray,horizon:Double,tilt:Double,ground:Boolean)
     external fun mergeRows(dst:Bitmap,buffer:java.nio.ByteBuffer,y:Int,rows:Int,count:Int,clip:Boolean)
     external fun framing(src:Bitmap):LongArray
@@ -145,7 +146,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
             }finally{ if(src!==b)src.recycle() }
         }finally{ b.recycle() }
     }
-    fun photo(reader:SequenceReader,selected:List<Frame>,limit:Int,gain:Double,mode:Int,stack:Int,clean:Boolean,progress:(Int,Int)->Unit):Bitmap{
+    fun photo(reader:SequenceReader,selected:List<Frame>,limit:Int,gain:Double,mode:Int,stack:Int,clean:Boolean,feather:Int=0,progress:(Int,Int)->Unit):Bitmap{
         require(ref in selected){ "Reference excluded" }
         val isolated=mode==2 || mode==4
         val ground=if(isolated)null else frames.getOrNull(foreground)
@@ -175,7 +176,15 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
                     }
                 }
                 layers.forEachIndexed { i,c->progress(i,layers.size);apply(reader,dst,base,c,gain,mode) }
-                if(ground==null)protect(dst,base,isolated)
+                fun soften(background:Bitmap){
+                    if(feather<=0)return
+                    val path=FloatArray(boundary.size*2){ i-> if(i%2==0)boundary[i/2].x else boundary[i/2].y }
+                    Astro.feather(dst,background,horizon,tilt,path,feather.coerceAtMost(10)/100.0,mode)
+                }
+                if(ground==null){
+                    protect(dst,base,isolated)
+                    soften(base)
+                }
                 else {
                     progress(0,1)
                     val fixed=reader.bitmap(ground,limit)
@@ -186,6 +195,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
                             drawBitmap(fixed,0f,0f,null)
                         }
                         protect(dst,fixed)
+                        soften(fixed)
                     }finally { fixed.recycle() }
                 }
                 return dst

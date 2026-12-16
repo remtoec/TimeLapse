@@ -20,6 +20,19 @@ int main(){
         assert(out.at<Vec4b>(1,2)[3]==0);
         assert(out.at<Vec4b>(2,2)==base.at<Vec4b>(2,2));
     }
+    for(int scale:{1,2}){
+        Mat dst(200*scale,100*scale,CV_8UC4,Scalar(200,100,40,255));
+        Mat fixed(dst.size(),CV_8UC4,Scalar(20,20,20,255));
+        featherSky(dst,fixed,.75,.2,{{0,.5},{1,.5}},.1,0);
+        assert(dst.at<Vec4b>(90*scale,40)[0]>=101 && dst.at<Vec4b>(90*scale,40)[0]<111);
+        assert(dst.at<Vec4b>(100*scale,40)[0]==200);
+        assert(dst.at<Vec4b>(79*scale,40)[0]==200);
+        dst.setTo(Scalar(200,100,40,255));
+        featherSky(dst,fixed,.75,.2,{},.1,4);
+        assert(dst.at<Vec4b>(129*scale,0)[3]<3);
+        assert(dst.at<Vec4b>(129*scale,99*scale)[3]==255);
+        assert(dst.at<Vec4b>(120*scale,0)[0]<=dst.at<Vec4b>(120*scale,0)[3]);
+    }
     RNG rng(731);
     Mat ref(972,1296,CV_8U,Scalar(18));
     for(int i=0;i<650;i++)circle(ref,{rng.uniform(4,1290),rng.uniform(4,695)},1,Scalar(rng.uniform(90,250)),-1);

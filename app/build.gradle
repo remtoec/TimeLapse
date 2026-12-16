@@ -30,8 +30,8 @@ android {
         ndk { abiFilters targetAbi }
         minSdkVersion 29
         targetSdk 37
-        versionCode (project.hasProperty('emulatorTest') && project.hasProperty('upgradeFixture') ? 17 : 26)
-        versionName '2.18-dev'
+        versionCode (project.hasProperty('emulatorTest') && project.hasProperty('upgradeFixture') ? 17 : 27)
+        versionName '2.19-dev'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {

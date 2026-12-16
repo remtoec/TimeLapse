@@ -28,6 +28,7 @@ class Review(val s:Studio){
         showLine()
     }
     val noise=s.number("Threshold",3)
+    val feather=s.number("Sky feather %",0)
     val gain=s.number("Gain %",100)
     val blend=s.choices("Add","Screen","Residual on black","Linear light")
     val stack=s.choices("Reference background","Denoise sky","Denoise sky + ground","Median sky","Sigma clip sky","Median sky + ground")
@@ -113,6 +114,7 @@ class Review(val s:Studio){
         movie.group({ it.sky && sky!=null }){ row(button("Bulk ≥"){ bulk() }) }
         movie.group({ it==OutputMode.COMPOSITE }){
             row(field("Background",stack))
+            row(field("Sky feather %",feather))
             row(button("Choose foreground"){ chooseGround() },button("Save background"){ render(true,true) })
             row(button("Transparent PNG"){ render(true,layer=true) })
         }
@@ -175,13 +177,16 @@ class Review(val s:Studio){
         if(mode!=2 && mode!=4 && session.frames.getOrNull(session.foreground)?.excluded==true)
             return@with message(say("Restore the foreground or reset it","請還原前景相片或重設前景"))
         val background=stack.selectedItemPosition
+        val softness=feather.text.toString().toIntOrNull()
+        if(softness==null || softness !in 0..10)
+            return@with message(say("Enter a sky feather from 0 to 10%","天空羽化請輸入 0 至 10%"))
         val png=layer || format.selectedItemPosition==1
         val brightness=gain.value(100,0,500)/100.0
         val input=active
         selected=null
         work(export){
             if(export)check(filesDir.usableSpace>session.ref.width.toLong()*session.ref.height*5)
-            val result=session.photo(reader,input,if(export)Int.MAX_VALUE else 2048,brightness,mode,background,clean,::progress)
+            val result=session.photo(reader,input,if(export)Int.MAX_VALUE else 2048,brightness,mode,background,clean,softness,::progress)
             if(export)try { publisher.photo(result,png) }finally { result.recycle() }
             else runOnUiThread { displayResult(result);info.text=local("Meteor Composite")+" • "+session.ref.name }
         }
@@ -313,7 +318,7 @@ class Review(val s:Studio){
     fun metadata()=with(s){
         val session=sky ?: return@with message("Analyze first")
         val settings=org.json.JSONObject().put("type","Meteor Composite").put("gainPercent",gain.value(100,0,500))
-            .put("background",stack.selectedItem.toString()).put("blend",blend.selectedItem.toString())
+            .put("featherPercent",feather.value(0,0,10)).put("background",stack.selectedItem.toString()).put("blend",blend.selectedItem.toString())
         work {
             val data=session.json()
             data.put("frames",org.json.JSONArray(session.frames.map { it.name }))
