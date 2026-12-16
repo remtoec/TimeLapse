@@ -57,6 +57,9 @@ class StudioExportTest {
             paint.strokeWidth=1.7f
             canvas.drawLine(165f,187f,201f,267f,paint)
         }
+        paint.color=Color.rgb(30+i*45,80,25)
+        paint.style=Paint.Style.FILL
+        canvas.drawRect(0f,440f,360f,480f,paint)
         val file=File(context.cacheDir,"night-$i.jpg")
         file.outputStream().use { assertTrue(b.compress(Bitmap.CompressFormat.JPEG,98,it)) }
         b.recycle()
@@ -512,6 +515,42 @@ class StudioExportTest {
         replaceScreenDuringScan()
     }
 
+    private fun checkLayer(studio:Studio){
+        val sky=checkNotNull(studio.review.sky)
+        sky.candidates.first { it.frame==1 }.accepted=true
+        sky.foreground=if(sky.reference==0)2 else 0
+        val restored=Sky.restore(sky.json(),sky.frames)
+        assertEquals(sky.foreground,restored.foreground)
+        val colored=restored.photo(studio.reader,restored.frames,Int.MAX_VALUE,1.0,3,0,false){_,_->}
+        try {
+            val red=Color.red(colored.getPixel(120,460))
+            assertTrue("Wrong foreground $red",kotlin.math.abs(red-(30+45*sky.foreground))<8)
+        }finally { colored.recycle() }
+        val transparent=restored.photo(studio.reader,restored.frames,Int.MAX_VALUE,1.0,4,0,false){_,_->}
+        var output:SavedMedia?=null
+        try { Export(context.contentResolver,{}){output=it}.photo(transparent,true) }
+        finally { transparent.recycle() }
+        val file=checkNotNull(output)
+        try {
+            assertEquals("image/png",file.mime)
+            val layer=checkNotNull(context.contentResolver.openInputStream(file.uri)).use { BitmapFactory.decodeStream(it)!! }
+            try {
+                assertTrue(layer.hasAlpha())
+                assertEquals(360,layer.width)
+                assertEquals(480,layer.height)
+                assertEquals(0,Color.alpha(layer.getPixel(120,460)))
+                assertEquals(0,Color.alpha(layer.getPixel(100,100)))
+                val signal=(190..260).count { y->
+                    (130..240).any { x->
+                        val p=layer.getPixel(x,y)
+                        Color.alpha(p)>8 && Color.blue(p)>Color.red(p)
+                    }
+                }
+                assertTrue("Missing transparent streak $signal",signal>35)
+            }finally { layer.recycle() }
+        }finally { context.contentResolver.delete(file.uri,null,null) }
+    }
+
     private fun checkBatch(studio:Studio){
         val same=night(0)
         val original=File(checkNotNull(same.uri.path))
@@ -576,6 +615,7 @@ class StudioExportTest {
             assertNotNull(next.status.text.toString(),next.review.sky)
             assertFalse(next.journal.pending)
             assertTrue(next.review.sky!!.candidates.any { it.frame==1 })
+            checkLayer(next)
             checkBatch(next)
         }finally {
             instrumentation.runOnMainSync { ScanJob.cancel(next);next.finish() }

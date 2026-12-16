@@ -155,6 +155,7 @@ internal class PortableProject(
         private fun validateSky(sky:JSONObject,frames:List<Frame>){
             val ref=sky.getInt("reference")
             require(ref in frames.indices)
+            require(sky.optInt("foreground",-1) in -1 until frames.size)
             val base=frames[ref]
             require(frames.all { it.width==base.width && it.height==base.height })
             val edge=sky.getInt("edge")

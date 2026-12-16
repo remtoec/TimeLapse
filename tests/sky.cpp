@@ -29,6 +29,22 @@ int main(){
     composite(dst,base,photo,Mat::eye(3,3,CV_64F),{100,50},{100,250},10,1,.7,0);
     assert(dst.at<Vec4b>(120,100)[0]>dst.at<Vec4b>(120,100)[1]);
     assert(norm(dst.rowRange(210,300),base.rowRange(210,300))==0);
+    Mat transparent=Mat::zeros(base.size(),base.type());
+    Mat black(base.size(),base.type(),Scalar(0,0,0,255));
+    Mat linear=base.clone();
+    for(int mode:{2,3,4}){
+        auto& image=mode==2?black:mode==3?linear:transparent;
+        composite(image,base,photo,Mat::eye(3,3,CV_64F),{100,50},{100,250},10,1,.7,mode);
+    }
+    assert(norm(linear.rowRange(210,300),base.rowRange(210,300))==0);
+    assert(linear.at<Vec4b>(120,100)[0]>linear.at<Vec4b>(120,100)[1]);
+    assert(transparent.at<Vec4b>(120,100)[3]>0);
+    for(int y=0;y<base.rows;y++)for(int x=0;x<base.cols;x++){
+        auto p=transparent.at<Vec4b>(y,x);
+        assert(p[3]==max({p[0],p[1],p[2]}));
+        for(int c=0;c<3;c++)assert(p[c]==black.at<Vec4b>(y,x)[c]);
+        if(x<90 || x>110 || y>=210)assert(p[3]==0);
+    }
     dst=base.clone();
     trail(dst,base,photo,.7,1,4,1,0);
     assert(dst.at<Vec4b>(120,100)[0]==180);

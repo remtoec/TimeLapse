@@ -15,6 +15,7 @@ data class Streak(val frame:Int,val line:DoubleArray,val score:Double,
                   var label:String="Uncertain",var accepted:Boolean=false,var opacity:Double=1.0,var radius:Double=6.0,var reviewed:Boolean=accepted)
 class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double=0.0){
     var reference=0
+    var foreground=-1
     var width=0
     var boundary=mutableListOf<PointF>()
     fun protect(dst:Bitmap,base:Bitmap,black:Boolean=false){
@@ -24,7 +25,10 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
             boundary.forEach { lineTo(it.x*dst.width,it.y*dst.height) }
             lineTo(dst.width.toFloat(),dst.height.toFloat());close()
         }
-        Canvas(dst).apply { clipPath(path);if(black)drawColor(Color.BLACK) else drawBitmap(base,0f,0f,null) }
+        Canvas(dst).apply { clipPath(path)
+            if(!black)drawBitmap(base,0f,0f,null)
+            else if(dst.hasAlpha())drawColor(Color.TRANSPARENT,PorterDuff.Mode.CLEAR)
+            else drawColor(Color.BLACK) }
     }
     val measurements=mutableMapOf<Int,DoubleArray>()
     val candidates=mutableListOf<Streak>()
@@ -141,12 +145,17 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
     }
     fun photo(reader:SequenceReader,selected:List<Frame>,limit:Int,gain:Double,mode:Int,stack:Int,clean:Boolean,progress:(Int,Int)->Unit):Bitmap{
         require(ref in selected){ "Reference excluded" }
+        val isolated=mode==2 || mode==4
+        val ground=if(isolated)null else frames.getOrNull(foreground)
+        require(ground==null || ground in selected){ "Foreground excluded" }
         val base=reader.bitmap(ref,limit)
         try {
-            val dst=if(mode==2) Bitmap.createBitmap(base.width,base.height,Bitmap.Config.ARGB_8888).apply { setHasAlpha(false) }
-                else base.copy(Bitmap.Config.ARGB_8888,true)
+            val dst=if(isolated) Bitmap.createBitmap(base.width,base.height,Bitmap.Config.ARGB_8888).apply {
+                setHasAlpha(mode==4)
+                eraseColor(if(mode==4)Color.TRANSPARENT else Color.BLACK)
+            }else base.copy(Bitmap.Config.ARGB_8888,true)
             val layers=candidates.filter { !clean && it.accepted && frames[it.frame] in selected }
-            if(stack>0 && mode!=2){
+            if(stack>0 && !isolated){
                 val counts=java.nio.ByteBuffer.allocateDirect(base.width*base.height)
                 val samples=measurements.keys.filter { measurements.getValue(it).size>=15 && frames[it] in selected }
                     .sortedBy { abs(it-reference) }.take(8)
@@ -154,16 +163,28 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
                 samples.forEachIndexed { j,i->
                     progress(j,samples.size)
                     val b=reader.bitmap(frames[i],limit)
-                    try { Astro.stack(dst,base,b,counts,transform(i,dst.width),horizon,stack==2,tilt) }
+                    try { Astro.stack(dst,base,b,counts,transform(i,dst.width),horizon,stack==2 && ground==null,tilt) }
                     finally { b.recycle() }
                 }
             }
             layers.forEachIndexed { i,c->progress(i,layers.size);apply(reader,dst,base,c,gain,mode) }
-            protect(dst,base,mode==2)
+            if(ground==null)protect(dst,base,isolated)
+            else {
+                progress(0,1)
+                val fixed=reader.bitmap(ground,limit)
+                try {
+                    require(fixed.width==dst.width && fixed.height==dst.height)
+                    Canvas(dst).apply {
+                        clipOutPath(SkyLine(horizon,tilt).clip(dst.width,dst.height))
+                        drawBitmap(fixed,0f,0f,null)
+                    }
+                    protect(dst,fixed)
+                }finally { fixed.recycle() }
+            }
             return dst
         }finally { base.recycle() }
     }
-    fun json()=JSONObject().put("edge",edge).put("reference",reference).put("horizon",horizon).put("tilt",tilt).put("width",width)
+    fun json()=JSONObject().put("foreground",foreground).put("edge",edge).put("reference",reference).put("horizon",horizon).put("tilt",tilt).put("width",width)
         .put("boundary",JSONArray(boundary.map { JSONArray(listOf(it.x,it.y)) }))
         .put("frames",JSONArray(frames.map { it.uri.toString() }))
         .put("matches",JSONObject().apply { measurements.forEach { (i,m)->put(i.toString(),JSONArray(m.toList())) } })
@@ -173,6 +194,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
             val lookup=frames.associateBy { it.uri.toString() }
             val ids=a.getJSONArray("frames")
             val sky=Sky(List(ids.length()){ lookup.getValue(ids.getString(it)) },a.getDouble("horizon"),a.optInt("edge",2048),a.optDouble("tilt",0.0))
+            sky.foreground=a.optInt("foreground",-1)
             sky.reference=a.getInt("reference");sky.width=a.getInt("width")
             a.optJSONArray("boundary")?.let { path -> repeat(path.length()){ val p=path.getJSONArray(it);sky.boundary.add(PointF(p.getDouble(0).toFloat(),p.getDouble(1).toFloat())) } }
             fun numbers(j:JSONArray)=DoubleArray(j.length()){ j.getDouble(it) }

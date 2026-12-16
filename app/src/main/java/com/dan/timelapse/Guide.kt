@@ -126,6 +126,10 @@ internal val tips=buildMap<String,Tip> {
         "先試 3。找微弱流星可試 2，誤判太多可試 4。數值愈高愈嚴格，可填 1–10。更改後請重新掃描。")
     explain("Gain %","Brightness of all kept meteors, 0–500%. 100 keeps the extracted brightness. Start there to protect highlights.",
         "調整所有已保留流星的亮度，可填 0–500%。建議先用 100 保留擷取的亮度，避免高光過曝。")
+    explain("Choose foreground","Move the timeline to the landscape you prefer, then tap its filename here. It stays fixed below the sky line and inside your protected area. Reset returns to the background setting. Applies to meteor stills only.",
+        "把時間軸移至想用的前景相片，再在此按檔名。天空分界以下及手繪保護區域會沿用該相片的固定地景。按重設可跟隨背景設定。只適用於流星合成相片。")
+    explain("Transparent PNG","Export only kept streaks with transparent surroundings at full size. This always saves PNG, independent of the photo format. The layer uses the reference sky coordinates.",
+        "只匯出已保留的光跡，其他位置透明，並按底圖星空位置對齊。此功能會以原尺寸儲存 PNG，不受相片格式選項影響。")
     explain("Blend","Add gives natural light trails. Screen softens bright highlights. Residual on black isolates just the streaks for further editing.",
         "「相加」自然疊加光跡。「濾色」減少高光過亮。「黑底流星」將光跡放在黑底上，方便後製。")
     explain("Background","Use the reference alone or average up to eight aligned photos to reduce sky noise. Sky + ground also averages the stationary foreground.",
@@ -256,6 +260,7 @@ internal fun Studio.guide(keys:List<String>){
 
 private val choicesHelp=mapOf(
     "Add" to Tip("Add the streaks to the base photo at natural brightness.","將光跡以自然亮度疊加到底圖。"),
+    "Linear light" to Tip("Estimate light differences in linear sRGB and soften highlights. Try this if Add clips bright colors.","在線性 sRGB 空間估算光度差，減少高光過曝。相加令亮部失去色彩時可試用。"),
     "Screen" to Tip("Soften the effect in bright parts of the sky.","減輕光跡在明亮天空上的增亮效果。"),
     "Residual on black" to Tip("Save streaks against black for editing elsewhere.","保留黑底光跡，方便另行後製。"),
     "Chronological" to Tip("Show meteors in capture order, then let each disappear.","按拍攝次序顯示流星，逐條消失。"),

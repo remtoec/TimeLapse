@@ -29,7 +29,7 @@ class Review(val s:Studio){
     }
     val noise=s.number("Threshold",3)
     val gain=s.number("Gain %",100)
-    val blend=s.choices("Add","Screen","Residual on black")
+    val blend=s.choices("Add","Screen","Residual on black","Linear light")
     val stack=s.choices("Reference background","Denoise sky","Denoise sky + ground")
     val format=s.choices("JPEG","PNG")
     val details=s.label()
@@ -113,7 +113,8 @@ class Review(val s:Studio){
         movie.group({ it.sky && sky!=null }){ row(button("Bulk ≥"){ bulk() }) }
         movie.group({ it==OutputMode.COMPOSITE }){
             row(field("Background",stack))
-            row(button("Save background"){ render(true,true) })
+            row(button("Choose foreground"){ chooseGround() },button("Save background"){ render(true,true) })
+            row(button("Transparent PNG"){ render(true,layer=true) })
         }
         val brightness=field("Gain %",gain)
         val method=field("Blend",blend)
@@ -152,11 +153,29 @@ class Review(val s:Studio){
         }else process(plan)
     }
     internal fun process(request:org.json.JSONObject?)=ScanJob.start(s,request)
-    fun render(export:Boolean,clean:Boolean=false)=with(s){
+    private fun chooseGround()=with(s){
         val session=sky ?: return@with message("Analyze first")
-        val mode=if(clean)0 else blend.selectedItemPosition
+        val frame=current
+        val index=session.frames.indexOf(frame)
+        val chosen=session.frames.getOrNull(session.foreground)?.name ?: local("Background")
+        val dialog=AlertDialog.Builder(s).setTitle(local("Choose foreground"))
+            .setMessage(chosen+"\n\n"+explanation("Choose foreground"))
+            .setNegativeButton(local("Cancel"),null)
+            .setNeutralButton(say("Reset","重設")){_,_->session.foreground=-1;message("Done")}
+        if(frame!=null && index>=0 && !frame.excluded){
+            dialog.setPositiveButton(frame.name){_,_->session.foreground=index;message(frame.name)}
+        }
+        dialog.show()
+    }
+    fun render(export:Boolean,clean:Boolean=false,layer:Boolean=false)=with(s){
+        val session=sky ?: return@with message("Analyze first")
+        val mode=if(layer)4 else if(clean)0 else blend.selectedItemPosition
+        if(layer && session.candidates.none { it.accepted && !session.frames[it.frame].excluded })
+            return@with message(local("Keep a streak first"))
+        if(mode!=2 && mode!=4 && session.frames.getOrNull(session.foreground)?.excluded==true)
+            return@with message(say("Restore the foreground or reset it","請還原前景相片或重設前景"))
         val background=stack.selectedItemPosition
-        val png=format.selectedItemPosition==1
+        val png=layer || format.selectedItemPosition==1
         val brightness=gain.value(100,0,500)/100.0
         val input=active
         selected=null

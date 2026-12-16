@@ -2,6 +2,7 @@
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
 #include <algorithm>
+#include <array>
 #include <numeric>
 #include <map>
 
@@ -239,10 +240,28 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
 }
 
 namespace sky {
+// JPEG working space is assumed sRGB. Keep a 16-bit linear lookup for the
+// optional light blend while storing only the cropped signal as 8-bit sRGB.
+struct Transfer {
+    array<double,256> linear{};
+    array<uchar,65536> srgb{};
+    Transfer(){
+        for(int i=0;i<256;i++){
+            double u=i/255.;
+            linear[i]=u<=.04045?u/12.92:pow((u+.055)/1.055,2.4);
+        }
+        for(int i=0;i<65536;i++){
+            double u=i/65535.;
+            srgb[i]=saturate_cast<uchar>(255.*(u<=.0031308?12.92*u:1.055*pow(u,1./2.4)-.055));
+        }
+    }
+    uchar encode(double v)const{return srgb[cvRound(clamp(v,0.,1.)*65535)];}
+};
 // H maps source to reference. Only pixels near the selected segment can change.
 inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
                       Point2f a,Point2f b,double radius,double gain,double horizon,int blend,double tilt=0){
     SkyCut cut(src.size(),horizon,tilt);
+    static const Transfer transfer;
     Point2f d=b-a;
     if(d.dot(d)<1)return;
     Stars corners={{a.x-float(radius),a.y-float(radius)},{a.x+float(radius),a.y+float(radius)},
@@ -265,8 +284,12 @@ inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
         if(distance>=1)continue;
         auto s=src.at<Vec4b>(int(p.y),int(p.x)),r=ref.at<Vec4b>(y,x);
         double alpha=gain*min(1.,(1-distance)*1.8);
-        for(int c=0;c<3;c++)
-            signal.at<Vec4b>(y,x)[c]=saturate_cast<uchar>((s[c]-r[c]-offset[c]-3)*alpha);
+        for(int c=0;c<3;c++){
+            if(blend==3){
+                int adjusted=clamp(cvRound(s[c]-offset[c]-3),0,255);
+                signal.at<Vec4b>(y,x)[c]=transfer.encode((transfer.linear[adjusted]-transfer.linear[r[c]])*alpha);
+            }else signal.at<Vec4b>(y,x)[c]=saturate_cast<uchar>((s[c]-r[c]-offset[c]-3)*alpha);
+        }
     }
     Stars warped;
     perspectiveTransform(corners,warped,H);
@@ -280,9 +303,15 @@ inline void composite(Mat& dst,const Mat& base,const Mat& src,const Mat& H,
         auto& out=dst.at<Vec4b>(y+box.y,x+box.x);
         auto s=layer.at<Vec4b>(y,x);
         for(int c=0;c<3;c++){
-            if(blend==2)out[c]=max(out[c],s[c]);
-            else out[c]=saturate_cast<uchar>(out[c]+s[c]*(blend==1?1-out[c]/255.:1.));
+            if(blend==2 || blend==4)out[c]=max(out[c],s[c]);
+            else if(blend==3){
+                double background=transfer.linear[out[c]];
+                out[c]=transfer.encode(background+(1.-background)*transfer.linear[s[c]]);
+            }else out[c]=saturate_cast<uchar>(out[c]+s[c]*(blend==1?1-out[c]/255.:1.));
         }
+        // Premultiplied alpha: compositing over black reproduces the extracted
+        // residual exactly, with no opaque rectangle around the line.
+        if(blend==4)out[3]=max({out[0],out[1],out[2]});
     }
 }
 }

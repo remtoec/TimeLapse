@@ -19,6 +19,7 @@ class Compositions(private val s:Studio) {
         val result=mutableSetOf<android.net.Uri>()
         for(sky in otherSkies.values+listOfNotNull(s.review.sky)){
             result.add(sky.ref.uri)
+            sky.frames.getOrNull(sky.foreground)?.let { result.add(it.uri) }
             for(c in sky.candidates)if(c.accepted || c.reviewed)result.add(sky.frames[c.frame].uri)
         }
         return result

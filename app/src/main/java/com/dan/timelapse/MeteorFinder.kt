@@ -169,9 +169,9 @@ class MeteorFinder(private val s:Studio){
         val sky=review.sky ?: return s.message(s.local("Scan first"))
         if(sky.ref.excluded)return s.message(s.local("Restore the background or rescan"))
         if(accepted==0)return s.message(s.local("Keep a streak first"))
-        val names=listOf("Add","Screen","Residual on black","Chronological","Accumulation","Fade")
+        val names=listOf("Add","Screen","Residual on black","Linear light","Chronological","Accumulation","Fade")
         val options=names.mapIndexed { i,name->
-            s.local(if(i<3)"Meteor Composite" else "Meteor Animation")+" · "+s.local(name)
+            s.local(if(i<4)"Meteor Composite" else "Meteor Animation")+" · "+s.local(name)
         }
         AlertDialog.Builder(s).setTitle("$accepted "+s.local("kept · choose merge")).setAdapter(
             object:android.widget.ArrayAdapter<String>(s,android.R.layout.simple_list_item_1,options){
@@ -182,11 +182,11 @@ class MeteorFinder(private val s:Studio){
         }.show()
     }
     private fun route(i:Int){
-        require(i in 0..5)
-        if(i<3)review.blend.setSelection(i) else s.movie.meteor.setSelection(i-3)
+        require(i in 0..6)
+        if(i<4)review.blend.setSelection(i) else s.movie.meteor.setSelection(i-4)
         review.selected=null
         s.show(s.frames.indexOf(review.sky!!.ref))
-        s.movie.mode.setSelection(if(i<3)OutputMode.COMPOSITE.ordinal else OutputMode.METEORS.ordinal)
+        s.movie.mode.setSelection(if(i<4)OutputMode.COMPOSITE.ordinal else OutputMode.METEORS.ordinal)
         s.workspace.select(1)
         s.message(s.local("Ready to preview or export"))
     }
