@@ -9,7 +9,7 @@ import java.io.FileOutputStream
 data class SavedMedia(val uri:android.net.Uri,val mime:String,val path:String,val details:String)
 class Export(private val resolver:ContentResolver,private val checkCancelled:()->Unit,
              private val completed:(SavedMedia)->Unit={}) {
-    fun publish(extension:String,details:String="",prefix:String="TimeLapse",write:(ParcelFileDescriptor)->Unit){
+    fun publish(extension:String,details:String="",prefix:String="TimeLapse",pending:(android.net.Uri)->Unit={},write:(ParcelFileDescriptor)->Unit){
         val video=extension=="mp4"
         val collection=when(extension){
             "mp4"->MediaStore.Video.Media.EXTERNAL_CONTENT_URI
@@ -27,6 +27,7 @@ class Export(private val resolver:ContentResolver,private val checkCancelled:()-
         checkCancelled()
         val uri=checkNotNull(resolver.insert(collection,values))
         try {
+            pending(uri)
             checkNotNull(resolver.openFileDescriptor(uri,if(video)"rw" else "w")).use(write)
             checkCancelled()
             check(resolver.update(uri,ContentValues().apply { put("is_pending",0) },null,null)==1)

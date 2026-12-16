@@ -100,7 +100,12 @@ class MovieControls(val s:Studio){
             brightness.value(100,0,200))
         val frames=s.active.filterIndexed { i,_-> i%options.skip==0 }
         val png=s.review.format.selectedItemPosition==1
-        s.work(true,if(preview)"Preview finished • no file saved" else "Done"){ Renderer(s,frames,options).run(png) }
+        if(preview || m==OutputMode.TRAILS.ordinal){
+            s.work(true,if(preview)"Preview finished • no file saved" else "Done"){ Renderer(s,frames,options).run(png) }
+        }else s.videoRestart.confirm {
+            val plan=s.compositions.project().put("options",s.projectOptions())
+            s.work(true){ s.videoRestart.encode(Renderer(s,frames,options),plan) }
+        }
     }
 }
 
@@ -131,13 +136,16 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
             Thread.sleep(1000L/o.fps)
         }else encoder!!.submit(b)
     }
-    fun run(png:Boolean){
+    fun requiredSpace():Long{
+        val outputFrames=plannedFrames(OutputMode.entries[o.mode],input.size,1,o.fps,o.duration,o.hold,o.style)
+        return ((outputFrames+o.fps-1)/o.fps+3L)*o.bitrate/4
+    }
+    fun run(png:Boolean,pending:(android.net.Uri)->Unit={}){
         require(input.all { it.width==first.width && it.height==first.height }){ "Exclude mismatched frames" }
         if(o.mode==0 || o.preview){ render(png);return }
         val file=WorkingFiles.startMovie(s.cacheDir)
         try {
-            val seconds=if(o.mode==2)o.duration else input.size/o.fps+1
-            check(s.filesDir.usableSpace>(seconds+o.hold+3L)*o.bitrate/4){ "Insufficient space" }
+            check(s.filesDir.usableSpace>requiredSpace()){ "Insufficient space" }
             encoder=VideoEncoder.create(file.path,o.fps,w,h,o.bitrate,o.hevc)
             try { render(png) }finally { encoder!!.release() }
             val checkFile=android.media.MediaExtractor()
@@ -154,7 +162,7 @@ class Renderer(val s:Studio,val input:List<Frame>,val o:MovieOptions){
             }finally{ checkFile.release() }
             val enc=checkNotNull(encoder)
             val details="${enc.width} × ${enc.height} • ${o.fps} fps • $emitted frames • %.2f s".format(emitted.toDouble()/o.fps)+"\n"+enc.name
-            s.publisher.publish("mp4",details){ fd ->
+            s.publisher.publish("mp4",details,pending=pending){ fd ->
                 file.inputStream().use { source ->
                     FileOutputStream(fd.fileDescriptor).use { out ->
                         val buffer=ByteArray(256*1024)

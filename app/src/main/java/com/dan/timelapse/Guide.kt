@@ -116,6 +116,8 @@ internal val tips=buildMap<String,Tip> {
     explain("Adjust sky","Edit the line on the photo for a new scan. Tap again to restore the scanned line. Save your reviewed project before replacing a scan.",
         "在相片上調整下次掃描的分界線。再按一次可還原上次掃描的線。重新掃描前請先儲存已檢閱的專案。")
     explain("Level line","Remove the tilt and keep the centre at the same height.","取消傾斜，保留中心高度。")
+    explain("Interrupted video","Save current edits first. Reopen checks JPEG access and space, then restores the video timeline and settings. Review them and tap Export MP4 to encode from the beginning. Discard forgets this request only.",
+        "請先儲存目前的修改。重新開啟會核對相片及儲存空間，再還原影片時間軸和設定。確認後按匯出 MP4 由頭製作。捨棄只會移除此影片設定。")
     explain("Resume scan","Reconnect the original JPEGs. Astro checks completed frames and continues the interrupted meteor scan with its saved settings. Success replaces the timeline and Last scan. Save current edits first. Discard removes only unfinished progress.",
         "請先重新連接原相片。程式會核對已分析的相片，沿用中斷前的設定繼續篩選流星。完成後會取代目前的時間軸及上次掃描，請先儲存現有修改。「捨棄」只會刪除未完成的進度。")
     explain("Last scan","The last completed grouping or meteor scan is saved separately. Reopen replaces the timeline. Use Save project for later review edits. Keep the original JPEGs available.",

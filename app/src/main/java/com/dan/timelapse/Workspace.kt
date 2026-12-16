@@ -180,7 +180,7 @@ class Workspace(private val s:Studio) {
         progress.item(s.button("Pause / Resume"){}.apply {
             setOnClickListener { s.paused=!s.paused; ScanJob.pause(s,s.paused); text=s.local(if(s.paused)"Resume" else "Pause / Resume") }
         })
-        progress.item(s.button("Cancel"){}.apply { setOnClickListener { s.cancelled=true; ScanJob.cancel(s) } })
+        progress.item(s.button("Cancel"){}.apply { setOnClickListener { s.explicitCancel=true;s.cancelled=true; ScanJob.cancel(s) } })
         listOf(actions,progress).forEach { strip->
             strip.setPadding(0,s.dp(5),0,0)
             (strip.getChildAt(0).layoutParams as LinearLayout.LayoutParams).rightMargin=s.dp(8)

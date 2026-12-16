@@ -84,17 +84,22 @@ for i in 0 1 2 3; do copy_evidence "movie-$i.mp4"; done
 # The preceding suite produced a deterministic three-JPEG scan and expected result.
 # Force-stop only this app on the disposable AVD after a real match has been journaled.
 runner=com.dan.timelapse.astro.test/androidx.test.runner.AndroidJUnitRunner
-adb shell am instrument -w -r -e boundary seed "$runner" >evidence/interruption.log &
-seed=$!
-for attempt in {1..90}; do
-    if adb shell run-as com.dan.timelapse.astro sh -c "'test -s files/kill-ready'"; then
-        adb shell am force-stop com.dan.timelapse.astro
-        break
-    fi
-    kill -0 "$seed" 2>/dev/null || break
-    sleep 0.5
-done
-wait "$seed" || true
-adb shell run-as com.dan.timelapse.astro sh -c "'test -s files/kill-ready'"
-adb shell am instrument -w -r -e boundary restore "$runner" | tee evidence/recovery.log
-grep -q 'OK (1 test)' evidence/recovery.log
+check_restart() {
+    local name=$1 flag=$2 prefix=$3 seed attempt
+    adb shell am instrument -w -r -e boundary "${prefix}seed" "$runner" >"evidence/${name}interruption.log" &
+    seed=$!
+    for attempt in {1..90}; do
+        if adb shell run-as com.dan.timelapse.astro sh -c "'test -s files/$flag'"; then
+            adb shell am force-stop com.dan.timelapse.astro
+            break
+        fi
+        kill -0 "$seed" 2>/dev/null || break
+        sleep 0.5
+    done
+    wait "$seed" || true
+    adb shell run-as com.dan.timelapse.astro sh -c "'test -s files/$flag'"
+    adb shell am instrument -w -r -e boundary "${prefix}restore" "$runner" | tee "evidence/${name}recovery.log"
+    grep -q 'OK (1 test)' "evidence/${name}recovery.log"
+}
+check_restart "" kill-ready ""
+check_restart video- video-kill-ready movie-

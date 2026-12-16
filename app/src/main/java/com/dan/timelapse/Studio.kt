@@ -14,6 +14,8 @@ class Studio:Activity() {
     lateinit var layout:StudioLayout
     lateinit var inclusion:Button
     lateinit var resumeScan:Button
+    internal val videoRestart by lazy { VideoRestart(this) }
+    @Volatile internal var explicitCancel=false
     val compositions by lazy { Compositions(this) }
     val movie by lazy { MovieControls(this) }
     val finder by lazy { MeteorFinder(this) }
@@ -162,6 +164,7 @@ class Studio:Activity() {
             resumeScan=button("Resume scan"){ resumeDialog() }
             row(resumeScan)
             (resumeScan.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
+            videoRestart.controls()
             row(button("Last scan"){ scanDialog() },button("Temporary files"){ cleanupDialog() })
             row(button("Classic editor"){ startActivity(Intent(this,MainActivity::class.java)) })
             summary=label()
@@ -323,7 +326,7 @@ class Studio:Activity() {
         performance=profile.selectedItemPosition
         autoPause=cool.isChecked
         output=null;workspace.busy(true)
-        busy=true;cancelled=false;paused=false;start=SystemClock.elapsedRealtime()
+        explicitCancel=false;busy=true;cancelled=false;paused=false;start=SystemClock.elapsedRealtime()
         status.text=local("Working…")
         pool.execute {
             val failure=try { task(); null }catch(e:Throwable){ e }
@@ -331,6 +334,7 @@ class Studio:Activity() {
                 if(ticket!=null)ProcessingService.end(this,ticket)
                 if(isDestroyed)return@runOnUiThread
                 busy=false;workspace.busy(false);seek.progress=index
+                videoRestart.refresh()
                 (resumeScan.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
                 val saved=output
                 if(failure!=null){

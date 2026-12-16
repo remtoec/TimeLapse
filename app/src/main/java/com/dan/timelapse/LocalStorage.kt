@@ -36,7 +36,7 @@ object WorkingFiles {
         val movies=cache.listFiles().orEmpty().filter {
             movieName.matches(it.name) || (classicEditors==0 && it.name=="tmp_video.mp4")
         }
-        return (movies+File(files,"sequence.tmp")+File(files,"scan.tmp")).filter { it.isFile && it !in active }
+        return (movies+File(files,"sequence.tmp")+File(files,"scan.tmp")+File(files,"video-restart.tmp")).filter { it.isFile && it !in active }
     }
     @Synchronized fun clean(cache:File,files:File,confirmed:List<File>):Int{
         val allowed=candidates(cache,files)

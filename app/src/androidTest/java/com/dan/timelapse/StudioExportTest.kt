@@ -354,10 +354,53 @@ class StudioExportTest {
     }
 
     // Invoked only on the disposable CI emulator after the ordinary export suite.
+    private fun movieBoundary(studio:Studio,seed:Boolean){
+        val marker=File(context.filesDir,"video-kill-ready")
+        if(seed){
+            val frames=List(61,::fixture).also { it[30].excluded=true }
+            instrumentation.runOnMainSync {
+                studio.compositions.replace(frames)
+                studio.movie.rate.setText("3")
+                studio.movie.hold.setText("0")
+                studio.movie.launch(false)
+            }
+            val deadline=SystemClock.elapsedRealtime()+15000
+            while(!studio.videoRestart.pending && SystemClock.elapsedRealtime()<deadline)Thread.sleep(10)
+            assertTrue(studio.videoRestart.pending)
+            studio.paused=true
+            marker.writeText(android.os.Process.myPid().toString())
+            Thread.sleep(45000)
+            error("Emulator driver should interrupt video export")
+        }
+        assertNotEquals(marker.readText(),android.os.Process.myPid().toString())
+        assertTrue(studio.videoRestart.pending)
+        instrumentation.runOnMainSync { studio.videoRestart.restore() }
+        waitForJob(studio)
+        assertEquals(60,studio.active.size)
+        assertTrue(studio.frames[30].excluded)
+        assertEquals("3",studio.movie.rate.text.toString())
+        assertEquals(OutputMode.TIMELAPSE.ordinal,studio.movie.mode.selectedItemPosition)
+        instrumentation.runOnMainSync { studio.movie.launch(false) }
+        instrumentation.waitForIdleSync()
+        clickOption("Export MP4")
+        waitForJob(studio)
+        val video=checkNotNull(studio.output){studio.status.text.toString()}
+        val retriever=MediaMetadataRetriever()
+        try{
+            retriever.setDataSource(context,video.uri)
+            assertEquals("60",retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT))
+            assertFalse(studio.videoRestart.pending)
+        }finally {
+            retriever.release()
+            context.contentResolver.delete(video.uri,null,null)
+            marker.delete()
+        }
+    }
     private fun processBoundary(stage:String){
         val studio=instrumentation.startActivitySync(Intent(context,Studio::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
         try {
+            if(stage.startsWith("movie-"))return movieBoundary(studio,stage=="movie-seed")
             val plan=org.json.JSONObject(studio.latestScan.readText())
             val expected=plan.getJSONObject("sky")
             if(stage=="seed"){
