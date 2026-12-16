@@ -7,7 +7,7 @@ private val hk=mapOf(
     "Invalid backup" to "無法讀取備份。請選取 Astro 專案 JSON 檔案。",
 
     "Rescan" to "重新掃描","Show base" to "查看底圖",
-    "Last scan" to "上次掃描","Temporary files" to "暫存檔案","Adjust sky" to "調整天空分界","Level line" to "回復水平",
+    "Resume scan" to "繼續掃描","Last scan" to "上次掃描","Temporary files" to "暫存檔案","Adjust sky" to "調整天空分界","Level line" to "回復水平",
     "Control guide" to "操作指南","Got it" to "明白","Recipe" to "預設組合","EXIF" to "拍攝時間",
     "Minimum %" to "最低評分 %","Radius px" to "半徑（像素）","Classification" to "光跡類別",
     "Meteor style" to "流星效果","Trail style" to "星軌效果","Trail blend" to "星光混合方式",

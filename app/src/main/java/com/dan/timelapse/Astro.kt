@@ -29,7 +29,7 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
     val measurements=mutableMapOf<Int,DoubleArray>()
     val candidates=mutableListOf<Streak>()
     val ref get()=frames[reference]
-    fun analyze(reader:SequenceReader,choice:Int,manual:Frame?,threshold:Double,progress:(Int,Int)->Unit){
+    fun analyze(reader:SequenceReader,choice:Int,manual:Frame?,threshold:Double,journal:ScanJournal,progress:(Int,Int)->Unit){
         require(frames.isNotEmpty())
         require(frames.all { it.width==frames.first().width && it.height==frames.first().height }){ "Exclude mismatched sizes" }
         val n=frames.size
@@ -41,8 +41,10 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
             4->frames.indexOf(manual).also { require(it>=0) }
             else->frames.indices.maxBy { i ->
                 progress(i,total)
-                val b=reader.bitmap(frames[i],edge)
-                try { Astro.measure(b,null,horizon,threshold,tilt)[0] }finally { b.recycle() }
+                journal.quality(i){
+                    val b=journal.bitmap(reader,frames,edge,i)
+                    try { Astro.measure(b,null,horizon,threshold,tilt)[0] }finally { b.recycle() }
+                }
             }
         }
         // A bright streak can inflate the quality score. Compare in both directions
@@ -66,14 +68,17 @@ class Sky(val frames:List<Frame>,val horizon:Double,var edge:Int,val tilt:Double
                 }
             }finally { original.recycle() }
         }
-        val base=reader.bitmap(ref,edge)
+        val base=journal.bitmap(reader,frames,edge,reference)
         width=base.width
         try {
+            journal.base(reference)
             for(i in frames.indices){
                 progress(total-n+i,total)
                 if(i==reference)continue
-                val b=reader.bitmap(frames[i],edge)
-                val m=try { Astro.measure(b,base,horizon,threshold,tilt) }finally { b.recycle() }
+                val m=journal.match(i,reference){
+                    val b=journal.bitmap(reader,frames,edge,i)
+                    try { Astro.measure(b,base,horizon,threshold,tilt) }finally { b.recycle() }
+                }
                 measurements[i]=m
                 for(k in 15 until m.size step 5){
                     val c=Streak(i,m.copyOfRange(k,k+4),m[k+4])

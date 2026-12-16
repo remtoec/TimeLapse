@@ -72,11 +72,37 @@ class SequenceReader(private val resolver:ContentResolver) {
         }
     }
 
-    fun bitmap(f:Frame,edge:Int):Bitmap {
+    fun fingerprint(f:Frame):String{
+        val hash=java.security.MessageDigest.getInstance("SHA-256")
+        checkNotNull(resolver.openInputStream(f.uri)).use { input ->
+            java.security.DigestInputStream(input,hash).copyTo(sink,128*1024)
+        }
+        return android.util.Base64.encodeToString(hash.digest(),android.util.Base64.NO_WRAP)
+    }
+    private val sink=object:java.io.OutputStream(){
+        override fun write(b:Int){}
+        override fun write(b:ByteArray,off:Int,len:Int){}
+    }
+
+    fun bitmap(f:Frame,edge:Int,onHash:((String)->Unit)?=null):Bitmap {
         var sample=1
         while(maxOf(f.width,f.height)/sample>edge && sample<32768) sample*=2
         val b=resolver.openInputStream(f.uri)?.use {
-            BitmapFactory.decodeStream(it,null,BitmapFactory.Options().apply { inSampleSize=sample })
+            val options=BitmapFactory.Options().apply { inSampleSize=sample }
+            if(onHash==null)BitmapFactory.decodeStream(it,null,options)
+            else {
+                // Make skips consume the bytes as well. Hash trailing EXIF or padding after EOI.
+                val hash=java.security.MessageDigest.getInstance("SHA-256")
+                val stream=object:java.security.DigestInputStream(it,hash){
+                    override fun skip(n:Long)=0L
+                }
+                val decoded=BitmapFactory.decodeStream(stream,null,options)
+                try {
+                    stream.copyTo(sink)
+                    onHash(android.util.Base64.encodeToString(hash.digest(),android.util.Base64.NO_WRAP))
+                    decoded
+                }catch(e:Throwable){ decoded?.recycle();throw e }
+            }
         } ?: error("JPEG unavailable • ${f.name}")
         val m=Matrix()
         when(f.orientation){

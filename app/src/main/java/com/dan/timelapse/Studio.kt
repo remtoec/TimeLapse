@@ -13,6 +13,7 @@ import java.util.concurrent.*
 class Studio:Activity() {
     lateinit var layout:StudioLayout
     lateinit var inclusion:Button
+    lateinit var resumeScan:Button
     val compositions by lazy { Compositions(this) }
     val movie by lazy { MovieControls(this) }
     val finder by lazy { MeteorFinder(this) }
@@ -157,6 +158,9 @@ class Studio:Activity() {
             val backup=button("Back up project"){ transfer.export() }
             workspace.sequenceTools.add(backup)
             row(backup,button("Restore backup"){ transfer.pick() })
+            resumeScan=button("Resume scan"){ resumeDialog() }
+            row(resumeScan)
+            (resumeScan.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
             row(button("Last scan"){ scanDialog() },button("Temporary files"){ cleanupDialog() })
             row(button("Classic editor"){ startActivity(Intent(this,MainActivity::class.java)) })
             summary=label()
@@ -309,6 +313,7 @@ class Studio:Activity() {
             runOnUiThread {
                 if(foreground){ stopService(Intent(this,ProcessingService::class.java));ProcessingService.cancel=null }
                 busy=false;workspace.busy(false);seek.progress=index
+                (resumeScan.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
                 val saved=output
                 if(failure!=null){
                     status.text=if(cancelled)local("Cancelled") else local("Failed")+" • "+(failure.message ?: failure.javaClass.simpleName)
@@ -319,7 +324,8 @@ class Studio:Activity() {
             }
         }
     }
-    fun progress(i:Int,n:Int){
+    fun progress(i:Int,n:Int)=reportProgress(i,n,"")
+    fun reportProgress(i:Int,n:Int,phase:String){
         while((paused || (autoPause && power.currentThermalStatus>=PowerManager.THERMAL_STATUS_SEVERE)) && !cancelled){
             runOnUiThread { status.text=say("Paused","已暫停")+" • "+thermalLabel() }
             Thread.sleep(500)
@@ -332,7 +338,7 @@ class Studio:Activity() {
         org.opencv.core.Core.setNumThreads(minOf(maxThreads,Runtime.getRuntime().availableProcessors()))
         check(!cancelled){ "Cancelled" }
         val eta=if(i>0)(SystemClock.elapsedRealtime()-start)*(n-i)/i/1000 else 0
-        val message="$i / $n   ~${eta}s   •   ${filesDir.usableSpace/1048576} MB "+say("free","可用")+" • "+thermalLabel()
+        val message="$phase$i / $n   ~${eta}s   •   ${filesDir.usableSpace/1048576} MB "+say("free","可用")+" • "+thermalLabel()
         runOnUiThread { status.text=message;workspace.progress(i,n) }
     }
     fun save(){

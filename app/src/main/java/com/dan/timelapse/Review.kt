@@ -136,18 +136,58 @@ class Review(val s:Studio){
         }else runAnalysis(finding)
     }
     private fun runAnalysis(finding:Boolean)=with(s){
-        val session=Sky(active,line.centre,if(profile.selectedItemPosition==3)4096 else 2048,line.tilt)
         val choice=reference.selectedItemPosition
-        val frame=current
-        val threshold=noise.value(3,1,10).toDouble()
-        work(true,if(finding)"Scan complete" else "Done"){
-            session.analyze(reader,choice,frame,threshold,::progress)
-            check(!cancelled)
-            saveScan(session)
-            check(!cancelled)
-            runOnUiThread {
-                reset(session)
-                if(finding)finder.ready() else show(frames.indexOf(session.ref))
+        if(choice==4 && current !in active)return@with message(local("Reference excluded"))
+        val plan=compositions.project(null).put("options",projectOptions())
+            .put("schema",1).put("edge",if(profile.selectedItemPosition==3)4096 else 2048)
+            .put("choice",choice).put("manual",active.indexOf(current))
+            .put("threshold",noise.value(3,1,10)).put("finding",finding)
+        if(journal.pending){
+            AlertDialog.Builder(s).setTitle(local("Resume scan"))
+                .setMessage(say("A new scan will discard unfinished progress. Resume uses the previous selection and settings. Save current edits first.",
+                    "重新掃描會捨棄未完成的進度。繼續掃描會沿用之前選取的相片及設定。請先儲存目前的修改。"))
+                .setPositiveButton(local("Resume scan")){_,_->process(null)}
+                .setNeutralButton(say("Start new","重新掃描")){_,_->process(plan)}
+                .setNegativeButton(local("Cancel"),null).show()
+        }else process(plan)
+    }
+    internal fun process(request:org.json.JSONObject?)=with(s){
+        work(true,"Scan complete"){
+            synchronized(ScanJournal.lock){
+                check(!cancelled)
+                val store=journal
+                val plan=request ?: store.load()
+                val group=plan.getInt("group")
+                val rows=plan.getJSONArray("sequence")
+                val selected=List(rows.length()){ Frame(rows.getJSONArray(it)) }
+                    .filter { !it.excluded && (group==0 || it.group==group) }
+                require(selected.size>=2 && selected.all { it.width==selected.first().width && it.height==selected.first().height }){
+                    say("Exclude mismatched sizes","請剔除尺寸不符的相片")
+                }
+                val session=Sky(selected,plan.getDouble("centre"),plan.getInt("edge"),plan.getDouble("tilt"))
+                if(request!=null)store.start(plan)
+                else {
+                    val phase=say("Checking JPEGs · ","核對相片 · ")
+                    store.verify(reader,selected,say("JPEG changed. Start a new scan","相片已更改，請重新掃描")){ i,n->
+                        reportProgress(i,n,phase)
+                    }
+                    start=android.os.SystemClock.elapsedRealtime()
+                }
+                session.analyze(reader,plan.getInt("choice"),selected.getOrNull(plan.getInt("manual")),
+                    plan.getDouble("threshold"),store,::progress)
+                check(!cancelled)
+                val result=plan.put("sky",session.json())
+                check(!cancelled)
+                WorkingFiles.write(latestScan,result)
+                store.discard()
+                if(request==null)compositions.restore(result)
+                else runOnUiThread {
+                    if(isDestroyed || cancelled)return@runOnUiThread
+                    // Bind results to the live frames so later exclusions apply to the scan.
+                    val live=Sky.restore(result.getJSONObject("sky"),frames)
+                    reset(live)
+                    if(plan.getBoolean("finding"))finder.ready() else show(frames.indexOf(live.ref))
+                }
             }
         }
     }

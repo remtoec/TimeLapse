@@ -183,6 +183,53 @@ class StudioExportTest {
         }finally { context.contentResolver.delete(file.uri,null,null) }
     }
 
+    private fun recovery(studio:Studio,source:List<Frame>){
+        val completed=studio.latestScan.readText()
+        val plan=org.json.JSONObject(completed)
+        val expected=Sky.restore(plan.getJSONObject("sky"),source)
+        plan.remove("sky")
+        assertEquals(0,plan.getInt("choice"))
+        studio.journal.start(plan)
+        fun interrupt(at:Int){
+            val store=studio.journal
+            store.verify(studio.reader,source,"changed"){_,_->}
+            val scan=Sky(source,expected.horizon,expected.edge,expected.tilt)
+            val failure=runCatching {
+                scan.analyze(studio.reader,0,null,plan.getDouble("threshold"),store){ i,_->
+                    if(i==at)error("interrupted")
+                }
+            }.exceptionOrNull()
+            assertEquals("interrupted",failure?.message)
+            assertTrue(studio.journal.pending)
+            assertEquals(completed,studio.latestScan.readText())
+        }
+        interrupt(1)
+        val jpeg=File(checkNotNull(source.first().uri.path))
+        val bytes=jpeg.readBytes()
+        try {
+            jpeg.appendBytes(byteArrayOf(1))
+            instrumentation.runOnMainSync { studio.review.process(null) }
+            waitForJob(studio)
+            assertTrue(studio.status.text.toString(),studio.status.text.contains("JPEG changed"))
+            assertTrue(studio.journal.pending)
+            assertEquals(completed,studio.latestScan.readText())
+        }finally { jpeg.writeBytes(bytes) }
+        interrupt(5)
+        val reloaded=studio.journal
+        reloaded.verify(studio.reader,source,"changed"){_,_->}
+        reloaded.quality(0){ error("quality recomputed") }
+        val cached=if(expected.reference==0)1 else 0
+        reloaded.match(cached,expected.reference){ error("alignment recomputed") }
+        instrumentation.runOnMainSync { studio.review.process(null) }
+        waitForJob(studio)
+        assertFalse(studio.status.text.toString(),studio.journal.pending)
+        val actual=checkNotNull(studio.review.sky)
+        assertEquals(expected.reference,actual.reference)
+        assertEquals(expected.measurements.keys,actual.measurements.keys)
+        for((i,m) in expected.measurements)assertArrayEquals(m,actual.measurements.getValue(i),.00001)
+        assertEquals(expected.json().getJSONArray("candidates").toString(),actual.json().getJSONArray("candidates").toString())
+    }
+
     private fun findMeteor(studio:Studio){
         val source=List(3,::night)
         instrumentation.runOnMainSync {
@@ -221,6 +268,7 @@ class StudioExportTest {
         }
         waitForJob(studio)
         val manual=studio.project.readText()
+        recovery(studio,source)
         instrumentation.runOnMainSync {
             assertNotNull(studio.review.sky)
             studio.review.reset(null)
