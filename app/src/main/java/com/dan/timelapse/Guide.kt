@@ -136,6 +136,8 @@ internal val tips=buildMap<String,Tip> {
         "只加入黃框內的光跡，然後跳至下一條待檢閱的光跡。")
     explain("Skip","Leave this streak out. Other streaks on the same photo are still available.",
         "略過這一條光跡。同一相片內的其他光跡仍可保留。")
+    explain("Compare","Compare the candidate with the same sky area in the aligned base. Both previews are 3× brighter. Black edges can be outside the overlap. Keep or skip the streak, or undo a decision.",
+        "對照候選相片及已對齊底圖的相同星空位置。兩邊預覽均提亮三倍。黑邊可能超出重疊範圍。可保留或略過光跡，亦可復原決定。")
     explain("Crop","Inspect the area around the streak. This only affects the preview.",
         "放大檢查光跡附近的範圍，只影響預覽。")
     explain("Bright crop","Triple the brightness of the detail preview to check faint lines. Export brightness stays unchanged.",

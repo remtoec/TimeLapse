@@ -3,6 +3,7 @@ package com.dan.timelapse
 import android.content.Context
 
 private val hk=mapOf(
+    "Compare" to "對照",
     "Back up project" to "備份專案","Restore backup" to "從備份還原",
     "Invalid backup" to "無法讀取備份。請選取 Astro 專案 JSON 檔案。",
 

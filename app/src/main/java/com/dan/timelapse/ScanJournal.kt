@@ -23,7 +23,7 @@ class ScanJournal(private val dir:File) {
         check(dir.mkdirs())
         WorkingFiles.write(plan,request)
     }
-    fun load()=JSONObject(plan.readText()).also { require(it.getInt("schema")==1) }
+    fun load()=JSONObject(plan.readText()).also { require(it.getInt("schema")==2) }
 
     fun verify(reader:SequenceReader,frames:List<Frame>,changed:String,progress:(Int,Int)->Unit){
         records.clear()

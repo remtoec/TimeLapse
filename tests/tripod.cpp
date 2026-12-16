@@ -40,7 +40,7 @@ static void verifyCompressed(){
             }
         }
         cout<<"JPEG "<<quality<<" aligned "<<aligned<<", meteor "<<hits<<", extras "<<extras<<endl;
-        if(quality>=95)assert(aligned==8 && hits==1 && extras==0);
+        assert(aligned==8 && hits==1 && extras==0);
     }
 }
 

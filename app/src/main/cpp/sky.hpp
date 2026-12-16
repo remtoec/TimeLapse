@@ -189,10 +189,12 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
     mask=base;
     SkyCut(src.size(),horizon,tilt).clearGround(res);
     Scalar avg,sd;meanStdDev(res,avg,sd);
-    double limit=max(clamp(sensitivity,2.,6.),avg[0]+sensitivity*sd[0]);
+    // Keep weak JPEG ridges when the sky noise floor is low. The two-sided
+    // and fixed-camera tests below reject edges and persistent bright objects.
+    double limit=max(clamp(sensitivity-1.25,1.5,6.),avg[0]+sensitivity*sd[0]);
     threshold(res,mask,limit,255,THRESH_BINARY);
     vector<Vec4i> segments;
-    HoughLinesP(mask,segments,1,CV_PI/720,16,max(18,src.cols/55),6);
+    HoughLinesP(mask,segments,1,CV_PI/720,16,max(18,src.cols/55),8);
     vector<Line> out;
     for(auto l:segments){
         Point a(l[0],l[1]),b(l[2],l[3]);
@@ -226,9 +228,9 @@ inline vector<Line> detect(const Mat& src,const Mat& ref,const Mat& H,double hor
                 auto sample=[&](Point q){return Rect(Point(),image.size()).contains(q)?image.at<uchar>(q):0;};
                 return sample(p)-max(sample(p+normal),sample(p-normal));
             };
-            if(peak(residual)>limit*.55 && peak(src)>limit*.55)ridge++;
+            if(peak(residual)>limit*.55 && peak(src)>limit*.55 && peak(ref)<max(3.,peak(src)*.7))ridge++;
         }
-        if(ridge<11)continue;
+        if(ridge<13)continue;
         out.push_back({a,b,min(.96,.45*coverage+.25*min(1.,norm(b-a)/100)+.3*min(1.,signal/it.count/limit/4))});
         if(out.size()==40)break;
     }

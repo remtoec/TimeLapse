@@ -75,6 +75,8 @@ class MeteorFinder(private val s:Studio){
         movie.group({it.sky && repeats>0}){ row(repeatButton) }
         movie.group({it==OutputMode.FINDER && lines.isNotEmpty()}){
             row(button("‹ Streak"){ step(-1) },button("Keep"){ decide(true) }.also { decorate(it,fg=Ink.dark,bg=Ink.mint) },button("Skip"){ decide(false) },button("Streak ›"){ step(1) })
+            row(button("Compare"){ review.crop(true,true) },button("Undo"){ review.history(review.undo,review.redo) },
+                button("Redo"){ review.history(review.redo,review.undo) })
             panel.addView(finderDetails)
             row(button("Crop"){ review.crop(false) },button("Bright crop"){ review.crop(true) },
                 button("Full frame"){ review.selected?.let { review.select(it) } ?: photos() })

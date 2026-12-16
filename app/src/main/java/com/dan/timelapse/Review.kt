@@ -108,9 +108,9 @@ class Review(val s:Studio){
             button("Class / width"){ adjust() })
         movie.track(normalStart){ it.sky && it!=OutputMode.FINDER && sky!=null }
         val historyStart=panel.childCount
-        row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) },
-            button("Bulk ≥"){ bulk() })
-        movie.track(historyStart){ it.sky && sky!=null }
+        row(button("Undo"){ history(undo,redo) },button("Redo"){ history(redo,undo) })
+        movie.track(historyStart){ it.sky && it!=OutputMode.FINDER && sky!=null }
+        movie.group({ it.sky && sky!=null }){ row(button("Bulk ≥"){ bulk() }) }
         movie.group({ it==OutputMode.COMPOSITE }){
             row(field("Background",stack))
             row(button("Save background"){ render(true,true) })
@@ -137,9 +137,9 @@ class Review(val s:Studio){
     }
     private fun runAnalysis(finding:Boolean)=with(s){
         val choice=reference.selectedItemPosition
-        if(choice==4 && current !in active)return@with message(local("Reference excluded"))
+        if(choice==4 && current !in active)return@with message(say("Restore the base photo first","請先還原底圖"))
         val plan=compositions.project(null).put("options",projectOptions())
-            .put("schema",1).put("edge",if(profile.selectedItemPosition==3)4096 else 2048)
+            .put("schema",2).put("edge",if(profile.selectedItemPosition==3)4096 else 2048)
             .put("choice",choice).put("manual",active.indexOf(current))
             .put("threshold",noise.value(3,1,10)).put("finding",finding)
         if(journal.pending){
@@ -151,46 +151,7 @@ class Review(val s:Studio){
                 .setNegativeButton(local("Cancel"),null).show()
         }else process(plan)
     }
-    internal fun process(request:org.json.JSONObject?)=with(s){
-        work(true,"Scan complete"){
-            synchronized(ScanJournal.lock){
-                check(!cancelled)
-                val store=journal
-                val plan=request ?: store.load()
-                val group=plan.getInt("group")
-                val rows=plan.getJSONArray("sequence")
-                val selected=List(rows.length()){ Frame(rows.getJSONArray(it)) }
-                    .filter { !it.excluded && (group==0 || it.group==group) }
-                require(selected.size>=2 && selected.all { it.width==selected.first().width && it.height==selected.first().height }){
-                    say("Exclude mismatched sizes","請剔除尺寸不符的相片")
-                }
-                val session=Sky(selected,plan.getDouble("centre"),plan.getInt("edge"),plan.getDouble("tilt"))
-                if(request!=null)store.start(plan)
-                else {
-                    val phase=say("Checking JPEGs · ","核對相片 · ")
-                    store.verify(reader,selected,say("JPEG changed. Start a new scan","相片已更改，請重新掃描")){ i,n->
-                        reportProgress(i,n,phase)
-                    }
-                    start=android.os.SystemClock.elapsedRealtime()
-                }
-                session.analyze(reader,plan.getInt("choice"),selected.getOrNull(plan.getInt("manual")),
-                    plan.getDouble("threshold"),store,::progress)
-                check(!cancelled)
-                val result=plan.put("sky",session.json())
-                check(!cancelled)
-                WorkingFiles.write(latestScan,result)
-                store.discard()
-                if(request==null)compositions.restore(result)
-                else runOnUiThread {
-                    if(isDestroyed || cancelled)return@runOnUiThread
-                    // Bind results to the live frames so later exclusions apply to the scan.
-                    val live=Sky.restore(result.getJSONObject("sky"),frames)
-                    reset(live)
-                    if(plan.getBoolean("finding"))finder.ready() else show(frames.indexOf(live.ref))
-                }
-            }
-        }
-    }
+    internal fun process(request:org.json.JSONObject?)=ScanJob.start(s,request)
     fun render(export:Boolean,clean:Boolean=false)=with(s){
         val session=sky ?: return@with message("Analyze first")
         val mode=if(clean)0 else blend.selectedItemPosition
@@ -215,8 +176,15 @@ class Review(val s:Studio){
         if(from.isEmpty())return
         val all=sky!!.candidates
         to.add(all.map { it.copy() })
-        all.clear();all.addAll(from.removeAt(from.lastIndex))
-        selected=null;s.finder.rebuild();s.show(s.index);gallery()
+        val previous=from.removeAt(from.lastIndex)
+        val changed=previous.indices.firstOrNull { previous[it]!=all.getOrNull(it) }
+        all.clear();all.addAll(previous)
+        selected=null;s.finder.rebuild()
+        if(s.finder.enabled){
+            val target=changed?.let { all[it] }
+            if(target!=null && s.finder.visible(target) && !sky!!.frames[target.frame].excluded)select(target)
+            else s.finder.ready()
+        }else { s.show(s.index);gallery() }
     }
     fun edit(change:Streak.()->Unit){
         val c=selected ?: return gallery()
@@ -276,7 +244,7 @@ class Review(val s:Studio){
             runOnUiThread { displayResult(dst);info.text=s.say("50% aligned overlay • ","半透明對齊預覽 • ")+session.describe(i,s.chinese) }
         }
     }
-    fun crop(boost:Boolean)=with(s){
+    fun crop(boost:Boolean,compare:Boolean=false)=with(s){
         val session=sky ?: return@with message("Analyze first")
         val c=selected ?: return@with gallery()
         work {
@@ -285,11 +253,41 @@ class Review(val s:Studio){
                 val v=c.line.map { (it*b.width/session.width).toInt() }
                 val r=Rect(minOf(v[0],v[2])-36,minOf(v[1],v[3])-36,maxOf(v[0],v[2])+36,maxOf(v[1],v[3])+36)
                 check(r.intersect(0,0,b.width,b.height))
-                val detail=Bitmap.createBitmap(r.width(),r.height(),Bitmap.Config.ARGB_8888)
-                val paint=Paint()
+                val vertical=r.width()>=r.height()
+                val dx=if(compare && !vertical)r.width()+3 else 0
+                val dy=if(compare && vertical)r.height()+3 else 0
+                val detail=Bitmap.createBitmap(r.width()+dx,r.height()+dy,Bitmap.Config.ARGB_8888)
+                val paint=Paint(Paint.FILTER_BITMAP_FLAG)
                 if(boost)paint.colorFilter=ColorMatrixColorFilter(ColorMatrix().apply { setScale(3f,3f,3f,1f) })
-                Canvas(detail).drawBitmap(b,-r.left.toFloat(),-r.top.toFloat(),paint)
-                runOnUiThread { displayResult(detail) }
+                val canvas=Canvas(detail)
+                canvas.drawColor(Ink.mint)
+                canvas.save()
+                canvas.clipRect(0,0,r.width(),r.height())
+                canvas.drawBitmap(b,-r.left.toFloat(),-r.top.toFloat(),paint)
+                canvas.restore()
+                if(compare){
+                    val forward=Matrix().apply { setValues(session.transform(c.frame,b.width).map { it.toFloat() }.toFloatArray()) }
+                    val inverse=Matrix()
+                    check(forward.invert(inverse))
+                    val ref=reader.bitmap(session.ref,session.edge)
+                    try {
+                        canvas.translate(dx.toFloat(),dy.toFloat())
+                        canvas.clipRect(0,0,r.width(),r.height())
+                        canvas.drawColor(Color.BLACK)
+                        canvas.translate(-r.left.toFloat(),-r.top.toFloat())
+                        canvas.drawBitmap(ref,inverse,paint)
+                    }finally { ref.recycle() }
+                }
+                runOnUiThread {
+                    if(!isDestroyed && !cancelled){
+                        displayResult(detail)
+                        info.text=when {
+                            !compare->session.frames[c.frame].name
+                            vertical->say("Top · candidate   /   Bottom · aligned base","上方 · 候選相片   /   下方 · 已對齊底圖")
+                            else->say("Left · candidate   /   Right · aligned base","左方 · 候選相片   /   右方 · 已對齊底圖")
+                        }
+                    }else detail.recycle()
+                }
             }finally { b.recycle() }
         }
     }

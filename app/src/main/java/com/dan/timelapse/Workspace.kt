@@ -178,9 +178,9 @@ class Workspace(private val s:Studio) {
         fun LinearLayout.item(v:View){ addView(v,LinearLayout.LayoutParams(0,-2,1f)) }
         actions.item(secondary); actions.item(primary)
         progress.item(s.button("Pause / Resume"){}.apply {
-            setOnClickListener { s.paused=!s.paused; text=s.local(if(s.paused)"Resume" else "Pause / Resume") }
+            setOnClickListener { s.paused=!s.paused; ScanJob.pause(s,s.paused); text=s.local(if(s.paused)"Resume" else "Pause / Resume") }
         })
-        progress.item(s.button("Cancel"){}.apply { setOnClickListener { s.cancelled=true } })
+        progress.item(s.button("Cancel"){}.apply { setOnClickListener { s.cancelled=true; ScanJob.cancel(s) } })
         listOf(actions,progress).forEach { strip->
             strip.setPadding(0,s.dp(5),0,0)
             (strip.getChildAt(0).layoutParams as LinearLayout.LayoutParams).rightMargin=s.dp(8)
@@ -223,7 +223,7 @@ class Workspace(private val s:Studio) {
         bar.visibility=if(active)View.VISIBLE else View.GONE
         actions.visibility=if(active)View.GONE else View.VISIBLE
         progress.visibility=if(active)View.VISIBLE else View.GONE
-        (progress.getChildAt(0) as Button).text=s.local("Pause / Resume")
+        (progress.getChildAt(0) as Button).text=s.local(if(active && s.paused)"Resume" else "Pause / Resume")
         s.movie.mode.isEnabled=!active
         s.seek.isEnabled=!active
     }

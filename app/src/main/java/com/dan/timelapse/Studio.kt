@@ -181,6 +181,7 @@ class Studio:Activity() {
         status=label().apply { setTextColor(0xff8bdaca.toInt()) }
         workspace.mount(layout.editor)
         setContentView(layout)
+        ScanJob.attach(this)
     }
     var pendingTree=false
     var asked=false
@@ -297,12 +298,9 @@ class Studio:Activity() {
     }
     fun work(foreground:Boolean=false,success:String="Done", task:()->Unit){
         if(busy)return
-        if(foreground){
-            try {
-                ProcessingService.cancel={ cancelled=true }
-                startForegroundService(Intent(this,ProcessingService::class.java))
-            } catch(e:Exception){ ProcessingService.cancel=null;status.text=e.message;return }
-        }
+        val ticket=if(foreground)try {
+            ProcessingService.begin(this){ cancelled=true }
+        }catch(e:Exception){ status.text=e.message;return } else null
         performance=profile.selectedItemPosition
         autoPause=cool.isChecked
         output=null;workspace.busy(true)
@@ -311,7 +309,8 @@ class Studio:Activity() {
         pool.execute {
             val failure=try { task(); null }catch(e:Throwable){ e }
             runOnUiThread {
-                if(foreground){ stopService(Intent(this,ProcessingService::class.java));ProcessingService.cancel=null }
+                if(ticket!=null)ProcessingService.end(this,ticket)
+                if(isDestroyed)return@runOnUiThread
                 busy=false;workspace.busy(false);seek.progress=index
                 (resumeScan.parent as View).visibility=if(journal.pending)View.VISIBLE else View.GONE
                 val saved=output
@@ -353,6 +352,7 @@ class Studio:Activity() {
         compositions.restore(JSONObject(file.readText()))
     }
     override fun onDestroy(){
+        ScanJob.detach(this)
         timeline.reset()
         cancelled=true;pool.shutdown();previews.shutdownNow();super.onDestroy()
     }

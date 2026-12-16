@@ -277,6 +277,10 @@ class StudioExportTest {
         waitForJob(studio)
         assertEquals(manual,studio.project.readText())
         screen(studio,5)
+        instrumentation.runOnMainSync { studio.review.crop(true,true) }
+        waitForJob(studio)
+        assertTrue(studio.info.text.toString(),studio.info.text.contains("aligned base"))
+        screen(studio,9)
         instrumentation.runOnMainSync {
             val sky=checkNotNull(studio.review.sky){ studio.status.text.toString() }
             assertEquals(setOf(1),sky.candidates.map { it.frame }.toSet())
@@ -289,6 +293,11 @@ class StudioExportTest {
             studio.finder.decide(false)
             assertEquals(0,studio.finder.accepted)
             studio.finder.decide(true)
+            assertEquals(1,studio.finder.accepted)
+            studio.review.history(studio.review.undo,studio.review.redo)
+            assertEquals(0,studio.finder.accepted)
+            assertNotNull(studio.review.selected)
+            studio.review.history(studio.review.redo,studio.review.undo)
             assertEquals(1,studio.finder.accepted)
             assertEquals("Choose merge",studio.workspace.primary.text.toString())
             val saved=Sky.restore(sky.json(),source)
@@ -434,6 +443,44 @@ class StudioExportTest {
                 instrumentation.runOnMainSync { studio.finish() }
                 instrumentation.waitForIdleSync()
             }
+        }
+        replaceScreenDuringScan()
+    }
+
+    private fun replaceScreenDuringScan(){
+        fun launch()=instrumentation.startActivitySync(Intent(context,Studio::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
+        val first=launch()
+        val saved=first.latestScan.readText()
+        val plan=org.json.JSONObject(saved).apply { remove("sky") }
+        val bad=org.json.JSONObject(plan.toString())
+        val rows=bad.getJSONArray("sequence")
+        rows.getJSONArray(0).put(0,Uri.fromFile(File(context.cacheDir,"unavailable.jpg")).toString())
+        rows.getJSONArray(1).put(4,999)
+        instrumentation.runOnMainSync { first.review.process(bad) }
+        waitForJob(first)
+        assertEquals(saved,first.latestScan.readText())
+        assertFalse(first.journal.pending)
+        clickOption("Cancel")
+        instrumentation.runOnMainSync {
+            first.review.process(plan)
+            ScanJob.pause(first,true)
+            first.finish()
+        }
+        instrumentation.waitForIdleSync()
+        val next=launch()
+        try {
+            instrumentation.runOnMainSync {
+                assertTrue(next.busy && next.paused)
+                ScanJob.cancel(first) // A stale screen cannot control its replacement.
+                ScanJob.pause(next,false)
+            }
+            waitForJob(next)
+            assertNotNull(next.status.text.toString(),next.review.sky)
+            assertFalse(next.journal.pending)
+            assertTrue(next.review.sky!!.candidates.any { it.frame==1 })
+        }finally {
+            instrumentation.runOnMainSync { ScanJob.cancel(next);next.finish() }
         }
     }
 }
