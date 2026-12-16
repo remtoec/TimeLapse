@@ -50,17 +50,32 @@ Start at 2774d96e. Review.runAnalysis records the sequence, group, exclusions, r
 
 Use disposable JPEG copies and a saved reference project. Start automatic Meteor Finder. Stop after several quality estimates. Reopen with Frames → Resume scan. Repeat in the matching pass. Test both cancellation and an Android force stop on the test device. Verify that Last scan remains accessible before a successful resume, the tilted line survives, the base and candidate counts match a continuous run and a previous manual save is unchanged. Disconnect USB during verification and retry after reconnecting. Test Discard separately. Check storage before and after a 445-frame run. Do not uninstall to simulate process death.
 
-**Next change** — Give the foreground worker an owner separate from the Activity. Bind replacement screens to one job ID. Stop old callbacks from changing the current notification or progress. Add a process boundary to the emulator test and measure verification latency on real storage.
+## Scan ownership and review in 2.12
+
+ScanJob owns an application context, frozen project request, executor, thermal policy and journal. It holds the visible Studio only until detach. A replacement screen attaches to current progress. Main-thread identity checks prevent a stale screen from controlling its replacement. ProcessingService issues one random job ID per foreground request and validates notification cancellation and completion against that ID. When no screen is attached, successful results remain in Last scan. The worker cannot survive process death. Schema 2 prevents reuse of 2.11 detector records.
+
+Preflight checks only selected files. It opens JPEG headers before replacing a pending scan, checks dimensions and estimated space, and reports the first 20 problems. Automatic mode currently compares against the first frame. EXIF is taken from the import snapshot. Header checks cannot guarantee a successful pixel decode or detect every source replacement. Checkpoint verification still hashes completed frames. A folder import can omit unreadable files before this step.
+
+MeteorFinder now offers Compare, Undo and Redo beside Keep and Skip. Review.crop uses the inverse registration to sample the base in camera coordinates, clips the two previews separately and labels their order. Check black image borders for low overlap. In sky.hpp, the lower threshold in quiet areas is paired with a stricter two-sided ridge and a fixed-camera comparison. JPEG quality tests are synthetic. Revisit the thresholds with real positives and negatives.
+
+**Next change** — Improve Meteor Animation timing and remove redundant frame processing. Preserve chronological ordering, simultaneous events, exact frame counts and separate final hold. Follow with export recovery, process-boundary tests and the remaining image-processing work below.
 
 ## Following milestones in order
 
 | Priority | Change | Acceptance check |
 | --- | --- | --- |
 | P0 | Provision a protected signer and verify two real ARM64 updates plus portable restore over USB. Never upload a signing key or publish a release as part of routine work. | Install two signed builds in order on a disposable device. Recover review decisions after an app restart and after reconnecting USB. |
-| P0 | Move worker ownership and progress out of the Activity. Test recovery across a real process kill. Restart interrupted encoding from a validated plan. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
-| P1 | Add import diagnostics and a preflight summary for unreadable files, mixed dimensions, excluded reference and space. Version the scan settings and show which changes need a rescan. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
-| P1 | Separate the review workspace from setup. Use a zoomable crop with the aligned comparison, one-handed decisions and immediate undo. Preserve multiple streaks per photo, hidden repeats and manual tracing. | A tester can recover a missed streak, skip a branch, undo and export without rescanning. Test zh-HK at large text sizes. |
+| P0 | Extend the scan ownership pattern to video and grouping. Test recovery across a real process kill. Restart interrupted encoding from a validated plan. | Background, cancel, rotate and kill the process during a scan. Verify no phantom completion, stale review or visible partial MP4. |
+| P1 | Account for unreadable files skipped on import. Make scan diagnostics actionable with an exclusion preview. Version the scan settings and show which changes need a rescan. | An invalid batch explains which frames to inspect before expensive work. A failed rescan preserves the earlier results. |
+| P1 | Separate the review workspace from setup. Validate the new comparison and undo controls with long filenames and large text. Preserve multiple streaks per photo, hidden repeats and manual tracing. | A tester can recover a missed streak, skip a branch, undo and export without rescanning. Test zh-HK at large text sizes. |
 | P2 | Profile decoding, orientation, masks, thermal load, memory peaks and MediaCodec on the actual S25 Ultra. Evaluate reduced-copy resizing or GPU only with matched output and measured wins. | Compare cold and warm 100, 500, 1000 and 3000 JPEG runs. Record median/p95 preview latency, peak managed/native memory, storage and thermal state. No host-to-phone extrapolation. |
+
+## Remaining photography work
+
+* Meteor Composite — Compare a calibrated rotation model with star homographies on wide-angle ground truth. Add a feathered sky mask editor, tiled robust background statistics, independent foreground options, better satellite tracking and high-bit-depth and transparent layer exports. Current raw line detections include moving satellites.
+* Star Trails — Check the fixed-window approximation against an exact rolling maximum. Add transient rejection, static feature registration, optional motion-based gap filling and independent foreground selection.
+* Timelapse and video — Add crop and stabilization, benchmark high-resolution HEVC and AVC on the actual device and validate codec fallback under thermal load. Keep original photos read-only. Reject silent upscaling.
+* Delivery — Measure the real OM-1 sequence and collect diagnostics without GPS, photos or private file paths. Validate protected signing separately. Document all remaining partial and blocked work honestly.
 
 ## Verification and continuation
 

@@ -1,10 +1,10 @@
-# TimeLapse Astro 2.11
+# TimeLapse Astro 2.12
 
-[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49705143311/artifacts/16957332238) · [Installation and signature compatibility](BUILDING.md)
+[**Download TimeLapse Astro / 下載安裝檔**](https://github.com/remtoec/TimeLapse/actions/runs/49745253729/artifacts/16974253394) · [Installation and signature compatibility](BUILDING.md)
 
-**Before changing builds** — Hosted builds use temporary signing keys. On 2.10, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
+**Before changing builds** — Hosted builds use temporary signing keys. On 2.10 or later, back up your project and keep the original JPEGs. On 2.9 or earlier, keep the installation if it holds work you need. Those versions have no portable backup.
 
-**更換版本前** · 測試版使用臨時簽署金鑰。使用 2.10 時，請先備份專案及保留全部原相片。2.9 或更早版本沒有匯出專案功能，如仍需要舊專案，請勿解除安裝。
+**更換版本前** · 測試版使用臨時簽署金鑰。使用 2.10 或以後的版本時，請先備份專案及保留全部原相片。2.9 或更早版本沒有匯出專案功能，如仍需要舊專案，請勿解除安裝。
 
 Extract **app-astro.apk**. All six modes and the classic editor are in this one app. Keep any older installation that holds projects you need. Android blocks updates signed with a different key.
 
@@ -21,11 +21,17 @@ The bottom buttons follow your progress. Start with **Folder**, then use **Scan*
 | Goal | Steps |
 | --- | --- |
 | Find meteors in a mixed folder | **Frames → Folder → Group by framing**. Choose the tripod view. Keep the ordinary sky frames for comparison. |
-| Make a meteor photo | Choose **Meteor Finder**, adjust the sky line and **Scan**. Check each streak with **Bright crop**. **Keep** the real ones, then **Choose merge → Meteor Composite · Add → Preview → Export photo**. |
+| Make a meteor photo | Choose **Meteor Finder**, adjust the sky line and **Scan**. Tap **Compare** to inspect each streak against the aligned base. **Keep** the real ones, then **Choose merge → Meteor Composite · Add → Preview → Export photo**. |
 | Make star trails | Choose **Star Trails** for a still or **Star Trails Video** for a movie. Pick Progressive or Comet and check the preview. |
 | Make a timelapse | Import, sort and exclude unwanted photos. Choose **Timelapse → Settings → Export MP4**. At 30 fps, 435 photos produce 14.5 seconds with every photo included. |
 
-**北海道流星相片** · 在「相片」選擇資料夾，按構圖分組後選取同一機位。保留沒有流星的相片作比較。選「流星篩選」，調整分界線並掃描。逐條檢閱後按「保留」，再選「選擇合成方式 → 流星合成 · 相加」，預覽後匯出相片。
+**北海道流星相片** · 在「相片」選擇資料夾，按構圖分組後選取同一機位。保留沒有流星的相片作比較。選「流星篩選」，調整分界線並掃描。按「對照」逐條檢閱後按「保留」，再選「選擇合成方式 → 流星合成 · 相加」，預覽後匯出相片。
+
+## Review a faint streak
+
+**Meteor Finder → Compare** shows the same patch of sky in two exposures. The candidate appears first, on the left or above the divider. The second view shows the aligned base. Both are brightened for inspection. If the same stars appear in both and a streak appears in just one, check the neighboring frames for satellites or aircraft before tapping **Keep**. **Undo** returns to the previous decision. [See the comparison](docs/screens/compare.png)
+
+「流星篩選 → 對照」顯示兩次曝光的相同星空位置。左方或上方是候選相片，另一邊是已對齊的底圖。兩邊均會提亮，方便檢閱。若只有一邊有光跡，請再檢查前後相片，排除飛機或衛星後才按「保留」。按「復原」可返回上一次決定。
 
 ## Move a project between phones
 
@@ -59,7 +65,7 @@ For fixed-tripod sequences, Astro compares both the aligned stars and the statio
 
 For your first timelapse, choose **Frames → Folder**, then **Settings** and **Export MP4**. Videos appear in **Movies/TimeLapse**. Play or share the result from the completion dialog.
 
-[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-2774d96e)
+[Development progress](PROGRESS.md) · [Verification](docs/video-export.md#verified-build-0a6a736f)
 
 ## Full HD+ workspace
 

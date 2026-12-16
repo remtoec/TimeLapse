@@ -127,6 +127,17 @@ Use a clean test runner with no other device connected. The script creates or re
 4. Test progressive and comet trails. Check that the horizon stays fixed. Analyze a short meteor sequence, accept a streak, export both a composite and animation and inspect alignment.
 5. Cancel during rendering. Confirm there is no completed output and originals are unchanged. Check thermal pause and screen-off behavior. The app cannot continue a half-written MP4 after process death.
 
+## Verified build 0a6a736f
+
+[Actions run 49745253729](https://github.com/remtoec/TimeLapse/actions/runs/49745253729) built [Astro 2.12-dev](https://github.com/remtoec/TimeLapse/actions/runs/49745253729/artifacts/16974253394). The downloaded ARM64 package passed checksum, signature, ZIP and ELF alignment checks for 16 KiB pages. The single launcher and application ID are unchanged. Version code 20 targets API 37.
+
+* APK SHA-256 `d9419693babf6918a8f214f5c070870971fb8db1951d05993eb59e9715293085`
+* Certificate SHA-256 `28554d1ae59027246e90b29c55b029a69bf00cb1dc6d7f9565583b82732490ba`
+
+This temporary certificate differs from 2.11. Finish pending scans before changing installations. See [backup instructions](studio.md#back-up-a-night-of-work).
+
+The [Android 15 emulator suite](https://github.com/remtoec/TimeLapse/actions/runs/49745253729/artifacts/16974652720) passed in 80.614 seconds. It rejected a request containing an inaccessible file and a dimension change without replacing Last scan, closed a screen during a paused scan, attached a new screen, ignored cancellation from the old one and finished. It exercised the aligned comparison, undo, redo, recovery and merge. Independent ffprobe counts gave 60 H.264 frames, 360 × 480, 30 fps and two seconds for each of the four exports. This exercised screen replacement within one x86_64 process.
+
 ## Verified build 2774d96e
 
 [Actions run 49705143311](https://github.com/remtoec/TimeLapse/actions/runs/49705143311) built [TimeLapse Astro 2.11-dev](https://github.com/remtoec/TimeLapse/actions/runs/49705143311/artifacts/16957332238). The downloaded package passed checksum, signature and 16 KiB ZIP and ELF alignment checks for libc++_shared, OpenCV and timelapse. It targets API 37 and uses the same ARM64 package and single Studio launcher with version code 19.

@@ -1,5 +1,14 @@
 # TimeLapse development record
 
+## 2.12 Background scans, review and faint streaks
+
+* **IMPLEMENTED AND TESTED** — [Android 15 evidence](docs/video-export.md#verified-build-0a6a736f) covers invalid input rejection, replacing the screen mid-scan, stale cancellation, Compare, Undo and Redo. All four movies decoded correctly. Local assembly, Android test compilation and 14 JVM tests passed. Debug lint reported 0 errors and 161 warnings.
+
+* **IMPLEMENTED AND TESTED** — The native tripod test now requires correct registration of all eight pairs, one meteor and zero extras at JPEG qualities 100, 98, 95, 90, 85 and 80. All passed. The previous detector missed 90, 85 and 80. The separate JPEG sequence still had 2/2 recall and 2/6 raw precision including moving tracks. Median of registration medians was 0.48745 pixels. The original marked photograph was not used as a test fixture.
+* **IMPLEMENTED BUT DEVICE TESTING REQUIRED** — Check background duration, screen-off thermal throttling, USB, notification permission, camera JPEG variation and comparison readability on the S25 Ultra. The storage estimate covers scan records. Opening every JPEG header adds provider I/O.
+* **PARTIALLY IMPLEMENTED** — Application-level ownership covers meteor scans. Other long operations remain Activity-owned. Manual recovery covers interrupted meteor scans within the same detector schema. Import can still skip corrupt files before scan checks. A header check cannot guarantee a complete decode.
+* **BLOCKED** — A persistent signing key for cross-run updates remains unavailable.
+
 ## 2.11 Interrupted meteor scans
 
 * **IMPLEMENTED AND TESTED** — 2774d96e builds locally for ARM64. All 14 JVM tests passed. Debug lint reported 0 errors and 154 warnings. The native host suite passed, including 0/8 false branch frames and 1/1 injected meteor on the uncompressed tripod fixture. The separate JPEG sequence still has 2/6 raw precision. No detector changes in this build.

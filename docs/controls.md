@@ -268,6 +268,10 @@ Include just the highlighted streak in the merge and advance to an unreviewed li
 
 Leave this streak out. Other streaks on the same photo are still available.
 
+**Compare**
+
+Compare the candidate with the same sky area in the aligned base. Both previews are 3× brighter. Black edges can be outside the overlap. Keep or skip the streak, or undo a decision.
+
 **Crop**
 
 Inspect the area around the streak. This only affects the preview.

@@ -1,4 +1,4 @@
-# TimeLapse Astro 2.11
+# TimeLapse Astro 2.12
 
 [香港繁體中文操作指南](studio-hk.md) · [Build and installation](../BUILDING.md) · [Engineering record](../PROGRESS.md) · [Control reference](controls.md)
 
@@ -41,6 +41,14 @@ These screenshots come from the Android export test. The red square in the synth
 Open **Settings** in Meteor Finder, Meteor Composite, Meteor Animation, Star Trails or Star Trails Video. Drag the solid centre dot up or down to move the line parallel to itself. Drag either hollow ring vertically to tilt around the centre. Both ends stay between 5% and 100% of image height. **Level line** removes the tilt. The number measures the centre from the top. The left and right readings show how much of each side is sky. Zoom away from the handles to check the treetops.
 
 For a snow slope, put each end just above the skyline. A higher line excludes more branches and can hide low meteors. After meteor analysis, tap **Adjust sky** to edit, then scan again. Tap **Adjust sky** a second time to return to the saved line. Existing analysis keeps its original boundary until replaced. Trail rendering uses the live setting. The freehand **Horizon** mask can further protect an uneven foreground.
+
+## Check and review a scan
+
+**Checking photos** checks access and JPEG header dimensions for each selected file. If a problem appears, look for the filenames in the list. Reconnect the storage or exclude incompatible photos. If the first frame has an unusual size, check the base selection before excluding a large group. A header check cannot detect every damaged JPEG. The free-space check estimates space for the scan records only. Videos and stills need additional storage.
+
+A running meteor scan can reconnect to a new Astro screen while the process is alive. Tap the processing notification to return. Pause and cancel apply at processing boundaries. If the scan finishes while no screen is open, use **Frames → Last scan**. If Android kills the process, use **Resume scan**. Finish any 2.11 scan before upgrading because the detector changed.
+
+In Meteor Finder, tap **Compare** near **Keep** and **Skip**. The candidate and registered base are both shown at 3× brightness. The mint divider separates the two views. Use pinch zoom to inspect the line and surrounding stars. A black edge can mean the sky was outside the base photo. **Full frame** returns to the yellow outline. Undo and redo change the decision immediately without opening another list. The comparison changes only the preview. [Example](screens/compare.png)
 
 ## Resume a meteor scan
 
