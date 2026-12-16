@@ -446,7 +446,7 @@ class StudioExportTest {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as Studio
         try {
             if(stage.startsWith("movie-"))return movieBoundary(studio,stage=="movie-seed")
-            val plan=org.json.JSONObject(studio.latestScan.readText())
+            val plan=org.json.JSONObject(File(context.filesDir,"expected-scan.json").readText())
             val expected=plan.getJSONObject("sky")
             if(stage=="seed"){
                 val source=List(3,::night)
@@ -601,6 +601,8 @@ class StudioExportTest {
             }
         }
         replaceScreenDuringScan()
+        // Grouping intentionally replaces Last scan. Keep the process-test oracle independent.
+        File(context.filesDir,"scan.json").copyTo(File(context.filesDir,"expected-scan.json"),true)
         replaceScreenDuringGrouping()
         replaceScreenDuringVideo()
     }
